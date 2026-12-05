@@ -717,10 +717,15 @@ details.adv[open]>summary{color:var(--accent);}
           </div>
           <div class="field"><label data-i18n="rg.length">Sling Length (per leg, m) *</label><input type="number" min="0.01" step="0.01" id="f_slingLength" oninput="calcSling(); validateRigging(); scheduleAutoSave();"><div class="field-error" id="err_slingLength">Must be greater than horizontal distance</div></div>
           <div class="field"><label data-i18n="rg.horiz">Center to Lift Point (m)</label><input type="number" min="0" step="0.01" id="f_horiz" oninput="calcSling(); scheduleAutoSave();"></div>
+          <div class="field"><label>Rigging weight below this sling (t)</label>
+            <input type="number" min="0" step="0.01" id="f_belowSling" placeholder="0" oninput="sync(); calcSling(); scheduleAutoSave();">
+          </div>
         </div>
+        <div class="status-line info" id="belowSlingNote" style="margin-top:8px;font-size:11.5px;">Weight hanging below the slings (spreader, lifting beam, lower shackles) — not the slings themselves and not the hook block. Leave at 0 if that weight is already inside the load weight. The rigging weight on Crane Capacity is only for crane hook load; do not copy it here unless it is clearly just the below-sling items (that would double-count).</div>
         <div class="readout-list" style="margin-top:14px;">
           <div class="row"><span>Sling Angle (from horizontal)</span><span id="roAngle">—</span></div>
           <div class="row"><span>Vertical Height</span><span id="roVertH">—</span></div>
+          <div class="row"><span>Sling payload (load + below-sling)</span><span id="roSlingPayload">—</span></div>
           <div class="row"><span>Tension per Leg (static)</span><span id="roTension">—</span></div>
           <div class="row" id="rowTensionDyn" style="display:none;"><span>Tension per Leg (dynamic)</span><span id="roTensionDyn">—</span></div>
           <div class="row"><span>Required WLL per Leg (static)</span><span id="roReqWLL">—</span></div>
@@ -1127,7 +1132,7 @@ function blankPlan(){
     liftPoints: 0, liftPointType: 'Padeye',
     craneType: 'Mobile Crane', craneModel: '', boom: 0, radius: 0, craneCap: 0, rigWeight: 0, hookWeight: 0,
     totalLiftWeight: 0, utilization: 0, remainingCapacity: 0, category: '—',
-    legs: 2, slingLength: 0, horiz: 0, slingType: 'Wire Rope', slingWLL: 0,
+    legs: 2, slingLength: 0, horiz: 0, belowSling: 0, slingType: 'Wire Rope', slingWLL: 0,
     shackle: '', shackleWLL: 0, masterLink: '', masterLinkWLL: 0,
     angleDeg: undefined, tensionPerLeg: 0, requiredWLL: 0,
     seaState: '0', waveHeight: 0, wavePeriod: 0, currentSpeed: 0, windSpeed: 0, windLimit: 0,
@@ -1156,7 +1161,7 @@ let chartLifts = null, chartUtil = null;
 const ids = ['planNo','client','project','location','date','preparedBy','liftEnv','workDescription',
   'loadDesc','loadWeight','dimL','dimW','dimH','liftPoints','liftPointType',
   'craneModel','boom','radius','craneCap','rigWeight','hookWeight',
-  'legs','slingLength','horiz','slingType','slingWLL','shackle','shackleWLL','masterLink','masterLinkWLL',
+  'legs','slingLength','horiz','belowSling','slingType','slingWLL','shackle','shackleWLL','masterLink','masterLinkWLL',
   'seaState','waveHeight','wavePeriod','currentSpeed','windSpeed','windLimit',
   'groundBearingOk','undergroundChecked','accessRoute','overheadLines','windSpeedOn','windLimitOn','methodStatement',
   'legShare','offLift','craneBase','vc','hoistSpeed','craneK','capBasis','craneMass','dafValidation','dafSource','dafVerifiedBy','dafVerifiedValue',
@@ -1663,7 +1668,7 @@ function loadFormFromPlan(){
     else plan.dynMethod = ((plan.hoistSpeed>0)||(plan.craneK>0)) ? 'API2C' : 'HsChart';
   }
   plan.capBasis = 'Static';
-  if(!plan.certGear) plan.certGear = []; if(!plan.certSnap) plan.certSnap = {}; if(plan.certCrane===undefined) plan.certCrane = ''; if(!plan.certCarry) plan.certCarry = {};
+  if(!plan.certGear) plan.certGear = []; if(!plan.certSnap) plan.certSnap = {}; if(plan.certCrane===undefined) plan.certCrane = ''; if(!plan.certCarry) plan.certCarry = {}; if(!(plan.belowSling>0)) plan.belowSling = plan.belowSling||0;
   const dflt = {legShare:'3', offLift:'Offboard', craneBase:'Fixed', capBasis:'Static', dafValidation:'NotVerified'};
   Object.keys(dflt).forEach(k=>{ if(!plan[k]) plan[k]=dflt[k]; });
   ids.forEach(k=>{ const el = document.getElementById('f_'+k); if(el) el.value = plan[k] ?? ''; });
@@ -2585,6 +2590,8 @@ function calcSling(){
   plan.legs = Math.min(4, Math.max(1, parseFloat(document.getElementById('f_legs').value)||2));
   plan.slingLength = parseFloat(document.getElementById('f_slingLength').value)||0;
   plan.horiz = parseFloat(document.getElementById('f_horiz').value)||0;
+  const bsEl = document.getElementById('f_belowSling');
+  if(bsEl) plan.belowSling = parseFloat(bsEl.value)||0;
   plan.slingWLL = parseFloat(document.getElementById('f_slingWLL').value)||0;
   plan.shackleWLL = parseFloat(document.getElementById('f_shackleWLL').value)||0;
   plan.masterLinkWLL = parseFloat(document.getElementById('f_masterLinkWLL').value)||0;
@@ -2611,13 +2618,15 @@ function calcSling(){
     const angleRad = Math.acos(D/L);
     const angleDeg = angleRad*180/Math.PI;
     const vertH = Math.sqrt(L*L - D*D);
-    const staticLoad = (plan.loadWeight||0);
+    const staticLoad = (plan.loadWeight||0) + (plan.belowSling||0);   // load + below-sling rigging (not hook block, not a second copy of crane rigWeight)
     const dynLoadW = staticLoad * dafR;
     const tStat = rule.eff>0 ? (staticLoad/rule.eff)/Math.sin(angleRad) : 0;
     const tDyn  = rule.eff>0 ? (dynLoadW/rule.eff)/Math.sin(angleRad) : 0;
     const govT = off ? tDyn : tStat;
     const govMasterLoad = off ? dynLoadW : staticLoad;
     plan.angleDeg = angleDeg;
+    const roPay = document.getElementById('roSlingPayload'); if(roPay) roPay.textContent = staticLoad.toFixed(2)+' t'+(plan.belowSling>0?' (load '+(plan.loadWeight||0).toFixed(2)+' + below-sling '+plan.belowSling.toFixed(2)+')':'');
+    if(typeof updateBelowSlingNote==='function') updateBelowSlingNote();
     plan.tensionPerLeg = govT;
     plan.tensionStatic = tStat; plan.tensionDynamic = tDyn;
     plan.requiredWLL = govT;
@@ -2685,6 +2694,8 @@ function calcSling(){
   } else {
     document.getElementById('roAngle').textContent='—';
     document.getElementById('roVertH').textContent='—';
+    const roPay0 = document.getElementById('roSlingPayload'); if(roPay0) roPay0.textContent='—';
+    if(typeof updateBelowSlingNote==='function') updateBelowSlingNote();
     document.getElementById('roTension').textContent='—';
     document.getElementById('roReqWLL').textContent='—';
     ['roTensionDyn','roReqWLLDyn','roReqSling','roReqShackle','roReqMaster','roTakeSlingType','roTakeTension'].forEach(id=>{
@@ -3698,23 +3709,32 @@ function certRigDafVerified(){
   const cf = parseFloat(plan.chartDynFactor);
   return method==='HsChart' && isFinite(cf) && cf>0 && !!res.verified;
 }
+function updateBelowSlingNote(){
+  const el = document.getElementById('belowSlingNote'); if(!el) return;
+  const rig = plan.rigWeight||0;
+  let t = 'Weight hanging below the slings (spreader, lifting beam, lower shackles) — not the slings themselves and not the hook block. Leave at 0 if that weight is already inside the load weight.';
+  if(rig>0) t += ' Crane Capacity already has a rigging weight of '+rig.toFixed(2)+' t for hook load; only enter the portion that hangs below the slings, or 0 if it is already in the load weight (copying the whole figure would double-count).';
+  el.textContent = t;
+}
 function certLoads(){
   const off = (plan.liftEnv||'Onshore')==='Offshore';
   const rDaf = resolveRiggingDaf();
   const daf = off ? rDaf.daf : 1;
   const load = plan.loadWeight||0;
-  const hook = certHookLoadT();
+  const below = plan.belowSling||0;
+  const payload = load + below;           // slings / per-leg shackles & hooks carry load + below-sling rigging
+  const hook = certHookLoadT();           // crane hook load is unchanged (load + plan.rigWeight + hook block)
   const rule = legRule(plan.legs||2, plan.legShare||'3');
   const L = plan.slingLength||0, D = plan.horiz||0;
   const angOk = L>0 && D>=0 && L>D;
   const ang = angOk ? Math.acos(D/L) : null;
-  const tStat = (ang!==null && rule.eff>0) ? (load/rule.eff)/Math.sin(ang) : null;
+  const tStat = (ang!==null && rule.eff>0) ? (payload/rule.eff)/Math.sin(ang) : null;
   const tDyn  = tStat!==null ? tStat*daf : null;
-  const masterStat = (tStat!==null) ? Math.max(load, tStat) : (load>0 ? load : null);
-  const masterDyn  = (tStat!==null) ? Math.max(load*daf, tDyn) : (load>0 ? load*daf : null);
+  const masterStat = (tStat!==null) ? Math.max(payload, tStat) : (payload>0 ? payload : null);
+  const masterDyn  = (tStat!==null) ? Math.max(payload*daf, tDyn) : (payload>0 ? payload*daf : null);
   return {
     off, daf, rDaf, dafVerified: certRigDafVerified(), isMin:!!rDaf.isMin,
-    load, hook, hookDyn: hook*daf, rule,
+    load, below, payload, hook, hookDyn: hook*daf, rule,
     angleDeg: ang!==null ? ang*180/Math.PI : null,
     tStat, tDyn, govT: off?tDyn:tStat,
     masterStat, masterDyn, govMaster: off?masterDyn:masterStat
@@ -3743,8 +3763,8 @@ function certSwlCheck(item, role){
   let reqStat=null, reqDyn=null, basis='';
   if(carry==='leg'){
     if(loads.tStat==null){
-      if((Math.round(plan.legs)||2)===1 && loadOr(loads)){
-        reqStat = loads.load; reqDyn = loads.load*loads.daf; basis='single-leg vertical load';
+      if((Math.round(plan.legs)||2)===1 && (loads.payload||0)>0){
+        reqStat = loads.payload; reqDyn = loads.payload*loads.daf; basis='single-leg vertical load'+(loads.below>0?', incl. below-sling rigging '+certSwlFmtT(loads.below):'');
       } else {
         out.code='INCOMPLETE'; out.label='INCOMPLETE'; out.cls='due30';
         out.text='Sling angle not calculated — cannot check per-leg SWL. Enter sling length and centre distance.';
@@ -3752,11 +3772,11 @@ function certSwlCheck(item, role){
       }
     } else {
       reqStat = loads.tStat; reqDyn = loads.tDyn;
-      basis = 'per-leg tension ('+loads.rule.eff+' of '+loads.rule.n+' legs'+(loads.angleDeg!=null?', angle '+loads.angleDeg.toFixed(1)+'°':'')+')';
+      basis = 'per-leg tension ('+loads.rule.eff+' of '+loads.rule.n+' legs'+(loads.angleDeg!=null?', angle '+loads.angleDeg.toFixed(1)+'°':'')+(loads.below>0?', incl. below-sling rigging '+certSwlFmtT(loads.below):'')+')';
     }
   } else if(type==='master'){
     reqStat = loads.masterStat; reqDyn = loads.masterDyn;
-    basis = 'master-link load (greater of total load and per-leg tension)';
+    basis = 'master-link load (greater of sling payload and per-leg tension)'+(loads.below>0?', incl. below-sling rigging '+certSwlFmtT(loads.below):'');
     if(reqStat==null){ out.code='INCOMPLETE'; out.label='INCOMPLETE'; out.cls='due30'; out.text='Load weight not entered — cannot check SWL.'; return out; }
   } else {
     reqStat = loads.hook; reqDyn = loads.hookDyn;
@@ -3891,7 +3911,7 @@ function certReportHtml(){
   if(rev) noteBits.push('<b>REVIEW REQUIRED — '+rev+' item(s) use an unverified DAF; the required load is not an automatic pass or fail.</b>');
   return '<div class="rp-subh">Certified gear selected from the Certificate Register</div>'
     + '<table class="rp-table rp-cert"><thead><tr><th>Tag</th><th>Item</th><th>SWL / WLL</th><th>Required</th><th>Util%</th><th>Cert no. / issuer</th><th>Examined</th><th>Expiry</th><th>Cert status</th><th>SWL check</th></tr></thead><tbody>'+rows+'</tbody></table>'
-    + '<p class="rp-note">Status as at '+e(certIso(certToday()))+'. Required loads use the plan\'s rigging calculation (leg tension, angle, load-share and, for offshore, the rigging DAF). '+(rev?'* Utilisation marked with an asterisk is based on an assumed / unverified DAF and is not an automatic pass or fail. ':'')+(noteBits.join(' ')||'')+' Certificates are held on the planner\'s device; the AP must see the originals.</p>';
+    + '<p class="rp-note">Status as at '+e(certIso(certToday()))+'. Required loads use the plan\'s rigging calculation (leg tension, angle, load-share and, for offshore, the rigging DAF). '+(plan.belowSling>0?'Below-sling rigging '+e(certSwlFmtT(plan.belowSling))+' is included in sling and per-leg required loads (not in crane hook load). ':'')+(rev?'* Utilisation marked with an asterisk is based on an assumed / unverified DAF and is not an automatic pass or fail. ':'')+(noteBits.join(' ')||'')+' Certificates are held on the planner\'s device; the AP must see the originals.</p>';
 }
 function certBlobToDataUrl(b){ return new Promise((res,rej)=>{ const r = new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(b); }); }
 async function certBuildBackup(){
