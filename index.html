@@ -334,6 +334,30 @@ details.adv[open]>summary{color:var(--accent);}
 .flag.incomplete .flag-badge{background:var(--accent-dim);color:var(--accent);}
 .est-box{background:var(--panel-2);border:1px dashed var(--muted);border-radius:6px;padding:10px 12px;margin-top:10px;font-size:12px;color:var(--muted);line-height:1.5;}
 .est-box b{color:var(--text);}
+.tag.checked{background:var(--accent-dim);color:var(--accent);}
+.so-flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.so-step{padding:5px 11px;border-radius:20px;font-family:var(--mono);font-size:11px;border:1px solid var(--border);color:var(--muted);}
+.so-step.done{color:var(--safe);border-color:var(--safe);}
+.so-step.on.draft{background:var(--info-dim);color:var(--info);border-color:var(--info);}
+.so-step.on.checked{background:var(--accent-dim);color:var(--accent);border-color:var(--accent);}
+.so-step.on.approved{background:var(--safe-dim);color:var(--safe);border-color:var(--safe);}
+.so-arrow{color:var(--muted);}
+canvas.so-sig{width:100%;height:100px;background:#fff;border:1px solid var(--border);border-radius:6px;touch-action:none;display:block;}
+.so-sig-img{display:block;background:#fff;border:1px solid var(--border);border-radius:6px;max-width:100%;height:90px;object-fit:contain;margin-top:10px;}
+.so-tablewrap{overflow-x:auto;}
+table.so-rev{width:100%;border-collapse:collapse;font-size:12px;}
+table.so-rev th,table.so-rev td{border:1px solid var(--border);padding:6px 8px;text-align:left;vertical-align:top;}
+table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:5px;padding:6px;font-size:12px;}
+.gbp-formula{background:var(--panel-2);border-left:3px solid var(--accent);border-radius:4px;padding:10px 12px;margin-top:10px;font-family:var(--mono);font-size:11.5px;line-height:1.55;color:var(--text);}
+.chk-disclaimer{font-size:12.5px;margin:0 0 12px;}
+.overall-banner small{display:block;font-family:var(--mono);font-size:11px;letter-spacing:0;margin-top:6px;opacity:.9;}
+.rp-rev{page-break-after:always;}
+.rp-sigpage{page-break-before:always;}
+.rp-sigblock{margin:0 0 10px;page-break-inside:avoid;}
+.rp-sigrole{font-weight:700;font-size:13px;margin-bottom:4px;}
+.rp-sigbox{height:78px;border:1px solid #888;border-radius:3px;display:flex;align-items:center;padding:4px 10px;color:#999;font-size:12px;margin-bottom:4px;}
+.rp-sigbox img{max-height:70px;max-width:60%;}
+.rp-disc{border:1px solid #c9a227;background:#FFF8E1;padding:8px 10px;color:#5a4300;}
 .priv-note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:12px;padding:9px 11px;border:1px solid var(--border);border-radius:6px;background:var(--panel-2);}
 .res-pass{color:var(--safe);font-weight:600;} .res-fail{color:var(--danger);font-weight:600;} .res-miss{color:var(--accent);font-weight:600;}
 @media (max-width:780px){
@@ -440,7 +464,7 @@ details.adv[open]>summary{color:var(--accent);}
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v2.8</div>
+          <div class="brand-sub">Pro • v2.9</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -464,6 +488,7 @@ details.adv[open]>summary{color:var(--accent);}
     <div class="nav-item" data-view="risk"><span class="num">05</span><span class="label" data-i18n="nav.risk">Risk Assessment</span></div>
     <div class="nav-item" data-view="equipment"><span class="num">06</span><span class="label" data-i18n="nav.equipment">Equipment Register</span></div>
     <div class="nav-item" data-view="checker"><span class="num">07</span><span class="label" data-i18n="nav.checker">Safety Checker</span></div>
+    <div class="nav-item" data-view="signoff"><span class="num">SO</span><span class="label">Sign-off &amp; Revisions</span></div>
     <div class="nav-item" data-view="report"><span class="num">08</span><span class="label" data-i18n="nav.report">Report / PDF</span></div>
     <div class="nav-item" data-view="rams"><span class="num">09</span><span class="label">Method Statement / RAMS</span></div>
     <div class="nav-sep" data-i18n="nav.sep">Independent</div>
@@ -494,7 +519,7 @@ details.adv[open]>summary{color:var(--accent);}
       <div class="stat-row">
         <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-label" data-i18n="dash.plans">Lift Plans</div></div>
         <div class="stat-box"><div class="stat-num" id="statApproved">0</div><div class="stat-label" data-i18n="dash.approved">Approved</div></div>
-        <div class="stat-box"><div class="stat-num" id="statPending">0</div><div class="stat-label" data-i18n="dash.pending">Pending</div></div>
+        <div class="stat-box"><div class="stat-num" id="statPending">0</div><div class="stat-label" data-i18n="dash.pending">Checked</div></div>
         <div class="stat-box"><div class="stat-num" id="statRejected">0</div><div class="stat-label" data-i18n="dash.rejected">Rejected</div></div>
         <div class="stat-box"><div class="stat-num" id="statEquipExpired">0</div><div class="stat-label" data-i18n="dash.expired">Equip. Expired</div></div>
         <div class="stat-box" id="statCertBox" style="display:none"><div class="stat-num" id="statCertDue">0</div><div class="stat-label">Certs due ≤30 d</div></div>
@@ -515,8 +540,8 @@ details.adv[open]>summary{color:var(--accent);}
           <select class="filter-select" id="filterStatus" onchange="renderDashboard()">
             <option value="">All Status</option>
             <option value="draft">Draft</option>
-            <option value="pending">Pending</option>
-            <option value="approved">Approved</option>
+            <option value="checked">Checked (awaiting approval)</option>
+            <option value="approved">Approved (AP signed)</option>
             <option value="rejected">Rejected</option>
           </select>
         </div>
@@ -634,7 +659,9 @@ details.adv[open]>summary{color:var(--accent);}
           <div class="field"><label data-i18n="cr.cap">Crane Capacity at Radius (t) *</label><input type="number" min="0.01" step="0.01" id="f_craneCap" oninput="sync(); calcCrane(); validateCrane(); scheduleAutoSave();"><div class="field-error" id="err_craneCap">Required</div></div>
           <div class="field"><label data-i18n="cr.rig">Rigging Weight (t)</label><input type="number" min="0" step="0.01" id="f_rigWeight" oninput="sync(); calcCrane(); scheduleAutoSave();"></div>
           <div class="field"><label data-i18n="cr.hook">Hook Block Weight (t)</label><input type="number" min="0" step="0.01" id="f_hookWeight" oninput="sync(); calcCrane(); scheduleAutoSave();"></div>
+          <div class="field"><label>Chart deductions (t) — stowed jib / extension / extra falls per chart notes</label><input type="number" min="0" step="0.01" id="f_chartDeduct" placeholder="0" oninput="sync(); calcCrane(); scheduleAutoSave();"></div>
         </div>
+        <div class="status-line info" id="chartDeductNote" style="margin-top:8px;font-size:11.5px;">Gross hook load = load + rigging + hook block. Chart deductions (jib stowed on the boom, extension, extra rope etc. — from the OEM load-chart notes) are taken off the chart capacity, not added to the load. Utilisation = gross hook load ÷ net capacity.</div>
       </div>
       <div class="panel">
         <div class="panel-title" data-i18n="cr.util">Crane Utilisation Check</div>
@@ -647,13 +674,16 @@ details.adv[open]>summary{color:var(--accent);}
             <div class="row"><span>+ Rigging</span><span id="roRigW">0.00 t</span></div>
             <div class="row"><span>+ Hook Block</span><span id="roHookW">0.00 t</span></div>
             <div class="row"><span><b>= Total Lift Weight</b></span><span id="roTotalWeight"><b>0.00 t</b></span></div>
-            <div class="row"><span>Capacity at Radius</span><span id="roCap">0.00 t</span></div>
+            <div class="row"><span>Capacity at Radius (chart)</span><span id="roCap">0.00 t</span></div>
+            <div class="row" id="rowDeduct" style="display:none;"><span>− Chart deductions</span><span id="roDeduct">0.00 t</span></div>
+            <div class="row" id="rowNetCap" style="display:none;"><span><b>= Net capacity</b></span><span id="roNetCap">0.00 t</span></div>
             <div class="row" id="rowOnshorePct"><span>Utilisation %</span><span id="roPct">0%</span></div>
             <div class="row" id="rowOnshoreCat"><span>Result</span><span id="roCategory">—</span></div>
             <div class="row daf-row" id="rowStaticUtil" style="display:none;"><span>Static Utilization</span><span id="roStaticPct">—</span></div>
             <div class="row daf-row" style="display:none;"><span id="lblAssumedDaf">Assumed DAF</span><span id="roAssumedDaf">—</span></div>
             <div class="row daf-row" style="display:none;"><span>Dynamic Utilization</span><span id="roDynPct">—</span></div>
             <div class="row daf-row" style="display:none;"><span>Dynamic Status</span><span id="roDynStatus">—</span></div>
+            <div class="row daf-row" style="display:none;"><span>DAF method used</span><span id="roDafMethod">—</span></div>
             <div class="row daf-row" style="display:none;"><span>DAF Validation</span><span id="roDafValidation">—</span></div>
             <div class="row daf-row" style="display:none;"><span id="lblAutoResult">Automatic result</span><span id="roAutoResult">—</span></div>
             <div class="row"><span>Remaining</span><span id="roRemain">0.00 t</span></div>
@@ -712,8 +742,12 @@ details.adv[open]>summary{color:var(--accent);}
         <div class="panel-title" data-i18n="rg.angle">Sling Angle Calculator</div>
         <div class="grid">
           <div class="field"><label data-i18n="rg.legs">Number of Sling Legs</label><input type="number" min="1" max="4" step="1" id="f_legs" value="2" oninput="calcSling(); scheduleAutoSave();"></div>
-          <div class="field" id="legShareField" style="display:none;"><label>4-leg design basis</label>
-            <select id="f_legShare" onchange="sync(); calcSling(); scheduleAutoSave();"><option value="3">3 legs carry load (default)</option><option value="2">2 legs carry load (rigid load)</option></select>
+          <div class="field" id="legShareField" style="display:none;"><label>3 / 4-leg design basis</label>
+            <select id="f_legShare" onchange="sync(); calcSling(); scheduleAutoSave();"><option value="2">2 legs carry load (default)</option><option value="eq">All legs share — equalising arrangement verified</option></select>
+          </div>
+          <div class="grid" id="legEqFields" style="display:none;grid-column:1/-1;">
+            <div class="field"><label>Equalising arrangement *</label><input id="f_eqArrangement" placeholder="e.g. spreader beam / compensating sheave" oninput="sync(); calcSling(); scheduleAutoSave();"></div>
+            <div class="field"><label>Verified by (competent person) *</label><input id="f_eqVerifiedBy" placeholder="Name" oninput="sync(); calcSling(); scheduleAutoSave();"></div>
           </div>
           <div class="field"><label data-i18n="rg.length">Sling Length (per leg, m) *</label><input type="number" min="0.01" step="0.01" id="f_slingLength" oninput="calcSling(); validateRigging(); scheduleAutoSave();"><div class="field-error" id="err_slingLength">Must be greater than horizontal distance</div></div>
           <div class="field"><label data-i18n="rg.horiz">Center to Lift Point (m)</label><input type="number" min="0" step="0.01" id="f_horiz" oninput="calcSling(); scheduleAutoSave();"></div>
@@ -724,6 +758,8 @@ details.adv[open]>summary{color:var(--accent);}
         <div class="status-line info" id="belowSlingNote" style="margin-top:8px;font-size:11.5px;">Weight hanging below the slings (spreader, lifting beam, lower shackles) — not the slings themselves and not the hook block. Leave at 0 if that weight is already inside the load weight. The rigging weight on Crane Capacity is only for crane hook load; do not copy it here unless it is clearly just the below-sling items (that would double-count).</div>
         <div class="readout-list" style="margin-top:14px;">
           <div class="row"><span>Sling Angle (from horizontal)</span><span id="roAngle">—</span></div>
+          <div class="row"><span>Same angle from vertical (90° − θ)</span><span id="roAngleVert">—</span></div>
+          <div class="row"><span>Angle factor = 1 ÷ sin θ  (= 1 ÷ cos of angle from vertical)</span><span id="roAngleFactor">—</span></div>
           <div class="row"><span>Vertical Height</span><span id="roVertH">—</span></div>
           <div class="row"><span>Sling payload (load + below-sling)</span><span id="roSlingPayload">—</span></div>
           <div class="row"><span>Tension per Leg (static)</span><span id="roTension">—</span></div>
@@ -735,7 +771,7 @@ details.adv[open]>summary{color:var(--accent);}
         </div>
         <div class="status-line info" id="legRuleNote" style="margin-top:8px;font-size:11.5px;">Load-share rule: —</div>
         <div class="status-line" id="angleStatus" data-i18n="rg.status">Enter sling length and horizontal distance.</div>
-        <div class="status-line info" style="margin-top:8px;font-size:11.5px;" data-i18n="rg.note">Note: Formula assumes equal load share and vertical lift. Real applications may apply additional mode/angle factors per company procedure or BS EN / ASME standards.</div>
+        <div class="status-line info" style="margin-top:8px;font-size:11.5px;" data-i18n="rg.note">Note: Per-leg load = (load ÷ legs carrying) ÷ sin θ, θ measured from horizontal (same as ÷ cos of the angle from vertical). 3 and 4-leg slings are designed on 2 legs unless an equalising arrangement is declared and verified. Real applications may apply additional mode/angle factors per company procedure or BS EN / ASME standards.</div>
       </div>
       <div class="panel">
         <div class="panel-title" data-i18n="rg.select">Sling, Shackle &amp; Master Link</div>
@@ -862,10 +898,12 @@ details.adv[open]>summary{color:var(--accent);}
             <div class="row"><span id="lblOffAssumedDaf">Assumed DAF</span><span id="roOffAssumedDaf">—</span></div>
             <div class="row"><span>Dynamic Utilization</span><span id="roOffDyn">—</span></div>
             <div class="row"><span>Dynamic Status</span><span id="roOffDynStatus">—</span></div>
+            <div class="row"><span>DAF method used</span><span id="roOffDafMethod">—</span></div>
             <div class="row"><span>DAF Validation</span><span id="roOffDafValidation">—</span></div>
             <div class="row"><span>Wind vs Limit</span><span id="roWind">—</span></div>
           </div>
           <div class="status-line" id="dafStatus" style="margin-top:8px;">Enter the OEM Hs-rated chart SWL, or use Advanced (API 2C).</div>
+          <div class="status-line info" id="dnvNote" style="margin-top:8px;font-size:11.5px;">DAF method is shown above (OEM Hs chart / API 2C / minimum 1.33 estimate). <b>DNV marine operations (DNV-ST-N001 / DNV-RP-N103) are not covered by this tool</b> — vessel / marine lift analysis must be done separately by the marine warranty surveyor or engineer.</div>
           <div class="status-line" id="weatherStatus" style="margin-top:8px;">Enter wind speed and limit.</div>
         </div>
       </div>
@@ -902,6 +940,9 @@ details.adv[open]>summary{color:var(--accent);}
             <div class="field"><label>Outrigger Pad Length (m)</label><input type="number" min="0.1" step="0.01" id="f_padL" oninput="calcGBP(); scheduleAutoSave();"></div>
             <div class="field"><label>Outrigger Pad Width (m)</label><input type="number" min="0.1" step="0.01" id="f_padW" oninput="calcGBP(); scheduleAutoSave();"></div>
             <div class="field"><label>Max outrigger / track reaction (t) *</label><input type="number" min="0" step="0.1" id="f_outriggerLoad" placeholder="from crane LMI / manufacturer" oninput="calcGBP(); scheduleAutoSave();"></div>
+            <div class="field"><label>Reaction source *</label>
+              <select id="f_outSource" onchange="sync(); calcGBP(); scheduleAutoSave();"><option value="">— select —</option><option value="OEM">OEM / manufacturer calculation (approved)</option><option value="Estimate">ESTIMATE (not approved)</option></select></div>
+            <div class="field"><label>Source reference (calculator / document no.)</label><input id="f_outSourceRef" placeholder="e.g. OEM outrigger app printout ref" oninput="sync(); calcGBP(); scheduleAutoSave();"></div>
             <div class="field"><label>Soil Bearing Capacity (t/m²)</label><input type="number" min="0" step="0.1" id="f_soilCap" oninput="calcGBP(); scheduleAutoSave();"></div>
             <div class="field"><label>Crane total weight incl. counterweight (t) — optional, estimate only</label><input type="number" min="0" step="0.1" id="f_craneMass" placeholder="for rough estimate" oninput="sync(); calcGBP(); scheduleAutoSave();"></div>
           </div>
@@ -911,6 +952,7 @@ details.adv[open]>summary{color:var(--accent);}
             <div class="row"><span>Soil Capacity</span><span id="roSoilCap">—</span></div>
             <div class="row"><span>Result</span><span id="roGBPResult">—</span></div>
           </div>
+          <div class="gbp-formula" id="gbpFormula">Pad pressure = max outrigger reaction ÷ pad area (L × W), compared with the allowable ground bearing pressure.</div>
           <div class="status-line warn" id="gbpStatus" style="margin-top:10px;">INCOMPLETE — enter pad size, soil capacity and the max outrigger reaction from the crane LMI / manufacturer outrigger calculator.</div>
           <div class="est-box" id="gbpEstimate" style="display:none;"></div>
         </div>
@@ -977,13 +1019,18 @@ details.adv[open]>summary{color:var(--accent);}
         <div class="panel-title"><span data-i18n="chk.title">Lift Plan Safety Checker</span> <button class="btn small" onclick="runChecker()" data-i18n="chk.rerun">↻ Re-run</button></div>
         <div class="status-line info" style="margin-bottom:12px;font-size:11.5px;">Rule-based checks on the numbers you entered — runs on your device, no AI model or internet service involved. It does not replace an Appointed Person / engineer.</div>
         <div id="overallBanner"></div>
+        <div class="status-line warn chk-disclaimer" id="chkDisclaimer"><b>PASS means the calculations are within limits. It is not lift approval. The Appointed Person must review and approve.</b></div>
         <div id="checkerCategories"></div>
         <div id="checkerFlags" style="margin-top:12px;"></div>
       </div>
       <div class="btn-row">
+        <button class="btn secondary" onclick="switchView('signoff')">Next: Sign-off →</button>
         <button class="btn" onclick="switchView('report')" data-i18n="btn.nextReport">Next: Generate Report →</button>
       </div>
     </div>
+
+    <!-- SIGN-OFF (Free + Pro) -->
+    <div class="view" id="view-signoff"><div id="soBody"></div></div>
 
     <!-- INCIDENTS -->
     <!-- CERTIFICATE REGISTER (Pro) -->
@@ -1081,12 +1128,8 @@ details.adv[open]>summary{color:var(--accent);}
       <div class="btn-row no-print">
         <button class="btn" onclick="saveCurrentPlan(true)" data-i18n="rep.save">💾 Save Lift Plan</button>
         <button class="btn secondary" id="exportBtn" onclick="window.print()" data-i18n="rep.export">🖨️ Export PDF</button>
-        <select id="approvalSelect" onchange="setApproval(this.value)" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 10px;border-radius:5px;font-family:var(--mono);font-size:12px;">
-          <option value="draft">Status: Draft</option>
-          <option value="pending">Status: Pending Approval</option>
-          <option value="approved">Status: Approved</option>
-          <option value="rejected">Status: Rejected</option>
-        </select>
+        <span class="tag draft" id="approvalChip" title="Set in Sign-off &amp; Revisions">DRAFT · Rev 0</span>
+        <button class="btn secondary small" onclick="switchView('signoff')">✍ Sign-off</button>
       </div>
       <div class="status-line bad no-print" id="exportBlockNotice" style="display:none;">Export blocked — resolve FAIL items in Safety Checker first, or record an override.</div>
       <div class="free-wm-note no-print" id="freeWmNote" style="display:none;">Free plan: exported PDFs carry a "FREE PLAN" watermark. <a href="#" onclick="openUpgrade('pdf');return false;">Pro gives clean PDFs.</a></div>
@@ -1140,7 +1183,7 @@ function blankPlan(){
     groundBearingOk: '', undergroundChecked: '', accessRoute: 'Good — cleared & compacted', overheadLines: '',
     windSpeedOn: 0, windLimitOn: 0,
     padL: 0, padW: 0, outriggerLoad: 0, soilCap: 0, gbp: 0, gbpOk: null, gbpStatus: 'INCOMPLETE', craneMass: 0,
-    legShare: '3', offLift: 'Offboard', craneBase: 'Fixed', vc: 0, hoistSpeed: 0, craneK: 0, capBasis: 'Static', dynMethod: 'HsChart', chartHs: null, chartSwl: null, chartSource: '', chartDynFactor: null, daf: 1, dafAssumed: 1, dafComplete: true, dafValidation: 'NotVerified', dafSource: '', dafVerifiedBy: '', dafVerifiedValue: 0, dafIsVerified: false, dafReviewRequired: false, dafReviewAck: false,
+    legShare: '2', eqArrangement: '', eqVerifiedBy: '', chartDeduct: 0, outSource: '', outSourceRef: '', revision: 0, revisions: [], signoff: null, offLift: 'Offboard', craneBase: 'Fixed', vc: 0, hoistSpeed: 0, craneK: 0, capBasis: 'Static', dynMethod: 'HsChart', chartHs: null, chartSwl: null, chartSource: '', chartDynFactor: null, daf: 1, dafAssumed: 1, dafComplete: true, dafValidation: 'NotVerified', dafSource: '', dafVerifiedBy: '', dafVerifiedValue: 0, dafIsVerified: false, dafReviewRequired: false, dafReviewAck: false,
     stdSlingWLL: 0, stdShackleWLL: 0, stdMasterWLL: 0,
     boomAngle: null, boomFootH: null, hookHeight: null, riggingHeight: null, pickRadius: null, setRadius: null, slewAngle: null, obstRadius: null, obstHeight: null, exclRadius: null, outSpreadL: null, outSpreadW: null, deckHeight: null,
     rigSketch: '',
@@ -1164,7 +1207,7 @@ const ids = ['planNo','client','project','location','date','preparedBy','liftEnv
   'legs','slingLength','horiz','belowSling','slingType','slingWLL','shackle','shackleWLL','masterLink','masterLinkWLL',
   'seaState','waveHeight','wavePeriod','currentSpeed','windSpeed','windLimit',
   'groundBearingOk','undergroundChecked','accessRoute','overheadLines','windSpeedOn','windLimitOn','methodStatement',
-  'legShare','offLift','craneBase','vc','hoistSpeed','craneK','capBasis','craneMass','dafValidation','dafSource','dafVerifiedBy','dafVerifiedValue',
+  'legShare','eqArrangement','eqVerifiedBy','chartDeduct','outSource','outSourceRef','offLift','craneBase','vc','hoistSpeed','craneK','capBasis','craneMass','dafValidation','dafSource','dafVerifiedBy','dafVerifiedValue',
   'dynMethod','chartHs','chartSwl','chartSource','chartDynFactor',
   'boomAngle','boomFootH','hookHeight','riggingHeight','pickRadius','setRadius','slewAngle','obstRadius','obstHeight','exclRadius','outSpreadL','outSpreadW','deckHeight'];
 
@@ -1212,7 +1255,7 @@ function saveUser(){
 function loadAllPlans(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY_PLANS);
-    return raw ? JSON.parse(raw) : [];
+    return raw ? JSON.parse(raw).map(soMigrate) : [];
   }catch(e){ return []; }
 }
 function saveAllPlans(list){
@@ -1622,6 +1665,7 @@ function switchView(name){
   if(name==='crane' || name==='rigging') renderCertPickers();
   if(name==='incidents') renderIncRows();
   if(name==='checker') runChecker();
+  if(name==='signoff') soRender();
   if(name==='report') renderReport();
   if(name==='drawing') renderLiftDrawingView();
   if(name==='rams') renderRams();
@@ -1660,6 +1704,12 @@ function newPlan(){
   showToast('New plan created', 'ok');
 }
 function loadFormFromPlan(){
+  soSuspend = true;
+  try{ loadFormFromPlan_core(); } finally { soSuspend = false; }
+  soRefreshChips();
+}
+function loadFormFromPlan_core(){
+  soMigrate(plan); soEnsure(plan);
   // defaults for plans saved before v2.1
   // v2.6: offshore capacity basis → load chart type. A legacy "capacity is already the dynamic chart" plan
   // keeps its capacity as the Hs-chart SWL; chart Hs and source must still be entered before it counts as Verified.
@@ -1669,8 +1719,9 @@ function loadFormFromPlan(){
   }
   plan.capBasis = 'Static';
   if(!plan.certGear) plan.certGear = []; if(!plan.certSnap) plan.certSnap = {}; if(plan.certCrane===undefined) plan.certCrane = ''; if(!plan.certCarry) plan.certCarry = {}; if(!(plan.belowSling>0)) plan.belowSling = plan.belowSling||0;
-  const dflt = {legShare:'3', offLift:'Offboard', craneBase:'Fixed', capBasis:'Static', dafValidation:'NotVerified'};
+  const dflt = {legShare:'2', offLift:'Offboard', craneBase:'Fixed', capBasis:'Static', dafValidation:'NotVerified'};
   Object.keys(dflt).forEach(k=>{ if(!plan[k]) plan[k]=dflt[k]; });
+  if(plan.legShare==='3') plan.legShare='2';   // v2.9: legacy "3 legs carry load" default is no longer assumed
   ids.forEach(k=>{ const el = document.getElementById('f_'+k); if(el) el.value = plan[k] ?? ''; });
   if(typeof toggleChartFields==='function') toggleChartFields(true);
   document.getElementById('topbarPlanId').textContent = plan.planNo || '—';
@@ -1686,7 +1737,6 @@ function loadFormFromPlan(){
   document.getElementById('f_dimL').value = ((plan.dimL||0) * backFactor).toFixed(2);
   document.getElementById('f_dimW').value = ((plan.dimW||0) * backFactor).toFixed(2);
   document.getElementById('f_dimH').value = ((plan.dimH||0) * backFactor).toFixed(2);
-  document.getElementById('approvalSelect').value = plan.status || 'draft';
   if(!plan.equipment) plan.equipment = [];
   if(!plan.risks) plan.risks = [];
   const setVal = (id,v)=>{ const el=document.getElementById(id); if(el) el.value = v ?? ''; };
@@ -1706,6 +1756,7 @@ function loadFormFromPlan(){
   validateNewplan(); validateCrane(); validateRigging(); validateOffshore(); validateRisk(); validateEquipment();
 }
 function scheduleAutoSave(){
+  try{ soEditCheck(); }catch(e){}
   if(autoSaveTimer) clearTimeout(autoSaveTimer);
   document.getElementById('autoSaveStatus').textContent = 'Saving…';
   autoSaveTimer = setTimeout(()=>{
@@ -1759,7 +1810,7 @@ function duplicatePlan(id){
   const copy = JSON.parse(JSON.stringify(src));
   copy.id = 'plan_'+Date.now();
   copy.planNo = src.planNo + '-COPY';
-  copy.status = 'draft';
+  copy.status = 'draft'; copy.signoff = null; copy.revision = 0; copy.revisions = [];
   copy.createdAt = new Date().toISOString();
   copy.updatedAt = copy.createdAt;
   list.push(copy);
@@ -1791,6 +1842,7 @@ function viewTitleFor(name){
     checker: tFlow('nav.checker','Safety Checker'),
     incidents: tFlow('nav.incidents','Incident Library'),
     report: tFlow('nav.report','Report / PDF'),
+    signoff: 'Sign-off & Revisions',
     rams: 'Method Statement / RAMS',
     certs: 'Certificate Register',
     drawing: 'Lift Drawing',
@@ -2246,7 +2298,7 @@ function ldTitleBlock(p, m){
   const e = htmlEsc, dyn = m.dyn;
   const cap = +p.craneCap||0;
   const chart = dyn && p.dafMethodUsed==='HsChart';
-  const capTxt = (cap>0 ? cap.toFixed(2)+' t at '+ldF(m.R)+' m' : '—') + (chart ? ' · OEM Hs-chart SWL '+(+p.chartSwl).toFixed(2)+' t @ Hs '+ldF(m.chartHs,2)+' m' : '');
+  const capTxt = (cap>0 ? cap.toFixed(2)+' t at '+ldF(m.R)+' m'+(p.chartDeductUsed>0 ? ' − '+(+p.chartDeductUsed).toFixed(2)+' t deductions = net '+(+p.craneNetCap).toFixed(2)+' t' : '') : '—') + (chart ? ' · OEM Hs-chart SWL '+(+p.chartSwl).toFixed(2)+' t @ Hs '+ldF(m.chartHs,2)+' m' : '');
   const util = (p.utilization>0 ? (+p.utilization).toFixed(1)+' %' : '—') + (dyn ? assumedDafUtilNote(p) : '');
   const cfg = [p.craneType||'', m.boom?('boom '+m.boom.toFixed(1)+' m'):'boom —', m.R?('R '+m.R.toFixed(1)+' m'):'R —', m.angle!==null?('θ '+m.angle.toFixed(1)+'° ('+(m.angleSrc==='LMI'?'LMI':'calc.')+')'):'', dyn ? (p.offLift==='Onboard'?'onboard lift':'offboard lift (from vessel)') : ((m.spL&&m.spW)?('outriggers '+m.spL.toFixed(2)+' × '+m.spW.toFixed(2)+' m'):'outriggers —')].filter(Boolean).join(' · ');
   const status = (p.category && p.category!=='—') ? p.category : '—';
@@ -2335,6 +2387,13 @@ function resolveDaf(totalT){
   const dafApplies = true;   // static rating × DAF (the Hs-chart path above already includes dynamics)
   return {off:true, chart:false, method, info, assumed, daf, complete:info.complete, verified, dafApplies, entered, src, by};
 }
+function dafMethodLabel(res){
+  if(!res || !res.off) return 'n/a (static lift — no DAF)';
+  if(res.chart) return 'OEM Hs-rated chart'+(res.verified ? ' — verified' : ' — NOT verified (REVIEW REQUIRED)');
+  if(res.verified) return 'API 2C'+(res.entered>1 ? ' — verified DAF value entered' : ' — Cv calculation accepted')+' (verified)';
+  if(res.complete) return 'API 2C estimate (Cv formula) — not verified (REVIEW REQUIRED)';
+  return 'Minimum 1.33 estimate (API 2C inputs incomplete) — not verified (REVIEW REQUIRED)';
+}
 function dafValidationLabel(res){
   if(!res.verified) return txDaf('notVer');
   const bits = [txDaf('ver')];
@@ -2379,21 +2438,23 @@ function statusMarkup(code){
 
 function calcCrane(){
   const load = plan.loadWeight||0, rig = plan.rigWeight||0, hook = plan.hookWeight||0;
-  const total = load + rig + hook;
-  const cap = plan.craneCap||0;
+  const total = load + rig + hook;   // gross hook load = load + rigging + hook block
+  const capGross = plan.craneCap||0;
+  const ded = Math.max(0, parseFloat(plan.chartDeduct)||0);   // chart deductions come off the capacity
+  const cap = capGross>0 ? Math.max(0, capGross - ded) : 0;   // net capacity
   const res = resolveDaf(total);
   const daf = res.daf, assumed = res.assumed, info = res.info;
   const dynTotal = total * (res.dafApplies ? daf : 1);
-  const pctStatic = cap>0 ? (total/cap)*100 : 0;
-  const capDyn = res.chart ? res.chartSwl : cap;   // OEM Hs-chart SWL replaces static rating × DAF
-  const pctDyn = capDyn>0 ? ((total * daf)/capDyn)*100 : 0;
-  const staticBand = cap>0 ? utilBand(pctStatic) : utilBand(0);
-  const dynBand = capDyn>0 ? utilBand(res.dafApplies ? pctDyn : pctStatic) : utilBand(0);
+  const pctStatic = cap>0 ? (total/cap)*100 : ((capGross>0 && total>0) ? 999 : 0);   // deductions ≥ capacity → over capacity
+  const capDyn = res.chart ? Math.max(0, res.chartSwl - ded) : cap;   // OEM Hs-chart SWL (net of deductions) replaces static rating × DAF
+  const pctDyn = capDyn>0 ? ((total * daf)/capDyn)*100 : (((res.chart ? res.chartSwl>0 : capGross>0) && total>0) ? 999 : 0);
+  const staticBand = pctStatic>0 ? utilBand(pctStatic) : utilBand(0);
+  const dynBand = pctDyn>0 ? utilBand(res.dafApplies ? pctDyn : pctStatic) : utilBand(0);
   // Static flow: no DAF. Dynamic flow: main figure is dynamic utilisation.
   // Hook load (load+rigging+hook) > capacity is always a hard FAIL.
   // Unverified DAF (including the 1.33 minimum) → REVIEW REQUIRED, never automatic PASS.
   let autoPct, autoBand, cat, statusClass, statusText, review=false;
-  if(cap===0){ autoPct=0; autoBand=utilBand(0); cat='—'; statusClass='warn'; statusText='Crane Capacity required.'; }
+  if(capGross===0){ autoPct=0; autoBand=utilBand(0); cat='—'; statusClass='warn'; statusText='Crane Capacity required.'; }
   else if(!res.off){
     autoPct=pctStatic; autoBand=staticBand; cat=staticBand.auto; statusClass=staticBand.cls; statusText=staticBand.text;
   } else if(staticBand.auto==='FAIL'){
@@ -2419,6 +2480,7 @@ function calcCrane(){
     statusText=txDaf('review')+' Dynamic utilisation '+pctDyn.toFixed(1)+'% based on '+(res.complete?'assumed':'minimum')+' DAF '+daf.toFixed(2)+'. Hook load '+total.toFixed(2)+' t is within capacity ('+pctStatic.toFixed(1)+'%). Automatic result is REVIEW REQUIRED, not PASS/FAIL.';
   }
   plan.totalLiftWeight = total;
+  plan.chartDeductUsed = ded; plan.craneNetCap = cap;
   plan.daf = res.off ? daf : 1; plan.dafAssumed = res.off ? assumed : 1; plan.dafInfo = res.off ? info : null;
   plan.dafComplete = res.off ? res.complete : true; plan.dafIsVerified = !!(res.off && res.verified);
   plan.dafReviewRequired = review;
@@ -2438,7 +2500,11 @@ function calcCrane(){
   document.getElementById('roRigW').textContent = rig.toFixed(2)+' t';
   document.getElementById('roHookW').textContent = hook.toFixed(2)+' t';
   document.getElementById('roTotalWeight').innerHTML = '<b>'+total.toFixed(2)+' t</b>';
-  document.getElementById('roCap').textContent = cap.toFixed(2)+' t'+(res.chart ? ' · Hs chart SWL '+capDyn.toFixed(2)+' t' : '');
+  document.getElementById('roCap').textContent = capGross.toFixed(2)+' t'+(res.chart ? ' · Hs chart SWL '+res.chartSwl.toFixed(2)+' t' : '');
+  { const rd=document.getElementById('rowDeduct'), rn=document.getElementById('rowNetCap');
+    if(rd) rd.style.display = ded>0 ? 'flex' : 'none'; if(rn) rn.style.display = ded>0 ? 'flex' : 'none';
+    const a=document.getElementById('roDeduct'); if(a) a.textContent = ded.toFixed(2)+' t';
+    const b=document.getElementById('roNetCap'); if(b) b.innerHTML = '<b>'+(res.chart ? capDyn : cap).toFixed(2)+' t</b>'; }
   document.getElementById('roPct').textContent = autoPct.toFixed(1)+'%';
   document.getElementById('roRemain').textContent = plan.remainingCapacity.toFixed(2)+' t';
   document.getElementById('roCategory').textContent = cat;
@@ -2461,6 +2527,7 @@ function calcCrane(){
     document.getElementById('roDynPct').textContent = dynUtilLabel(pctDyn, res, cap);
     setStatusCls(document.getElementById('roDynStatus'), dynStatus);
     document.getElementById('roDafValidation').textContent = valTxt;
+    { const ml = dafMethodLabel(res); plan.dafMethodLabel = ml; const m1=document.getElementById('roDafMethod'); if(m1) m1.textContent = ml; }
     document.getElementById('lblAutoResult').textContent = res.verified ? txDaf('autoV') : txDaf('autoNV');
     setStatusCls(document.getElementById('roAutoResult'), cat);
 
@@ -2476,6 +2543,7 @@ function calcCrane(){
     if(g('roOffDyn')) g('roOffDyn').innerHTML = capDyn>0 ? '<b>'+pctDyn.toFixed(1)+'%</b>'+(res.chart?' of OEM Hs-chart SWL'+(res.verified?'':' (chart not verified)'):res.dafApplies?(res.verified?'':' <span style="color:var(--muted)">(based on assumed DAF)</span>'):' (not applied — chart already dynamic)') : '—';
     setStatusCls(g('roOffDynStatus'), dynStatus);
     if(g('roOffDafValidation')) g('roOffDafValidation').textContent = valTxt;
+    if(g('roOffDafMethod')) g('roOffDafMethod').textContent = plan.dafMethodLabel||'';
     const ds = g('dafStatus');
     if(ds){
       if(res.chart){
@@ -2553,15 +2621,23 @@ function nextStandardWLL(required){
   return Math.ceil(required);
 }
 
-function legRule(n, shareChoice){
+/* v2.9 — leg load share. LEEA COPSULE / BS EN 13414 / ASME B30.9: with 3 or 4 legs only TWO legs are assumed to carry the load
+   (legs are never perfectly equal in length/stiffness) unless an equalising arrangement (spreader beam, compensating sheave,
+   equaliser) is declared AND verified by a competent person. An unverified claim is NOT accepted — 2 legs are used. */
+function legEqVerified(p){
+  return !!(p && p.legShare==='eq' && String(p.eqArrangement||'').trim() && String(p.eqVerifiedBy||'').trim());
+}
+function legRule(n, shareChoice, p){
   n = Math.round(n)||2; if(n<1) n=1; if(n>4) n=4;
-  if(n===1) return {n, eff:1, text:'Single leg — full load on one leg (no sling-angle effect).'};
-  if(n===2) return {n, eff:2, text:'2 legs share the load equally.'};
-  if(n===3) return {n, eff:3, text:'3 legs share equally — CAUTION: valid only with equal leg lengths/geometry and a flexible or well-balanced load. On a rigid load treat as 2 legs.'};
-  const eff = shareChoice==='2' ? 2 : 3;
-  return {n, eff, text: eff===3
-    ? '4 legs → load designed on 3 legs (common LEEA COPSULE / BS 7121 practice for rigid loads — one leg may carry little or none). Choose "2 legs" for a very rigid load.'
-    : '4 legs → load designed on 2 legs (rigid load, most conservative). Confirm with your company procedure.'};
+  if(n===1) return {n, eff:1, basis:'single', text:'Single leg — full load on one leg (no sling-angle effect).'};
+  if(n===2) return {n, eff:2, basis:'two', text:'2 legs share the load equally.'};
+  const claimed = shareChoice==='eq';
+  if(claimed && legEqVerified(p)){
+    return {n, eff:n, basis:'equalised', text:n+' legs share the load — equalising arrangement declared: '+String(p.eqArrangement).trim()+'; verified by '+String(p.eqVerifiedBy).trim()+' (competent person). All '+n+' legs may be counted only because of this verified arrangement.'};
+  }
+  const base = n+' legs fitted → load designed on 2 legs (LEEA COPSULE / BS EN 13414 / ASME B30.9: with 3 or 4 legs assume only 2 carry the load unless an equalising arrangement — spreader, compensating sheave — is declared and verified by a competent person).';
+  if(claimed) return {n, eff:2, basis:'eq-unverified', text:base+' An equalising arrangement was selected but is NOT verified (arrangement and verifier name both needed) — 2 legs still used.'};
+  return {n, eff:2, basis:'two-default', text:base};
 }
 function resolveRiggingDaf(){
   if(plan.liftEnv !== 'Offshore') return {used:false, daf:1, isMin:false, src:'', label:'n/a (static lift — no DAF)'};
@@ -2595,13 +2671,17 @@ function calcSling(){
   plan.slingWLL = parseFloat(document.getElementById('f_slingWLL').value)||0;
   plan.shackleWLL = parseFloat(document.getElementById('f_shackleWLL').value)||0;
   plan.masterLinkWLL = parseFloat(document.getElementById('f_masterLinkWLL').value)||0;
-  plan.legShare = document.getElementById('f_legShare').value || '3';
-  document.getElementById('legShareField').style.display = plan.legs>=4 ? 'flex' : 'none';
-  const rule = legRule(plan.legs, plan.legShare);
+  plan.legShare = document.getElementById('f_legShare').value || '2';
+  const eqA = document.getElementById('f_eqArrangement'), eqV = document.getElementById('f_eqVerifiedBy');
+  if(eqA) plan.eqArrangement = eqA.value; if(eqV) plan.eqVerifiedBy = eqV.value;
+  document.getElementById('legShareField').style.display = plan.legs>=3 ? 'flex' : 'none';
+  const eqF = document.getElementById('legEqFields'); if(eqF) eqF.style.display = (plan.legs>=3 && plan.legShare==='eq') ? 'grid' : 'none';
+  const rule = legRule(plan.legs, plan.legShare, plan);
+  plan.legBasis = rule.basis;
   plan.legsEffective = rule.eff; plan.legRule = rule.text;
   document.getElementById('roEffLegs').textContent = rule.eff + ' of ' + rule.n;
   const ruleEl = document.getElementById('legRuleNote');
-  ruleEl.className = 'status-line ' + (rule.n===3 ? 'warn' : 'info');
+  ruleEl.className = 'status-line ' + (rule.basis==='eq-unverified' ? 'warn' : 'info');
   ruleEl.textContent = 'Load-share rule: ' + rule.text;
   const L = plan.slingLength, D = plan.horiz;
   const angleStatus = document.getElementById('angleStatus');
@@ -2636,6 +2716,9 @@ function calcSling(){
     plan.reqMasterDynamic = Math.max(dynLoadW, tDyn);
 
     document.getElementById('roAngle').textContent = angleDeg.toFixed(1)+'°';
+    plan.angleVertDeg = 90 - angleDeg; plan.angleFactor = 1/Math.sin(angleRad);
+    const roAV = document.getElementById('roAngleVert'); if(roAV) roAV.textContent = (90-angleDeg).toFixed(1)+'° from vertical';
+    const roAF = document.getElementById('roAngleFactor'); if(roAF) roAF.textContent = plan.angleFactor.toFixed(3)+'  (1 ÷ sin '+angleDeg.toFixed(1)+'°)';
     document.getElementById('roVertH').textContent = vertH.toFixed(2)+' m';
     document.getElementById('roTension').textContent = tStat.toFixed(2)+' t';
     const td = document.getElementById('roTensionDyn'); if(td) td.textContent = tDyn.toFixed(2)+' t ('+rDaf.label+')';
@@ -2688,12 +2771,16 @@ function calcSling(){
         + ' — rule: '+rule.eff+' of '+rule.n+' legs carry load.';
     }
 
-    if(angleDeg<45){ angleStatus.className='status-line bad'; angleStatus.textContent='FAIL — Angle '+angleDeg.toFixed(1)+'° below 45° minimum.'; }
-    else if(angleDeg<60){ angleStatus.className='status-line warn'; angleStatus.textContent='CAUTION — Angle '+angleDeg.toFixed(1)+'° (45°–60°).'; }
-    else { angleStatus.className='status-line ok'; angleStatus.textContent='GOOD — Angle '+angleDeg.toFixed(1)+'° (≥60°).'; }
+    const angTxt = angleDeg.toFixed(1)+'° from horizontal ('+(90-angleDeg).toFixed(1)+'° from vertical), angle factor 1 ÷ sin θ = '+plan.angleFactor.toFixed(2);
+    if(angleDeg<30){ angleStatus.className='status-line bad'; angleStatus.textContent='FAIL — '+angTxt+'. Below 30° from horizontal (over 60° from vertical) — sling loads become excessive; do not use. This app requires at least 45° from horizontal.'; }
+    else if(angleDeg<45){ angleStatus.className='status-line bad'; angleStatus.textContent='FAIL — '+angTxt+'. Below the 45° (from horizontal) minimum used by this app.'; }
+    else if(angleDeg<60){ angleStatus.className='status-line warn'; angleStatus.textContent='CAUTION — '+angTxt+' (45°–60° from horizontal).'; }
+    else { angleStatus.className='status-line ok'; angleStatus.textContent='GOOD — '+angTxt+' (≥60° from horizontal).'; }
   } else {
     document.getElementById('roAngle').textContent='—';
     document.getElementById('roVertH').textContent='—';
+    ['roAngleVert','roAngleFactor'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent='—'; });
+    plan.angleVertDeg = undefined; plan.angleFactor = undefined;
     const roPay0 = document.getElementById('roSlingPayload'); if(roPay0) roPay0.textContent='—';
     if(typeof updateBelowSlingNote==='function') updateBelowSlingNote();
     document.getElementById('roTension').textContent='—';
@@ -2744,14 +2831,31 @@ function calcOnshoreCheck(){
 
 
 /* ===================== GROUND BEARING PRESSURE ===================== */
+function useGbpEstimate(v){
+  const el = document.getElementById('f_outriggerLoad'), so = document.getElementById('f_outSource');
+  if(el) el.value = v; if(so) so.value = 'Estimate';
+  sync(); calcGBP(); scheduleAutoSave();
+  showToast('ESTIMATE entered — result will be REVIEW REQUIRED, never PASS','warn');
+}
+function gbpBasisLabel(p){
+  p = p||plan;
+  if(p.gbpBasis==='OEM') return 'OEM / manufacturer outrigger calculation — ref: '+String(p.outSourceRef||'').trim();
+  if(p.gbpBasis==='OEM-NOREF') return 'OEM selected but no reference entered';
+  if(p.gbpBasis==='ESTIMATE') return 'ESTIMATE (not an OEM / approved reaction)';
+  return 'source not stated';
+}
 function calcGBP(){
   const padL = parseFloat(document.getElementById('f_padL')?.value)||0;
   const padW = parseFloat(document.getElementById('f_padW')?.value)||0;
   const outLoad = parseFloat(document.getElementById('f_outriggerLoad')?.value)||0;   // user-entered ONLY — never defaulted
   const soil = parseFloat(document.getElementById('f_soilCap')?.value)||0;
   const craneMass = parseFloat(document.getElementById('f_craneMass')?.value)||0;
+  const src = (document.getElementById('f_outSource')?.value) || '';
+  const ref = String(document.getElementById('f_outSourceRef')?.value || '').trim();
   plan.padL = padL; plan.padW = padW; plan.soilCap = soil; plan.craneMass = craneMass;
-  plan.outriggerLoad = outLoad;
+  plan.outriggerLoad = outLoad; plan.outSource = src; plan.outSourceRef = ref;
+  // Only an OEM / approved reaction WITH a reference can give a clean result. An ESTIMATE (or no stated source) is REVIEW REQUIRED.
+  plan.gbpBasis = src==='OEM' ? (ref ? 'OEM' : 'OEM-NOREF') : (src==='Estimate' ? 'ESTIMATE' : 'UNSTATED');
   const area = padL * padW;
   const gbp = (area > 0 && outLoad > 0) ? outLoad / area : 0;
   plan.gbp = gbp;
@@ -2761,11 +2865,19 @@ function calcGBP(){
   const roRes = document.getElementById('roGBPResult');
   const st = document.getElementById('gbpStatus');
   const estBox = document.getElementById('gbpEstimate');
+  const fx = document.getElementById('gbpFormula');
   if(roArea) roArea.textContent = area > 0 ? area.toFixed(3)+' m²' : '—';
   if(roGBP) roGBP.innerHTML = gbp > 0 ? '<b>'+gbp.toFixed(2)+' t/m²</b>' : '—';
   if(roSoil) roSoil.textContent = soil > 0 ? soil.toFixed(2)+' t/m²' : '—';
+  if(fx){
+    fx.innerHTML = gbp > 0
+      ? '<b>Pad pressure = reaction ÷ pad area</b><br>= '+outLoad.toFixed(2)+' t ÷ ('+padL+' × '+padW+' = '+area.toFixed(3)+' m²) = <b>'+gbp.toFixed(2)+' t/m²</b> ('+(gbp*9.81).toFixed(1)+' kPa)'
+        + (soil>0 ? '<br>vs allowable '+soil.toFixed(2)+' t/m² ('+(soil*9.81).toFixed(1)+' kPa) → '+(gbp/soil*100).toFixed(0)+'% of allowable' : '<br>allowable ground bearing pressure not entered')
+        + '<br>Reaction basis: <b>'+gbpBasisLabel()+'</b>'
+      : 'Pad pressure = max outrigger reaction ÷ pad area (L × W), compared with the allowable ground bearing pressure. The reaction must come from the crane OEM / manufacturer outrigger calculation.';
+  }
 
-  // Rough ESTIMATE helper (clearly labelled, never used for the result)
+  // Rough ESTIMATE helper (clearly labelled; if used it forces REVIEW REQUIRED)
   if(estBox){
     const total = plan.totalLiftWeight || 0;
     if(craneMass > 0 && total > 0){
@@ -2774,7 +2886,8 @@ function calcGBP(){
       estBox.style.display = 'block';
       estBox.innerHTML = '<b>ESTIMATE ONLY — not valid for approval.</b> Rough screen: (crane '+craneMass.toFixed(1)+' t + load '+total.toFixed(2)+' t) × 0.75 = <b>'+estReact.toFixed(1)+' t</b> on the worst pad'
         + (estG>0 ? ' → about <b>'+estG.toFixed(2)+' t/m²</b>' + (soil>0 ? (estG>soil ? ' (<span class="res-fail">would exceed</span> soil capacity)' : ' (below soil capacity)') : '') : '')
-        + '. The real worst-pad reaction can be higher (load over an outrigger). Enter the value from the crane LMI / manufacturer outrigger calculator above.';
+        + '. The real worst-pad reaction can be higher (load over an outrigger). Enter the value from the crane LMI / manufacturer outrigger calculator above. If you use this estimate as the reaction the result is <b>REVIEW REQUIRED</b>, never PASS.'
+        + '<div style="margin-top:8px;"><button class="btn secondary small" type="button" onclick="useGbpEstimate('+estReact.toFixed(1)+')">Use this ESTIMATE as the reaction (REVIEW REQUIRED)</button></div>';
     } else { estBox.style.display = 'none'; }
   }
 
@@ -2794,10 +2907,16 @@ function calcGBP(){
     return;
   }
   plan.gbpMissing = [];
+  const basisOk = plan.gbpBasis === 'OEM';
   if(gbp > soil){
     plan.gbpOk = false; plan.gbpStatus = 'FAIL';
     if(roRes) roRes.innerHTML = '<span class="res-fail">FAIL — exceeds soil capacity</span>';
-    if(st){ st.className='status-line bad'; st.textContent='FAIL — Ground bearing pressure '+gbp.toFixed(2)+' t/m² exceeds soil capacity '+soil.toFixed(2)+' t/m². Increase pad size or reduce load.'; }
+    if(st){ st.className='status-line bad'; st.textContent='FAIL — Ground bearing pressure '+gbp.toFixed(2)+' t/m² exceeds soil capacity '+soil.toFixed(2)+' t/m². Increase pad size or reduce load.'+(basisOk?'':' (reaction basis: '+gbpBasisLabel()+')'); }
+  } else if(!basisOk){
+    plan.gbpOk = true; plan.gbpStatus = 'REVIEW';
+    const why = plan.gbpBasis==='ESTIMATE' ? 'the reaction is an ESTIMATE, not the OEM / approved outrigger reaction' : (plan.gbpBasis==='OEM-NOREF' ? 'the OEM calculation reference is missing' : 'the source of the reaction is not stated');
+    if(roRes) roRes.innerHTML = '<span class="res-review">REVIEW REQUIRED — '+(plan.gbpBasis==='ESTIMATE'?'ESTIMATE':'reaction not verified')+'</span>';
+    if(st){ st.className='status-line warn'; st.textContent='REVIEW REQUIRED — '+gbp.toFixed(2)+' t/m² vs soil '+soil.toFixed(2)+' t/m² is NOT a pass because '+why+'. Get the maximum outrigger reaction from the crane manufacturer\'s outrigger calculation / app, select "OEM" and enter its reference.'; }
   } else if(gbp > soil * 0.85){
     plan.gbpOk = true; plan.gbpStatus = 'WARNING';
     if(roRes) roRes.innerHTML = '<span class="res-miss">WARNING — within 15% of capacity</span>';
@@ -2805,7 +2924,7 @@ function calcGBP(){
   } else {
     plan.gbpOk = true; plan.gbpStatus = 'OK';
     if(roRes) roRes.innerHTML = '<span class="res-pass">OK — within soil capacity</span>';
-    if(st){ st.className='status-line ok'; st.textContent='OK — GBP '+gbp.toFixed(2)+' t/m² ≤ soil capacity '+soil.toFixed(2)+' t/m² (for the reaction you entered).'; }
+    if(st){ st.className='status-line ok'; st.textContent='OK — GBP '+gbp.toFixed(2)+' t/m² ≤ soil capacity '+soil.toFixed(2)+' t/m² (for the OEM reaction entered).'; }
   }
 }
 
@@ -3724,7 +3843,7 @@ function certLoads(){
   const below = plan.belowSling||0;
   const payload = load + below;           // slings / per-leg shackles & hooks carry load + below-sling rigging
   const hook = certHookLoadT();           // crane hook load is unchanged (load + plan.rigWeight + hook block)
-  const rule = legRule(plan.legs||2, plan.legShare||'3');
+  const rule = legRule(plan.legs||2, plan.legShare||'2', plan);
   const L = plan.slingLength||0, D = plan.horiz||0;
   const angOk = L>0 && D>=0 && L>D;
   const ang = angOk ? Math.acos(D/L) : null;
@@ -4060,15 +4179,18 @@ function runChecker(){
   const autoU = plan.utilization||0;
   if(!(plan.craneCap>0)) addFlag('Crane Capacity','blocking','Crane Capacity is zero.');
   else if(!offs){
+    if(plan.chartDeductUsed>0) addFlag('Crane Capacity','info','Chart deductions '+plan.chartDeductUsed.toFixed(2)+' t applied: net capacity '+(plan.craneCap||0).toFixed(2)+' − '+plan.chartDeductUsed.toFixed(2)+' = '+(plan.craneNetCap||0).toFixed(2)+' t. Utilisation = gross hook load '+(plan.totalLiftWeight||0).toFixed(2)+' t ÷ net capacity.');
     if(stU>100) addFlag('Crane Capacity','blocking','Utilisation '+stU.toFixed(1)+'% exceeds capacity (FAIL).');
     else if(stU>90) addFlag('Crane Capacity','blocking','Utilisation '+stU.toFixed(1)+'% — Critical range.');
     else if(stU>75) addFlag('Crane Capacity','warning','Utilisation '+stU.toFixed(1)+'% — Warning range.');
   } else {
     const chartM = plan.dafMethodUsed==='HsChart';
     if(chartM && plan.chartHsExceeded) addFlag('Crane Capacity','blocking','Forecast Hs '+(plan.waveHeight||0).toFixed(2)+' m exceeds the OEM chart Hs column '+(parseFloat(plan.chartHs)||0).toFixed(2)+' m — the chart SWL is not valid for this sea state. Use the correct Hs column or wait on weather.');
-    if(stU>100) addFlag('Crane Capacity','blocking','Hook load exceeds capacity (FAIL) — '+(plan.totalLiftWeight||0).toFixed(2)+' t vs '+(plan.craneCap||0).toFixed(2)+' t ('+stU.toFixed(1)+'%).');
+    if(plan.chartDeductUsed>0) addFlag('Crane Capacity','info','Chart deductions '+plan.chartDeductUsed.toFixed(2)+' t applied to the capacity (net capacity '+(plan.craneNetCap||0).toFixed(2)+' t).');
+    addFlag('Crane Capacity','info','DAF method: '+(plan.dafMethodLabel||'—')+'. DNV marine operations are not covered by this tool.');
+    if(stU>100) addFlag('Crane Capacity','blocking','Hook load exceeds capacity (FAIL) — '+(plan.totalLiftWeight||0).toFixed(2)+' t vs '+(plan.craneNetCap!=null?plan.craneNetCap:(plan.craneCap||0)).toFixed(2)+' t ('+stU.toFixed(1)+'%).');
     else if(chartM && plan.dafIsVerified){
-      const sw = parseFloat(plan.chartSwl)||0;
+      const sw = (plan.chartDeductUsed>0 ? plan.capDynamic : parseFloat(plan.chartSwl))||0;
       if(autoU>100) addFlag('Crane Capacity','blocking','Gross hook load '+(plan.totalLiftWeight||0).toFixed(2)+' t exceeds the OEM Hs-rated chart SWL '+sw.toFixed(2)+' t ('+autoU.toFixed(1)+'%) — FAIL.');
       else if(autoU>90) addFlag('Crane Capacity','blocking','OEM Hs-chart utilisation '+autoU.toFixed(1)+'% — Critical range.');
       else if(autoU>75) addFlag('Crane Capacity','warning','OEM Hs-chart utilisation '+autoU.toFixed(1)+'% — Warning range.');
@@ -4091,7 +4213,8 @@ function runChecker(){
 
   ensureCat('Rigging');
   if(plan.angleDeg===undefined) addFlag('Rigging','warning','Sling angle not calculated — enter sling length and centre distance.');
-  else if(plan.angleDeg<45) addFlag('Rigging','blocking','Sling angle '+plan.angleDeg.toFixed(1)+'° below 45° minimum.');
+  else if(plan.angleDeg<30) addFlag('Rigging','blocking','Sling angle '+plan.angleDeg.toFixed(1)+'° from horizontal ('+(90-plan.angleDeg).toFixed(1)+'° from vertical) is below 30° (over 60° from vertical) — excessive sling load, not permitted (app minimum 45° from horizontal).');
+  else if(plan.angleDeg<45) addFlag('Rigging','blocking','Sling angle '+plan.angleDeg.toFixed(1)+'° from horizontal ('+(90-plan.angleDeg).toFixed(1)+'° from vertical) below 45° minimum.');
   else if(plan.requiredWLL>0) addFlag('Rigging','info','Required WLL ≥ '+(plan.reqWLLStatic||plan.requiredWLL).toFixed(2)+' t per leg'+(offs?' · dynamic ≥ '+(plan.reqWLLDynamic||0).toFixed(2)+' t ('+(plan.rigDafLabel||('Rigging DAF '+(plan.rigDaf||1.33).toFixed(2)))+(plan.rigDafIsMin?' — based on minimum DAF 1.33':'')+')':'')+' ('+(plan.legsEffective||plan.legs)+' of '+plan.legs+' legs carry load).');
   if(plan.angleDeg!==undefined && plan.wllStatus){
     const w = plan.wllStatus, bad=[], rev=[];
@@ -4102,7 +4225,12 @@ function runChecker(){
     else if(plan._wllMissing) addFlag('Rigging','incomplete','Actual WLL of sling / shackle / master link not (fully) entered — rigging capacity not confirmed.');
     else addFlag('Rigging','info','Entered WLLs meet the required'+(offs?' dynamic':'')+' values'+(plan.rigDafIsMin?' (based on minimum DAF 1.33)':'')+'.');
   }
-  if(plan.legs==3) addFlag('Rigging','warning','3-leg sling assumes equal leg geometry and load share; treat as 2 legs on a rigid load.');
+  if(plan.legs>=3){
+    const lr = legRule(plan.legs, plan.legShare, plan);
+    if(lr.basis==='equalised') addFlag('Rigging','info','Leg basis: all '+plan.legs+' legs counted — equalising arrangement "'+String(plan.eqArrangement).trim()+'" verified by '+String(plan.eqVerifiedBy).trim()+'. Appointed Person to confirm the arrangement is fit for this lift.');
+    else if(lr.basis==='eq-unverified') addFlag('Rigging','warning','Equalising arrangement selected but not verified (arrangement + competent person name needed) — designed on 2 of '+plan.legs+' legs.');
+    else addFlag('Rigging','info','Leg basis: '+plan.legs+'-leg sling designed on 2 legs (LEEA / BS EN 13414 / ASME B30.9) — no equalising arrangement declared.');
+  }
 
   const envCat = offs ? 'Sea State & DAF' : 'Ground Bearing';
   ensureCat(envCat);
@@ -4119,7 +4247,8 @@ function runChecker(){
     else if(plan.gbpStatus === 'INCOMPLETE'){
       if(plan.craneType !== 'Gantry / Overhead Crane') addFlag(envCat,'incomplete','Ground bearing check INCOMPLETE — enter '+((plan.gbpMissing||[]).join(', ')||'pad size, outrigger reaction and soil capacity')+' (outrigger reaction from crane LMI / manufacturer outrigger calculator).');
     }
-    else if(plan.gbpStatus === 'OK' || plan.gbpStatus === 'WARNING') addFlag(envCat,'info','GBP check '+plan.gbpStatus+': '+(plan.gbp||0).toFixed(2)+' t/m² vs '+(plan.soilCap||0).toFixed(2)+' t/m² soil (for the reaction entered).');
+    else if(plan.gbpStatus === 'REVIEW' && plan.craneType !== 'Gantry / Overhead Crane') addFlag(envCat,'review','REVIEW REQUIRED — ground bearing '+(plan.gbp||0).toFixed(2)+' t/m² vs '+(plan.soilCap||0).toFixed(2)+' t/m² is not a pass: '+(plan.gbpBasis==='ESTIMATE'?'the outrigger reaction is an ESTIMATE':(plan.gbpBasis==='OEM-NOREF'?'the OEM calculation reference is missing':'the outrigger reaction source is not stated'))+'. Use the manufacturer outrigger calculation (pad pressure = reaction ÷ pad area).');
+    else if(plan.gbpStatus === 'OK' || plan.gbpStatus === 'WARNING') addFlag(envCat,'info','GBP check '+plan.gbpStatus+': pad pressure = reaction ÷ pad area = '+(plan.outriggerLoad||0).toFixed(2)+' t ÷ '+((plan.padL||0)*(plan.padW||0)).toFixed(3)+' m² = '+(plan.gbp||0).toFixed(2)+' t/m² vs '+(plan.soilCap||0).toFixed(2)+' t/m² soil (OEM reaction, ref '+String(plan.outSourceRef||'').trim()+').');
   }
 
   ensureCat('Risk Assessment');
@@ -4167,7 +4296,10 @@ function runChecker(){
   plan.overallResult = overall;
 
   const bannerClass = overall.indexOf('FAIL')===0 ? 'FAIL' : (overall.indexOf('REVIEW')===0 ? 'REVIEW' : (overall==='INCOMPLETE' ? 'INCOMPLETE' : (overall==='PASS WITH WARNING' ? 'WARNING' : 'PASS')));
-  document.getElementById('overallBanner').innerHTML = `<div class="overall-banner ${bannerClass}">OVERALL RESULT: ${overall}${overall==='INCOMPLETE'?' — inputs missing':''}</div>`;
+  const bannerTxt = (overall==='PASS' || overall==='PASS WITH WARNING')
+    ? overallLabel(overall)+'<small>Checker result: '+overall+' — not lift approval</small>'
+    : 'OVERALL RESULT: '+overall+(overall==='INCOMPLETE'?' — inputs missing':'');
+  document.getElementById('overallBanner').innerHTML = `<div class="overall-banner ${bannerClass}">${bannerTxt}</div>`;
 
   const catWrap = document.getElementById('checkerCategories'); catWrap.innerHTML='';
   Object.keys(cats).forEach(c=>{
@@ -4184,15 +4316,17 @@ function runChecker(){
     flagWrap.appendChild(div);
   });
   if(allFlags.length===0){
-    flagWrap.innerHTML = '<div class="status-line ok">No issues found. Plan is ready for engineering review.</div>';
+    flagWrap.innerHTML = '<div class="status-line ok">No issues found. Calculations are within limits — the plan is ready for Appointed Person review (not approved).</div>';
   }
 
+  const reviewCats = Object.keys(cats).filter(c=>cats[c].result==='REVIEW');
+  const onlyGround = reviewCats.length>0 && reviewCats.every(c=>c==='Ground Bearing');
   if(anyReview && !plan.dafReviewAck){
     const rb = document.createElement('div'); rb.id='dafReviewBox'; rb.style.marginTop='12px';
-    rb.innerHTML = `<div class="status-line warn">DAF is not verified. Dynamic Status does not automatically FAIL the plan, but an Appointed Person must acknowledge the review before export.</div>
+    rb.innerHTML = `<div class="status-line warn">${onlyGround ? 'The outrigger reaction is an ESTIMATE (not the OEM / approved value). The plan is not failed, but an Appointed Person must review and acknowledge it before export.' : 'DAF is not verified. Dynamic Status does not automatically FAIL the plan, but an Appointed Person must acknowledge the review before export.'}</div>
       <div class="field" style="margin-top:8px;"><label>Appointed Person / engineer name</label><input id="f_dafReviewAckBy" placeholder="Your name" value="${(plan.dafReviewAckBy||'').replace(/"/g,'&quot;')}" oninput="plan.dafReviewAckBy=this.value"></div>
       <div class="field"><label>Acknowledgement note</label>
-      <textarea id="f_dafReviewAckNote" rows="2" placeholder="I have reviewed the assumed DAF and dynamic utilisation and will confirm / have confirmed before the lift." oninput="plan.dafReviewAckNote=this.value">${(plan.dafReviewAckNote||'').replace(/</g,'&lt;')}</textarea></div>
+      <textarea id="f_dafReviewAckNote" rows="2" placeholder="${onlyGround ? 'I have reviewed the estimated outrigger reaction and will confirm it against the OEM calculation before the lift.' : 'I have reviewed the assumed DAF and dynamic utilisation and will confirm / have confirmed before the lift.'}" oninput="plan.dafReviewAckNote=this.value">${(plan.dafReviewAckNote||'').replace(/</g,'&lt;')}</textarea></div>
       <button class="btn secondary small" style="margin-top:8px;" onclick="ackDafReview()">Record AP acknowledgement</button>`;
     flagWrap.appendChild(rb);
   } else if(anyReview && plan.dafReviewAck){
@@ -4213,7 +4347,7 @@ function runChecker(){
     notice.style.display = blockExport ? 'block':'none';
     if(blockExport) notice.textContent = (anyFail && !plan.checkerOverride)
       ? 'Export blocked — resolve FAIL items in Safety Checker first, or record an override.'
-      : 'Export blocked — DAF is not verified and dynamic status is worse than static. An Appointed Person must record an acknowledgement, or verify the DAF.';
+      : (onlyGround ? 'Export blocked — the outrigger reaction is an ESTIMATE. An Appointed Person must record an acknowledgement, or enter the OEM / manufacturer reaction with its reference.' : 'Export blocked — DAF is not verified and dynamic status is worse than static. An Appointed Person must record an acknowledgement, or verify the DAF.');
   }
   const expBtn = document.getElementById('exportBtn');
   if(expBtn) expBtn.disabled = blockExport;
@@ -4229,7 +4363,7 @@ function ackDafReview(){
 }
 
 /* ===================== DASHBOARD ===================== */
-function setApproval(status){ plan.status = status; scheduleAutoSave(); }
+/* v2.9: status is set only through Sign-off & Revisions (soSign / soWithdraw) — no free drop-down. */
 function renderDashboard(){
   loadIncidents();
   const tbody = document.getElementById('planTableBody'); tbody.innerHTML='';
@@ -4241,7 +4375,7 @@ function renderDashboard(){
 
   document.getElementById('statTotal').textContent = loadAllPlans().length;
   document.getElementById('statApproved').textContent = loadAllPlans().filter(p=>p.status==='approved').length;
-  document.getElementById('statPending').textContent = loadAllPlans().filter(p=>p.status==='pending').length;
+  document.getElementById('statPending').textContent = loadAllPlans().filter(p=>p.status==='checked').length;
   document.getElementById('statRejected').textContent = loadAllPlans().filter(p=>p.status==='rejected').length;
   let expiredCount = 0;
   loadAllPlans().forEach(p => (p.equipment||[]).forEach(e => { const d = certDays(e.certExpiry); if(d!==null && d<=0) expiredCount++; }));
@@ -4255,7 +4389,7 @@ function renderDashboard(){
   list.sort((a,b)=> (b.updatedAt||'').localeCompare(a.updatedAt||''));
   list.forEach(p=>{
     const tr = document.createElement('tr');
-    const statusCls = {draft:'draft',pending:'pending',approved:'approved',rejected:'rejected'}[p.status] || 'draft';
+    const statusCls = {draft:'draft',checked:'checked',pending:'pending',approved:'approved',rejected:'rejected'}[p.status] || 'draft';
     tr.innerHTML = `<td style="font-family:var(--mono)">${p.planNo||'—'}</td>
       <td>${p.client||'—'}</td><td>${p.date||'—'}</td>
       <td>${p.category||'—'}</td>
@@ -4323,7 +4457,8 @@ function renderReport(){
   const soilKpa = soil * 9.81;
   const gbpMargin = soil > 0 && gbp > 0 ? ((soil - gbp) / soil * 100) : null;
   const slingUtil = (actS > 0 && tension > 0) ? (tension / actS * 100) : 0;
-  const gbpStatusTxt = plan.gbpStatus==='INCOMPLETE' ? 'INCOMPLETE — outrigger reaction / pad / soil not all entered' : (plan.gbpStatus||'—');
+  soEnsure(plan);
+  const gbpStatusTxt = plan.gbpStatus==='INCOMPLETE' ? 'INCOMPLETE — outrigger reaction / pad / soil not all entered' : (plan.gbpStatus==='REVIEW' ? 'REVIEW REQUIRED — '+(plan.gbpBasis==='ESTIMATE'?'reaction is an ESTIMATE, not OEM / approved':plan.gbpBasis==='OEM-NOREF'?'OEM reference missing':'reaction source not stated') : (plan.gbpStatus||'—'));
 
   const risks = plan.risks||[];
   const risksHtml = risks.length ? risks.map(x=>{
@@ -4390,6 +4525,8 @@ function renderReport(){
       <tr><th>Access Route</th><td>${esc(plan.accessRoute||'—')}</td><th>Overhead Lines</th><td>${esc(plan.overheadLines||'—')}</td></tr>
       <tr><th>Pad Size (L × W)</th><td>${n(plan.padL,2)} × ${n(plan.padW,2)} m</td><th>Max Outrigger / Track Reaction</th><td>${plan.outriggerLoad>0 ? n(plan.outriggerLoad,2)+' t (user-entered, from crane LMI / manufacturer)' : '<b>NOT ENTERED</b>'}</td></tr>
       <tr><th>GBP</th><td>${gbp>0 ? n(gbp,2)+' t/m² ('+n(gbpKpa,1)+' kPa)' : '—'}</td><th>Soil Capacity</th><td>${soil>0 ? n(soil,2)+' t/m² ('+n(soilKpa,1)+' kPa)' : '—'}</td></tr>
+      <tr><th>Reaction basis</th><td colspan="3"><b>${esc(gbpBasisLabel())}</b></td></tr>
+      <tr><th>Formula</th><td colspan="3">Pad pressure = reaction ÷ pad area = ${n(plan.outriggerLoad,2)} t ÷ (${n(plan.padL,2)} × ${n(plan.padW,2)} = ${n((plan.padL||0)*(plan.padW||0),3)} m²) = ${gbp>0?n(gbp,2):'—'} t/m² vs allowable ${soil>0?n(soil,2):'—'} t/m²</td></tr>
       <tr><th>Ground check</th><td colspan="3"><b>${esc(gbpStatusTxt)}</b>${gbpMargin!==null ? ' — '+(gbpMargin>=0 ? n(gbpMargin,1)+'% below allowable' : n(Math.abs(gbpMargin),1)+'% ABOVE allowable — FAIL') : ''}</td></tr>
     </table>
   `;
@@ -4420,16 +4557,18 @@ function renderReport(){
     <table class="rp-cover-meta">
       <tr><th>Client</th><td>${esc(plan.client||'—')}</td></tr>
       <tr><th>Location</th><td>${esc(plan.location||'—')}</td></tr>
-      <tr><th>Revision</th><td>Rev 0</td></tr>
+      <tr><th>Revision</th><td>${esc(soRevText())}</td></tr>
       <tr><th>Date</th><td>${esc(plan.date||'—')}</td></tr>
       <tr><th>Prepared By</th><td>${esc(apName)}</td></tr>
-      <tr><th>Reviewed / Approved By</th><td>— (Appointed Person to review and sign)</td></tr>
+      <tr><th>Reviewed / Approved By</th><td>${soCoverApproved(esc)}</td></tr>
       <tr><th>Standards</th><td>BS 7121 · LOLER 1998 · ASME B30</td></tr>
-      <tr><th>Lift Type</th><td>${esc(plan.liftEnv==='Offshore'?'Dynamic lift (offshore)':'Static lift (onshore)')} · Category: ${esc(plan.category||'—')} · Check: ${esc(plan.overallResult||'Not run')}</td></tr>
+      <tr><th>Lift Type</th><td>${esc(plan.liftEnv==='Offshore'?'Dynamic lift (offshore)':'Static lift (onshore)')} · Category: ${esc(plan.category||'—')} · Check: ${esc(overallLabel(plan.overallResult))}</td></tr>
     </table>
   </div>
 
   <div class="rp-body">
+
+    ${soReportRevisionPage(esc)}
 
     <div class="rp-sec rp-ld">
       <div class="rp-sec-title"><span>LD</span> Lift Drawing — ${plan.liftEnv==='Offshore'?'Dynamic lift (offshore)':'Static lift (onshore)'} · auto-generated to scale</div>
@@ -4486,7 +4625,9 @@ function renderReport(){
         <tr><td>Make &amp; model</td><td>${esc(plan.craneModel||'—')}</td></tr>
         <tr><td>Boom length</td><td>${n(plan.boom,1)} m</td></tr>
         <tr><td>Working radius</td><td>${n(plan.radius,1)} m</td></tr>
-        <tr><td>Capacity at working radius</td><td><b>${n(cap,1)} t</b></td></tr>
+        <tr><td>Capacity at working radius (chart)</td><td><b>${n(cap,1)} t</b></td></tr>
+        <tr><td>Chart deductions</td><td>${plan.chartDeductUsed>0 ? n(plan.chartDeductUsed,2)+' t (stowed jib / extension / extra falls per chart notes) → net capacity <b>'+n(plan.craneNetCap,2)+' t</b>' : 'none entered (0.00 t)'}</td></tr>
+        <tr><td>Gross hook load</td><td>${n(totalHook,2)} t = load ${n(load,2)} + rigging ${n(plan.rigWeight,2)} + hook block ${n(plan.hookWeight,2)}</td></tr>
       </table>
       <div class="rp-subh">Utilization Calculation</div>
       <div class="rp-formula">${plan.liftEnv==='Offshore' ? `Check Result — Dynamic lift<br>
@@ -4499,7 +4640,8 @@ function renderReport(){
       : `Check Result — Static lift<br>
       Utilization ${n(utilStatic,1)}%<br>
       Automatic result: <b>${esc(plan.category||'—')}</b>.</div>`}
-      <p class="rp-note">Bands: &lt;75% routine · 75–90% warning (AP review) · 90–100% critical (engineering review) · &gt;100% FAIL.</p>
+      <p class="rp-note">Utilisation = gross hook load (load + rigging + hook block) ÷ net capacity (chart capacity − chart deductions). Bands: &lt;75% routine · 75–90% warning (AP review) · 90–100% critical (engineering review) · &gt;100% FAIL.</p>
+      ${plan.liftEnv==='Offshore' ? '<p class="rp-note"><b>DAF method used:</b> '+esc(plan.dafMethodLabel||'—')+'. DNV marine operations (DNV-ST-N001 / DNV-RP-N103) are not covered by this tool.</p>' : ''}
     </div>
 
     <div class="rp-sec">
@@ -4507,7 +4649,7 @@ function renderReport(){
       <table class="rp-table">
         <tr><th>Parameter</th><th>Value</th></tr>
         <tr><td>Working radius (point)</td><td>${n(plan.radius,1)} m</td></tr>
-        <tr><td>Capacity at radius</td><td>${n(cap,1)} t</td></tr>
+        <tr><td>Capacity at radius (chart) / net of deductions</td><td>${n(cap,1)} t / ${n(plan.craneNetCap!=null?plan.craneNetCap:cap,2)} t</td></tr>
         <tr><td>Load weight</td><td>${n(load,2)} t</td></tr>
         <tr><td>Total hook load (load + rigging + hook block)</td><td>${n(totalHook,2)} t</td></tr>
         ${plan.liftEnv==='Offshore' && plan.dafMethodUsed==='HsChart' ? `
@@ -4558,7 +4700,8 @@ function renderReport(){
         <tr><td>Sling legs</td><td>${plan.legs||'—'} × ${esc(plan.slingType||'sling')} · WLL ${actS>0?n(actS,2)+' t':'not entered'} (${wtxt(wst.sling)})</td></tr>
         <tr><td>Shackles</td><td>${esc(plan.shackle||'—')} · WLL ${actH>0?n(actH,2)+' t':'not entered'} (${wtxt(wst.shackle)})</td></tr>
         <tr><td>Master link / spreader</td><td>${esc(plan.masterLink||'—')} · WLL ${actM>0?n(actM,2)+' t':'not entered'} (${wtxt(wst.master)})</td></tr>
-        <tr><td>Sling angle from horizontal</td><td>${angle!==undefined?n(angle,1)+'°':'—'} (minimum 45°; 60° or more recommended)</td></tr>
+        <tr><td>Sling angle from horizontal</td><td>${angle!==undefined?n(angle,1)+'° from horizontal = '+n(90-angle,1)+'° from vertical · angle factor 1 ÷ sin θ = '+n(1/Math.sin(angle*Math.PI/180),3):'—'} (minimum 45° from horizontal; 60° or more recommended; below 30° from horizontal / over 60° from vertical is not permitted)</td></tr>
+        <tr><td>Leg load-share basis</td><td>${esc(plan.legRule||'—')}</td></tr>
       </table>
       ${sketchBlock}
     </div>
@@ -4566,10 +4709,10 @@ function renderReport(){
     <div class="rp-sec">
       <div class="rp-sec-title"><span>06</span> Rigging Load Calculations</div>
       <div class="rp-subh">Individual Sling Load</div>
-      <div class="rp-formula">Sling load = (Load${plan.liftEnv==='Offshore'?' × Rigging DAF':''}) ÷ (n<sub>design</sub> × sin θ)<br>
+      <div class="rp-formula">Sling load = (Load${plan.belowSling>0?' + below-sling rigging':''}${plan.liftEnv==='Offshore'?' × Rigging DAF':''}) ÷ (n<sub>design</sub> × sin θ) — θ from horizontal, 1 ÷ sin θ is the angle factor<br>
       ${angle!==undefined
-        ? `${plan.liftEnv==='Offshore'?'Static':'Sling load'}: ${n(load,2)} ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionStatic!=null?plan.tensionStatic:tension,2)} t</b> per leg`
-          +(plan.liftEnv==='Offshore' ? `<br>Dynamic: (${n(load,2)} × ${n(plan.rigDaf||1.33,2)}) ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionDynamic||0,2)} t</b> per leg — ${esc(plan.rigDafLabel||'Rigging DAF')}${plan.rigDafIsMin?' — based on minimum DAF 1.33':''}` : '')
+        ? `${plan.liftEnv==='Offshore'?'Static':'Sling load'}: ${n(load+(plan.belowSling||0),2)} ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionStatic!=null?plan.tensionStatic:tension,2)} t</b> per leg`
+          +(plan.liftEnv==='Offshore' ? `<br>Dynamic: (${n(load+(plan.belowSling||0),2)} × ${n(plan.rigDaf||1.33,2)}) ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionDynamic||0,2)} t</b> per leg — ${esc(plan.rigDafLabel||'Rigging DAF')}${plan.rigDafIsMin?' — based on minimum DAF 1.33':''}` : '')
           +` (${plan.legs||2} legs fitted, ${effLegs} carry the load). Automatic WLL check uses the ${plan.liftEnv==='Offshore'?'dynamic':'required'} value.`
         : 'Enter sling length and centre distance to calculate.'}</div>
       <table class="rp-table">
@@ -4580,6 +4723,7 @@ function renderReport(){
         <tr><td>Sling safety factor (design)</td><td>5:1 minimum (LEEA COPSULE)</td></tr>
         <tr><td>Shackle safety factor (design)</td><td>4:1 minimum</td></tr>
       </table>
+      <p class="rp-note"><b>Leg basis:</b> ${esc(plan.legRule||'—')}</p>
       <p class="rp-note">All wire rope slings are selected to a minimum design factor of 5:1 against minimum breaking load, in accordance with LEEA COPSULE guidance. All shackles are selected to a minimum design factor of 4:1. WLL values must be marked and certificated per item.</p>
     </div>
 
@@ -4587,8 +4731,8 @@ function renderReport(){
       <div class="rp-sec-title"><span>07</span> ${plan.liftEnv==='Offshore'?'Sea State, Wind &amp; DAF':'Ground Bearing &amp; Site Layout'}</div>
       ${envBlock}
       ${plan.liftEnv==='Offshore'
-        ? '<p class="rp-note">Sea state, wind limits and DAF are assessed here. Ground bearing is not used on a dynamic (offshore) lift.</p>'
-        : '<p class="rp-note">Ground bearing pressure uses pad area and outrigger reaction from the plan. Verify against site geotechnical data before lift authorization. Site layout schematic: use attached drawings / method statement exclusion zone.</p>'}
+        ? '<p class="rp-note">Sea state, wind limits and DAF are assessed here. Ground bearing is not used on a dynamic (offshore) lift.</p><p class="rp-note"><b>DAF method used:</b> '+esc(plan.dafMethodLabel||'—')+'. <b>DNV marine operations (DNV-ST-N001 / DNV-RP-N103) are not covered by this tool.</b></p>'
+        : '<p class="rp-note">Ground bearing pressure = outrigger reaction ÷ pad area. The reaction must be the OEM / manufacturer outrigger reaction; a crane-weight estimate is labelled ESTIMATE and is REVIEW REQUIRED, never a pass. Verify against site geotechnical data before lift authorization. Site layout schematic: use attached drawings / method statement exclusion zone.</p>'}
     </div>
 
     <div class="rp-sec">
@@ -4613,12 +4757,12 @@ function renderReport(){
       <table class="rp-table">
         <tr><th>Role</th><th>Assignment</th></tr>
         <tr><td>Prepared by</td><td>${esc(apName)}</td></tr>
-        <tr><td>Appointed Person</td><td>[Name — overall lift planning responsibility, reviews and approves this plan]</td></tr>
+        <tr><td>Appointed Person</td><td>${plan.signoff&&plan.signoff.approved ? esc(plan.signoff.approved.name+' ('+plan.signoff.approved.role+')') : '[Name — overall lift planning responsibility, reviews and approves this plan]'}</td></tr>
         <tr><td>Lift Supervisor</td><td>[Assigned at mobilization — LEEA/CPCS certified]</td></tr>
         <tr><td>Crane Operator(s)</td><td>[Certified operator(s), current CPCS/NPORS or equivalent]</td></tr>
         <tr><td>Slinger / Signaller</td><td>[Certified slinger/signaller per LEEA/CPCS]</td></tr>
         <tr><td>Banksman</td><td>[Certified banksman — exclusion zone and ground personnel]</td></tr>
-        <tr><td>Reviewed / approved by</td><td>— (Appointed Person to review and sign; not approved until signed)</td></tr>
+        <tr><td>Reviewed / approved by</td><td>${plan.signoff&&plan.signoff.approved ? esc(plan.signoff.approved.name+' — '+soFmt(plan.signoff.approved.at)) : '— (Appointed Person to review and sign; not approved until signed)'}</td></tr>
       </table>
       <p class="rp-note">Contact: JMR Lifting Solutions — contact@jmrlifting.com</p>
     </div>
@@ -4633,10 +4777,11 @@ function renderReport(){
     </div>
 
     <div class="rp-sec">
-      <div class="rp-sec-title"><span>12</span> Safety Check Summary (rule-based) — ${esc(plan.overallResult||'Not run')}</div>
+      <div class="rp-sec-title"><span>12</span> Safety Check Summary (rule-based) — ${esc(overallLabel(plan.overallResult))}</div>
+      <p class="rp-note rp-disc"><b>${esc(CHECK_DISCLAIMER)}</b></p>
       <table class="rp-table">
         <thead><tr><th>Category</th><th>Severity</th><th>Detail</th></tr></thead>
-        <tbody>${(plan._flags||[]).length ? (plan._flags||[]).map(f=>`<tr><td>${esc(f.cat)}</td><td>${esc(f.sev)}</td><td>${esc(f.text)}</td></tr>`).join('') : '<tr><td colspan="3">No flags raised. Plan ready for engineering review.</td></tr>'}</tbody>
+        <tbody>${(plan._flags||[]).length ? (plan._flags||[]).map(f=>`<tr><td>${esc(f.cat)}</td><td>${esc(f.sev)}</td><td>${esc(f.text)}</td></tr>`).join('') : '<tr><td colspan="3">No flags raised. Calculations are within limits — plan ready for Appointed Person review (not approved).</td></tr>'}</tbody>
       </table>
       ${plan.checkerOverride ? `<p class="rp-note"><b>Override recorded:</b> ${esc(plan.checkerOverrideReason||'(no reason)')}</p>` : ''}
     </div>
@@ -4646,8 +4791,8 @@ function renderReport(){
       <div class="rp-subh">Signature Block</div>
       <table class="rp-table">
         <tr><th>Role</th><th>Name</th><th>Signature / Date</th></tr>
-        <tr><td>Appointed Person</td><td></td><td></td></tr>
-        <tr><td>Prepared by</td><td>${esc(apName)}</td><td></td></tr>
+        <tr><td>Appointed Person</td><td>${plan.signoff&&plan.signoff.approved ? esc(plan.signoff.approved.name) : ''}</td><td>${plan.signoff&&plan.signoff.approved ? esc(soFmt(plan.signoff.approved.at)) : ''}</td></tr>
+        <tr><td>Prepared by</td><td>${plan.signoff&&plan.signoff.prepared ? esc(plan.signoff.prepared.name) : esc(apName)}</td><td>${plan.signoff&&plan.signoff.prepared ? esc(soFmt(plan.signoff.prepared.at)) : ''}</td></tr>
         <tr><td>Client Representative</td><td>${esc(plan.client||'—')}</td><td></td></tr>
         <tr><td>HSE Representative</td><td></td><td></td></tr>
         <tr><td>Client Project Manager</td><td></td><td></td></tr>
@@ -4669,6 +4814,8 @@ function renderReport(){
       <div id="rpAttachments"><p class="rp-note">Loading attachments…</p></div>
     </div>
 
+    ${soReportSignaturePage(esc)}
+
     <div class="rp-footer-note">
       <b>Important Notice:</b> This lift plan is a preparation aid generated by JMR LiftPlan Pro. All calculations and recommendations must be independently verified and formally approved by a competent, suitably certified/chartered engineer (Appointed Person) before any lifting operation. JMR Lifting Solutions &amp; Engineering and the software authors accept no liability for lifts performed without such independent professional approval.<br><br>
       JMR Lifting Solutions — contact@jmrlifting.com · Standards: BS 7121 · LOLER 1998 · ASME B30
@@ -4676,6 +4823,296 @@ function renderReport(){
   </div>
   `;
   fillReportAttachments().catch(()=>{});
+}
+
+/* ===================== v2.9 APPROVAL SIGN-OFF & REVISIONS ===================== */
+/* Available on Free AND Pro (it is a safety feature). Everything is stored locally with the plan. */
+const CHECK_DISCLAIMER = 'PASS means the calculations are within limits. It is not lift approval. The Appointed Person must review and approve.';
+const SO_ROLES = [
+  {k:'prepared', label:'Prepared by',                     defRole:'Lift planner',               btn:'Sign as Prepared'},
+  {k:'checked',  label:'Checked by',                      defRole:'Checker / competent person', btn:'Mark as Checked'},
+  {k:'approved', label:'Approved by (Appointed Person)',  defRole:'Appointed Person',           btn:'Approve (Appointed Person)'}
+];
+let soBusy = false, soSuspend = false;
+const soDraftSig = {};      // drawn but not yet signed
+const soDraftTxt = {};      // typed name / role not yet signed
+
+function overallLabel(o){
+  o = String(o||'');
+  if(o==='PASS') return 'Calculations within limits';
+  if(o==='PASS WITH WARNING') return 'Calculations within limits — with warnings';
+  return o || 'Not run';
+}
+function soStatus(p){ p = p||plan; return (p.status==='checked'||p.status==='approved') ? p.status : 'draft'; }
+function soStatusText(p){
+  const s = soStatus(p);
+  return s==='approved' ? 'APPROVED (Appointed Person signed)' : s==='checked' ? 'CHECKED — awaiting Appointed Person approval' : 'DRAFT — NOT APPROVED';
+}
+function soEnsure(p){
+  p = p||plan;
+  if(!p.signoff || typeof p.signoff!=='object') p.signoff = {prepared:null, checked:null, approved:null, hash:'', snap:null};
+  if(!(p.revision>=0)) p.revision = 0;
+  if(!Array.isArray(p.revisions) || !p.revisions.length)
+    p.revisions = [{rev:p.revision||0, at:p.createdAt||new Date().toISOString(), by:p.preparedBy||'', note:'Initial issue (draft)'}];
+  return p;
+}
+/* Legacy plans (v2.8 and earlier) had a free "Approved"/"Pending" drop-down with no signatures. Those are NOT valid approvals. */
+function soMigrate(p){
+  if(!p || typeof p!=='object') return p;
+  if((p.status==='approved' && !(p.signoff && p.signoff.approved)) || (p.status==='pending' && !(p.signoff && p.signoff.checked))){
+    const old = p.status;
+    soEnsure(p);
+    p.status = 'draft';
+    p.revisions.push({rev:p.revision||0, at:new Date().toISOString(), by:'LiftPlan Pro v2.9', note:'Legacy status "'+old+'" reset to Draft — v2.9 needs Prepared / Checked / Approved sign-off.'});
+  }
+  return p;
+}
+function soFnv(s){ let h=0x811c9dc5; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193); } return (h>>>0).toString(16); }
+function soInputState(){
+  sync();
+  const o = {};
+  ids.forEach(k=>{ o[k] = plan[k]; });
+  ['padL','padW','outriggerLoad','soilCap','cogManual','cogXManual','cogYManual','cogZManual','dimUnit'].forEach(k=>{ o[k] = plan[k]; });
+  (plan.risks||[]).forEach(r=>{ try{ normaliseRisk(r); }catch(e){} });
+  o.risks = plan.risks||[]; o.equipment = plan.equipment||[];
+  o.certCrane = plan.certCrane||''; o.certGear = plan.certGear||[]; o.certCarry = plan.certCarry||{};
+  o.rams = plan.rams||null; o.rigSketch = plan.rigSketch||'';
+  return o;
+}
+function soHashOf(st){ return soFnv(JSON.stringify(st)); }
+function soSnap(st){
+  const ids_ = {}; ids.forEach(k=>{ ids_[k] = st[k]; });
+  const parts = {};
+  ['risks','equipment','rams','rigSketch','certGear','certCarry','certCrane','padL','padW','outriggerLoad','soilCap','cogManual','dimUnit'].forEach(k=>{ parts[k] = soFnv(JSON.stringify(st[k]===undefined?null:st[k])); });
+  return {ids:ids_, parts};
+}
+const SO_PART_LABEL = {risks:'risk assessment', equipment:'equipment register', rams:'method statement / RAMS', rigSketch:'rigging sketch', certGear:'certified gear', certCarry:'certified gear', certCrane:'certified crane', padL:'ground bearing pad', padW:'ground bearing pad', outriggerLoad:'outrigger reaction', soilCap:'soil capacity', cogManual:'centre of gravity', dimUnit:'dimension unit'};
+function soChangedList(st){
+  const snap = plan.signoff && plan.signoff.snap; if(!snap) return [];
+  const out = [];
+  ids.forEach(k=>{ if(JSON.stringify(snap.ids[k])!==JSON.stringify(st[k])) out.push(k.replace(/([A-Z])/g,' $1').toLowerCase()); });
+  Object.keys(snap.parts).forEach(k=>{ const v = soFnv(JSON.stringify(st[k]===undefined?null:st[k])); if(v!==snap.parts[k]){ const l = SO_PART_LABEL[k]||k; if(!out.includes(l)) out.push(l); } });
+  return out;
+}
+function soUserName(){ return (typeof currentUser!=='undefined' && currentUser && currentUser.name) || plan.preparedBy || ''; }
+function soAnySigned(){ const s = plan.signoff||{}; return !!(s.prepared||s.checked||s.approved); }
+/* Called from scheduleAutoSave(): any real change to the plan inputs after sign-off invalidates it. */
+function soEditCheck(){
+  if(soBusy || soSuspend || !plan || !plan.signoff || !plan.signoff.hash || !soAnySigned()) return;
+  const st = soInputState();
+  if(soHashOf(st)===plan.signoff.hash) return;
+  soInvalidate(st);
+}
+function soInvalidate(st){
+  soEnsure();
+  const was = soStatus();
+  const prevApproved = plan.signoff.approved;
+  const changed = soChangedList(st||soInputState());
+  const now = new Date().toISOString();
+  plan.status = 'draft';
+  plan.signoff = {prepared:null, checked:null, approved:null, hash:'', snap:null};
+  if(was==='approved'){
+    const prev = plan.revision||0;
+    plan.revision = prev+1;
+    plan.revisions.push({rev:plan.revision, at:now, by:soUserName(), note:'Edited after approval of Rev '+prev+(prevApproved&&prevApproved.name?' ('+prevApproved.name+')':'')+' — returned to Draft.'+(changed.length?' Changed: '+changed.slice(0,8).join(', ')+(changed.length>8?' (+'+(changed.length-8)+' more)':'')+'.':'')});
+    showToast('Approved plan edited → back to Draft, now Rev '+plan.revision, 'warn');
+  } else if(was==='checked'){
+    showToast('Plan edited after check → back to Draft (signatures cleared)', 'warn');
+  } else {
+    showToast('Plan changed after signing → signature cleared', 'warn');
+  }
+  soRefreshChips();
+  if(document.getElementById('view-signoff') && document.getElementById('view-signoff').classList.contains('active')) soRender();
+}
+function soRefreshChips(){
+  const chip = document.getElementById('approvalChip');
+  if(chip){
+    const s = soStatus();
+    chip.className = 'tag ' + (s==='approved'?'approved':s==='checked'?'pending':'draft');
+    chip.textContent = s.toUpperCase()+' · Rev '+(plan.revision||0);
+  }
+}
+function soFmt(iso){
+  if(!iso) return '—';
+  const d = new Date(iso); if(isNaN(d)) return String(iso);
+  const z = n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());
+}
+function soEsc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function soGateReasons(){
+  // reasons the Appointed Person approval is blocked (never a silent pass)
+  const out = [];
+  const ov = plan.overallResult || '';
+  if(ov==='FAIL' && !plan.checkerOverride) out.push('Safety Checker shows FAIL — fix the items, or record an Appointed Person override in the Safety Checker.');
+  if(ov==='INCOMPLETE') out.push('Safety Checker is INCOMPLETE — inputs are missing.');
+  if(ov.indexOf('REVIEW')===0 && !plan.dafReviewAck) out.push('Safety Checker shows REVIEW REQUIRED (unverified DAF or estimated ground reaction) — verify it, or record the Appointed Person acknowledgement in the Safety Checker.');
+  return out;
+}
+function soRender(){
+  const host = document.getElementById('soBody'); if(!host) return;
+  soEnsure(); sync();
+  try{ runChecker(); }catch(e){}
+  const so = plan.signoff, st = soStatus();
+  const steps = ['draft','checked','approved'].map(s=>'<span class="so-step '+(s===st?'on '+s:(['draft','checked','approved'].indexOf(s)<['draft','checked','approved'].indexOf(st)?'done':''))+'">'+s.toUpperCase()+'</span>').join('<span class="so-arrow">→</span>');
+  const gate = soGateReasons();
+  let html = '<div class="panel"><div class="panel-title">Approval status</div>'
+    + '<div class="so-flow">'+steps+'</div>'
+    + '<div class="readout-list" style="margin-top:12px;"><div class="row"><span>Revision</span><span id="soRev"><b>Rev '+(plan.revision||0)+'</b></span></div>'
+    + '<div class="row"><span>Status</span><span id="soStatusTxt">'+soEsc(soStatusText())+'</span></div>'
+    + '<div class="row"><span>Safety Checker</span><span id="soCheckTxt">'+soEsc(overallLabel(plan.overallResult))+'</span></div></div>'
+    + '<div class="status-line warn so-disc" id="soDisclaimer" style="margin-top:10px;font-size:12px;"><b>'+soEsc(CHECK_DISCLAIMER)+'</b></div>'
+    + '<div class="status-line info" style="margin-top:8px;font-size:11.5px;">Draft → Checked → Approved. Any change to the plan after it is signed returns it to Draft; if it was Approved, the revision number goes up and the change is logged below. Signatures are drawn on this device and stored with the plan (this device only).</div>'
+    + (gate.length && so.checked && st!=='approved' ? '<div class="status-line bad" id="soGate" style="margin-top:8px;font-size:12px;">'+gate.map(soEsc).join('<br>')+'</div>' : '<div id="soGate"></div>')
+    + (st!=='draft' || so.prepared ? '<div style="margin-top:10px;"><button class="btn secondary small" id="soWithdrawBtn" onclick="soWithdraw()">↩ Return to Draft'+(st==='approved'?' (new revision)':'')+'</button></div>' : '')
+    + '</div>';
+  SO_ROLES.forEach((r,i)=>{
+    const rec = so[r.k];
+    const dt = soDraftTxt[r.k] || {};
+    const defName = r.k==='prepared' ? (plan.preparedBy || (typeof currentUser!=='undefined'&&currentUser?currentUser.name:'')) : '';
+    html += '<div class="panel so-block" id="soBlock_'+r.k+'"><div class="panel-title">'+(i+1)+'. '+soEsc(r.label)+(rec?' <span class="tag approved" style="margin-left:6px">SIGNED</span>':'')+'</div>';
+    if(rec){
+      html += '<div class="readout-list"><div class="row"><span>Name</span><span>'+soEsc(rec.name)+'</span></div>'
+        + '<div class="row"><span>Role</span><span>'+soEsc(rec.role)+'</span></div>'
+        + '<div class="row"><span>Date / time</span><span>'+soEsc(soFmt(rec.at))+'</span></div>'
+        + (rec.result ? '<div class="row"><span>Checker at approval</span><span>'+soEsc(overallLabel(rec.result))+(rec.override?' (override recorded)':'')+'</span></div>' : '')
+        + '</div>'
+        + (rec.sig ? '<img class="so-sig-img" alt="signature" src="'+rec.sig+'">' : '<div class="status-line info" style="font-size:11.5px;margin-top:8px;">No drawn signature — name, role and time recorded.</div>');
+    } else {
+      const locked = (r.k==='checked' && !so.prepared) || (r.k==='approved' && !so.checked);
+      html += '<div class="grid">'
+        + '<div class="field"><label>Name *</label><input id="soName_'+r.k+'" value="'+soEsc(dt.name!==undefined?dt.name:defName)+'" oninput="soDraftTxt.'+r.k+'=Object.assign(soDraftTxt.'+r.k+'||{},{name:this.value})" placeholder="Full name"></div>'
+        + '<div class="field"><label>Role *</label><input id="soRole_'+r.k+'" value="'+soEsc(dt.role!==undefined?dt.role:r.defRole)+'" oninput="soDraftTxt.'+r.k+'=Object.assign(soDraftTxt.'+r.k+'||{},{role:this.value})"></div>'
+        + '</div>'
+        + '<div class="field" style="margin-top:8px;"><label>Signature (optional — draw with finger)</label><canvas class="so-sig" id="soSig_'+r.k+'" width="600" height="200"></canvas></div>'
+        + '<div class="btn-row" style="margin-top:8px;"><button class="btn secondary small" onclick="soClearSig(\''+r.k+'\')">Clear signature</button>'
+        + '<button class="btn small" id="soBtn_'+r.k+'" onclick="soSign(\''+r.k+'\')"'+(locked?' disabled':'')+'>'+soEsc(r.btn)+'</button></div>'
+        + (locked ? '<div class="status-line info" style="font-size:11.5px;margin-top:8px;">'+(r.k==='checked'?'Prepared by must sign first.':'Checked by must sign first.')+'</div>' : '');
+    }
+    html += '</div>';
+  });
+  const last = plan.revisions.length-1;
+  html += '<div class="panel"><div class="panel-title">Revision history</div><div class="so-tablewrap"><table class="so-rev"><thead><tr><th>Rev</th><th>Date / time</th><th>By</th><th>Change note</th></tr></thead><tbody>'
+    + plan.revisions.map((r,ix)=>'<tr><td><b>'+soEsc(r.rev)+'</b></td><td>'+soEsc(soFmt(r.at))+'</td><td>'+soEsc(r.by||'—')+'</td><td>'
+      + (ix===last ? '<textarea id="soNote" rows="3" oninput="soSetNote(this.value)">'+soEsc(r.note||'')+'</textarea>' : soEsc(r.note||''))
+      + (r.approvedBy ? '<br><small>Approved by '+soEsc(r.approvedBy)+' · '+soEsc(soFmt(r.approvedAt))+'</small>' : '')
+      + '</td></tr>').join('')
+    + '</tbody></table></div><div class="status-line info" style="font-size:11.5px;margin-top:8px;">You can edit the note on the latest revision. It is printed in the PDF "Document Revision &amp; Approval" page.</div></div>';
+  html += '<div class="btn-row"><button class="btn secondary" onclick="switchView(\'checker\')">← Safety Checker</button><button class="btn" onclick="switchView(\'report\')">Report / PDF →</button></div>';
+  host.innerHTML = html;
+  SO_ROLES.forEach(r=>{ if(!so[r.k]) soInitSig(r.k); });
+  soRefreshChips();
+}
+function soSetNote(v){ soEnsure(); plan.revisions[plan.revisions.length-1].note = v; scheduleAutoSave(); }
+function soInitSig(role){
+  const c = document.getElementById('soSig_'+role); if(!c) return;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if(soDraftSig[role]){ const im = new Image(); im.onload = ()=>ctx.drawImage(im,0,0,c.width,c.height); im.src = soDraftSig[role]; }
+  let down = false;
+  const pos = e=>{ const r = c.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e; return {x:(t.clientX-r.left)*c.width/r.width, y:(t.clientY-r.top)*c.height/r.height}; };
+  const start = e=>{ e.preventDefault(); down = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+0.1,p.y+0.1); ctx.stroke(); };
+  const move = e=>{ if(!down) return; e.preventDefault(); const p = pos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); };
+  const end = ()=>{ if(!down) return; down = false; soDraftSig[role] = c.toDataURL('image/png'); };
+  c.addEventListener('mousedown',start); c.addEventListener('mousemove',move); c.addEventListener('mouseup',end); c.addEventListener('mouseleave',end);
+  c.addEventListener('touchstart',start,{passive:false}); c.addEventListener('touchmove',move,{passive:false}); c.addEventListener('touchend',end);
+}
+function soClearSig(role){ delete soDraftSig[role]; soInitSig(role); }
+function soSign(role){
+  soEnsure(); sync();
+  const nm = (document.getElementById('soName_'+role)||{}).value||'', rl = (document.getElementById('soRole_'+role)||{}).value||'';
+  const name = nm.trim(), roleTxt = rl.trim();
+  if(!name || !roleTxt){ showToast('Enter name and role first','bad'); return false; }
+  const so = plan.signoff;
+  if(role==='checked' && !so.prepared){ showToast('Prepared by must sign first','bad'); return false; }
+  if(role==='approved'){
+    if(!so.checked){ showToast('Checked by must sign first','bad'); return false; }
+    try{ runChecker(); }catch(e){}
+    const gate = soGateReasons();
+    if(gate.length){ const g = document.getElementById('soGate'); if(g){ g.className='status-line bad'; g.style.cssText='margin-top:8px;font-size:12px;'; g.innerHTML = gate.map(soEsc).join('<br>'); } showToast('Approval blocked — see the Safety Checker items','bad'); return false; }
+  }
+  const rec = {name, role:roleTxt, at:new Date().toISOString(), sig:soDraftSig[role]||''};
+  soBusy = true;
+  try{
+    so[role] = rec;
+    if(role==='checked') plan.status = 'checked';
+    if(role==='approved'){
+      plan.status = 'approved';
+      rec.result = plan.overallResult; rec.override = !!plan.checkerOverride;
+      const row = plan.revisions[plan.revisions.length-1]; row.approvedBy = name+' ('+roleTxt+')'; row.approvedAt = rec.at;
+    }
+    const st = soInputState(); so.hash = soHashOf(st); so.snap = soSnap(st);
+    saveCurrentPlan(false);
+  } finally { soBusy = false; }
+  delete soDraftSig[role]; delete soDraftTxt[role];
+  soRender();
+  showToast(role==='approved' ? 'Plan APPROVED — Rev '+(plan.revision||0) : role==='checked' ? 'Plan marked CHECKED' : 'Prepared signature recorded','ok');
+  return true;
+}
+function soDoWithdraw(){
+  soEnsure();
+  const was = soStatus(); const prevApproved = plan.signoff.approved;
+  soBusy = true;
+  try{
+    plan.status = 'draft';
+    plan.signoff = {prepared:null, checked:null, approved:null, hash:'', snap:null};
+    if(was==='approved'){
+      const prev = plan.revision||0; plan.revision = prev+1;
+      plan.revisions.push({rev:plan.revision, at:new Date().toISOString(), by:soUserName(), note:'Approval of Rev '+prev+(prevApproved&&prevApproved.name?' ('+prevApproved.name+')':'')+' withdrawn — returned to Draft.'});
+    }
+    saveCurrentPlan(false);
+  } finally { soBusy = false; }
+  soRender();
+  showToast('Returned to Draft','warn');
+}
+function soWithdraw(){
+  customConfirm('Return this plan to Draft and clear the signatures?'+(soStatus()==='approved'?' This will start a new revision.':''), 'Return to Draft').then(ok=>{ if(ok) soDoWithdraw(); });
+}
+/* ---------- PDF pieces ---------- */
+function soRevText(){ soEnsure(); return 'Rev '+(plan.revision||0)+' · '+soStatusText(); }
+function soCoverApproved(esc){
+  const a = (plan.signoff||{}).approved;
+  return a ? esc(a.name+' ('+a.role+') — '+soFmt(a.at)) : '— not approved (status: '+esc(soStatus().toUpperCase())+'). Appointed Person to review and sign';
+}
+function soSigCell(rec, esc, h){
+  if(!rec) return '<span style="color:#999">unsigned</span>';
+  return rec.sig ? '<img src="'+rec.sig+'" alt="signature" style="max-height:'+(h||38)+'px;max-width:150px;display:block">' : '<span style="color:#777">name &amp; time recorded</span>';
+}
+function soReportRevisionPage(esc){
+  soEnsure();
+  const so = plan.signoff;
+  const rows = SO_ROLES.map(r=>{ const x = so[r.k]; return '<tr><td><b>'+esc(r.label)+'</b></td><td>'+(x?esc(x.name):'—')+'</td><td>'+(x?esc(x.role):'—')+'</td><td>'+(x?esc(soFmt(x.at)):'—')+'</td><td>'+soSigCell(x,esc)+'</td></tr>'; }).join('');
+  const hist = plan.revisions.map(r=>'<tr><td><b>'+esc(r.rev)+'</b></td><td>'+esc(soFmt(r.at))+'</td><td>'+esc(r.by||'—')+'</td><td>'+esc(r.note||'')+(r.approvedBy?'<br><small>Approved by '+esc(r.approvedBy)+' · '+esc(soFmt(r.approvedAt))+'</small>':'')+'</td></tr>').join('');
+  return `<div class="rp-sec rp-rev" id="rpRevision">
+      <div class="rp-sec-title"><span>REV</span> Document Revision &amp; Approval</div>
+      <table class="rp-table">
+        <tr><th>Plan number</th><td>${esc(plan.planNo||'—')}</td><th>Revision</th><td><b>Rev ${esc(plan.revision||0)}</b></td></tr>
+        <tr><th>Project</th><td>${esc(plan.project||plan.loadDesc||'—')}</td><th>Status</th><td><b>${esc(soStatusText())}</b></td></tr>
+        <tr><th>Safety Checker</th><td colspan="3">${esc(overallLabel(plan.overallResult))}${plan.overallResult&&plan.overallResult!=='Not run'?' <small>(checker result: '+esc(plan.overallResult)+')</small>':''}</td></tr>
+      </table>
+      <div class="rp-subh">Approval</div>
+      <table class="rp-table"><thead><tr><th>Role</th><th>Name</th><th>Position</th><th>Date / time</th><th>Signature</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="rp-subh">Revision history</div>
+      <table class="rp-table"><thead><tr><th style="width:8%">Rev</th><th style="width:20%">Date / time</th><th style="width:20%">By</th><th>Change note</th></tr></thead><tbody>${hist}</tbody></table>
+      <p class="rp-note rp-disc"><b>${esc(CHECK_DISCLAIMER)}</b></p>
+    </div>`;
+}
+function soReportSignaturePage(esc){
+  soEnsure();
+  const so = plan.signoff;
+  const blocks = SO_ROLES.map(r=>{ const x = so[r.k]; return `<div class="rp-sigblock">
+      <div class="rp-sigrole">${esc(r.label)}</div>
+      <div class="rp-sigbox">${x&&x.sig ? '<img src="'+x.sig+'" alt="signature">' : '<span>'+(x?'name &amp; time recorded (no drawn signature)':'Signature:')+'</span>'}</div>
+      <table class="rp-table"><tr><th style="width:22%">Name</th><td>${x?esc(x.name):'&nbsp;'}</td><th style="width:20%">Position</th><td>${x?esc(x.role):'&nbsp;'}</td></tr>
+      <tr><th>Date / time</th><td colspan="3">${x?esc(soFmt(x.at)):'&nbsp;'}</td></tr></table>
+    </div>`; }).join('');
+  return `<div class="rp-sec rp-sigpage" id="rpSignatures">
+      <div class="rp-sec-title"><span>SIGN</span> Approval Signatures — Rev ${esc(plan.revision||0)}</div>
+      <p class="rp-note">Plan ${esc(plan.planNo||'—')} · Status: <b>${esc(soStatusText())}</b> · Safety Checker: ${esc(overallLabel(plan.overallResult))}</p>
+      ${blocks}
+      <p class="rp-note rp-disc"><b>${esc(CHECK_DISCLAIMER)}</b></p>
+      <p class="rp-note">This lift plan is not approved until the Appointed Person block above is signed and dated. Editing the plan after approval returns it to Draft and increases the revision number.</p>
+    </div>`;
 }
 
 /* ===================== i18n (EN + TA core) ===================== */
@@ -4687,7 +5124,7 @@ const i18n = {
     'disc.purpose':'Purpose:','disc.purposeText':'This professional tool is designed to accelerate lift plan preparation — crane utilisation checks, sling angle & WLL calculations, dynamic factors, risk assessment and a rule-based safety checker.',
     'disc.warning':'⚠️ Important: This application speeds up preparation only. All calculations and suggestions must still be independently reviewed and formally approved by a competent, suitably certified engineer before any lift is executed.',
     'disc.ack':'I understand — I will use this for preparation and obtain formal engineering approval before lifting.','disc.continue':'Continue',
-    'dash.plans':'Lift Plans','dash.approved':'Approved','dash.pending':'Pending','dash.rejected':'Rejected','dash.expired':'Equip. Expired',
+    'dash.plans':'Lift Plans','dash.approved':'Approved','dash.pending':'Checked','dash.rejected':'Rejected','dash.expired':'Equip. Expired',
     'dash.list':'Lift Plans','dash.empty':'No lift plans yet. Create your first plan below.','dash.new':'+ New Lift Plan',
     'dash.col.plan':'Plan No.','dash.col.client':'Client','dash.col.date':'Date','dash.col.cat':'Category','dash.col.status':'Status','dash.col.util':'Util%',
     'gi.title':'General Information','gi.env':'Lift Type *','gi.planNo':'Lift Plan Number *','gi.client':'Client Name','gi.project':'Project Name',
@@ -4705,7 +5142,7 @@ const i18n = {
     'inc.title':'Lifting Incident & Near-Miss Library','inc.add':'+ Log Incident / Near Miss',
     'btn.nextCrane':'Next: Crane Capacity →','btn.nextRig':'Next: Rigging & Slings →','btn.nextOff':'Next: Sea State & DAF →','btn.nextGround':'Next: Ground Bearing →',
     'btn.nextRisk':'Next: Risk Assessment →','btn.nextEq':'Next: Equipment Register →','btn.nextCheck':'Next: Run Safety Checker →','btn.nextReport':'Next: Generate Report →',
-    'rep.save':'💾 Save Lift Plan','rep.export':'🖨️ Export PDF','auth.name':'Name / Company','auth.email':'Email','auth.pass':'Password (optional for demo)','auth.cancel':'Cancel','up.activate':'Activate Pro (Demo)','up.later':'Later','up.upgrade':'Upgrade to Pro','gi.envNote':'Static lift (onshore) — no DAF. Section 04 is Ground Bearing.','gi.envNoteStatic':'Static lift (onshore) — no DAF. Section 04 is Ground Bearing. Crane type: Mobile Crane.','gi.envNoteDynamic':'Dynamic lift (offshore) — sea state and DAF. No ground bearing. Crane type: Offshore Pedestal Crane.','gi.envStatic':'Static lift (onshore)','gi.envDynamic':'Dynamic lift (offshore)','gi.length':'Length (m)','gi.width':'Width (m)','gi.height':'Height (m)','gi.cogEnter':'Enter Length, Width, Height.','gi.cogX':'Manual COG X (m)','gi.cogY':'Manual COG Y (m)','gi.cogZ':'Manual COG Z (m)','cr.status':'Enter load weight and crane capacity.','rg.status':'Enter sling length and horizontal distance.','rg.note':'Note: Formula assumes equal load share and vertical lift. Real applications may apply additional mode/angle factors per company procedure or BS EN / ASME standards.','rg.checkSling':'Sling WLL Check','rg.checkShackle':'Shackle WLL Check','rg.checkMaster':'Master Link WLL Check','of.dyn':'Dynamic Lift Load & Weather Window','on.weather':'Weather (Onshore)','of.sea':'Sea State (Douglas Scale)','of.wave':'Significant Wave Height (m)','of.period':'Wave Period (s)','of.current':'Current Speed (kn)','of.wind':'Wind Speed (kn)','of.windLimit':'Crane / Vessel Wind Limit (kn) *','on.ground':'Ground Bearing Capacity Confirmed? *','on.util':'Underground Utilities Checked? *','on.access':'Access Route Condition','on.overhead':'Overhead Power Lines Nearby? *','on.windLimit':'Site Wind Limit (kn)','chk.title':'Lift Plan Safety Checker','chk.rerun':'↻ Re-run'
+    'rep.save':'💾 Save Lift Plan','rep.export':'🖨️ Export PDF','auth.name':'Name / Company','auth.email':'Email','auth.pass':'Password (optional for demo)','auth.cancel':'Cancel','up.activate':'Activate Pro (Demo)','up.later':'Later','up.upgrade':'Upgrade to Pro','gi.envNote':'Static lift (onshore) — no DAF. Section 04 is Ground Bearing.','gi.envNoteStatic':'Static lift (onshore) — no DAF. Section 04 is Ground Bearing. Crane type: Mobile Crane.','gi.envNoteDynamic':'Dynamic lift (offshore) — sea state and DAF. No ground bearing. Crane type: Offshore Pedestal Crane.','gi.envStatic':'Static lift (onshore)','gi.envDynamic':'Dynamic lift (offshore)','gi.length':'Length (m)','gi.width':'Width (m)','gi.height':'Height (m)','gi.cogEnter':'Enter Length, Width, Height.','gi.cogX':'Manual COG X (m)','gi.cogY':'Manual COG Y (m)','gi.cogZ':'Manual COG Z (m)','cr.status':'Enter load weight and crane capacity.','rg.status':'Enter sling length and horizontal distance.','rg.note':'Note: Per-leg load = (load ÷ legs carrying) ÷ sin θ, θ measured from horizontal (same as ÷ cos of the angle from vertical). 3 and 4-leg slings are designed on 2 legs unless an equalising arrangement is declared and verified. Real applications may apply additional mode/angle factors per company procedure or BS EN / ASME standards.','rg.checkSling':'Sling WLL Check','rg.checkShackle':'Shackle WLL Check','rg.checkMaster':'Master Link WLL Check','of.dyn':'Dynamic Lift Load & Weather Window','on.weather':'Weather (Onshore)','of.sea':'Sea State (Douglas Scale)','of.wave':'Significant Wave Height (m)','of.period':'Wave Period (s)','of.current':'Current Speed (kn)','of.wind':'Wind Speed (kn)','of.windLimit':'Crane / Vessel Wind Limit (kn) *','on.ground':'Ground Bearing Capacity Confirmed? *','on.util':'Underground Utilities Checked? *','on.access':'Access Route Condition','on.overhead':'Overhead Power Lines Nearby? *','on.windLimit':'Site Wind Limit (kn)','chk.title':'Lift Plan Safety Checker','chk.rerun':'↻ Re-run'
   },
   ta: {
     'nav.dashboard':'டாஷ்போர்டு','nav.newplan':'பொது தகவல்','nav.crane':'கிரேன் திறன்','nav.rigging':'ரிக்கிங் & ஸ்லிங்',
@@ -4732,7 +5169,7 @@ const i18n = {
     'inc.title':'லிஃப்டிங் சம்பவ & நியர்-மிஸ் பதிவேடு','inc.add':'+ சம்பவம் / நியர் மிஸ் பதிவு',
     'btn.nextCrane':'அடுத்து: கிரேன் திறன் →','btn.nextRig':'அடுத்து: ரிக்கிங் & ஸ்லிங் →','btn.nextOff':'அடுத்து: கடல் நிலை & DAF →','btn.nextGround':'அடுத்து: கிரவுண்ட் பேரிங் →',
     'btn.nextRisk':'அடுத்து: ஆபத்து மதிப்பீடு →','btn.nextEq':'அடுத்து: உபகரண பதிவேடு →','btn.nextCheck':'அடுத்து: பாதுகாப்பு சரிபார்ப்பு →','btn.nextReport':'அடுத்து: அறிக்கை →',
-    'rep.save':'💾 பிளானை சேமி','rep.export':'🖨️ PDF ஏற்றுமதி','auth.name':'பெயர் / நிறுவனம்','auth.email':'மின்னஞ்சல்','auth.pass':'கடவுச்சொல் (டெமோவிற்கு விருப்பமானது)','auth.cancel':'ரத்து','up.activate':'Pro இயக்கு (டெமோ)','up.later':'பிறகு','up.upgrade':'Pro-க்கு மேம்படுத்து','gi.envNote':'நிலை லிஃப்ட் (நிலம்) — DAF இல்லை. பிரிவு 04 கிரவுண்ட் பேரிங்.','gi.envNoteStatic':'நிலை லிஃப்ட் (நிலம்) — DAF இல்லை. பிரிவு 04 கிரவுண்ட் பேரிங். கிரேன் வகை: Mobile Crane.','gi.envNoteDynamic':'மாறும் லிஃப்ட் (கடல்) — கடல் நிலை மற்றும் DAF. கிரவுண்ட் பேரிங் இல்லை. கிரேன் வகை: Offshore Pedestal Crane.','gi.envStatic':'நிலை லிஃப்ட் (நிலம்)','gi.envDynamic':'மாறும் லிஃப்ட் (கடல்)','gi.length':'நீளம் (m)','gi.width':'அகலம் (m)','gi.height':'உயரம் (m)','gi.cogEnter':'நீளம், அகலம், உயரம் உள்ளிடவும்.','gi.cogX':'கைமுறை COG X (m)','gi.cogY':'கைமுறை COG Y (m)','gi.cogZ':'கைமுறை COG Z (m)','cr.status':'சுமை எடை மற்றும் கிரேன் திறனை உள்ளிடவும்.','rg.status':'ஸ்லிங் நீளம் மற்றும் கிடைமட்ட தூரத்தை உள்ளிடவும்.','rg.note':'குறிப்பு: சம சுமை பகிர்வு மற்றும் செங்குத்து லிஃப்ட் என்று கருதப்படுகிறது. நிஜ பயன்பாட்டில் நிறுவன நடைமுறை அல்லது BS EN / ASME படி கூடுதல் காரணிகள் இருக்கலாம்.','rg.checkSling':'ஸ்லிங் WLL சரிபார்ப்பு','rg.checkShackle':'ஷாக்கிள் WLL சரிபார்ப்பு','rg.checkMaster':'மாஸ்டர் லிங்க் WLL சரிபார்ப்பு','of.dyn':'டைனமிக் லிஃப்ட் சுமை & வானிலை சாளரம்','on.weather':'வானிலை (நிலம்)','of.sea':'கடல் நிலை (Douglas Scale)','of.wave':'அலை உயரம் (m)','of.period':'அலை காலம் (s)','of.current':'நீரோட்ட வேகம் (kn)','of.wind':'காற்று வேகம் (kn)','of.windLimit':'கிரேன் / கப்பல் காற்று வரம்பு (kn) *','on.ground':'நில தாங்கும் திறன் உறுதிப்படுத்தப்பட்டதா? *','on.util':'நிலத்தடி பயன்பாடுகள் சரிபார்க்கப்பட்டதா? *','on.access':'அணுகல் பாதை நிலை','on.overhead':'மேல்மின் கம்பிகள் அருகில் உள்ளதா? *','on.windLimit':'தள காற்று வரம்பு (kn)','chk.title':'லிஃப்ட் பிளான் பாதுகாப்பு சரிபார்ப்பு','chk.rerun':'↻ மீண்டும் இயக்கு'
+    'rep.save':'💾 பிளானை சேமி','rep.export':'🖨️ PDF ஏற்றுமதி','auth.name':'பெயர் / நிறுவனம்','auth.email':'மின்னஞ்சல்','auth.pass':'கடவுச்சொல் (டெமோவிற்கு விருப்பமானது)','auth.cancel':'ரத்து','up.activate':'Pro இயக்கு (டெமோ)','up.later':'பிறகு','up.upgrade':'Pro-க்கு மேம்படுத்து','gi.envNote':'நிலை லிஃப்ட் (நிலம்) — DAF இல்லை. பிரிவு 04 கிரவுண்ட் பேரிங்.','gi.envNoteStatic':'நிலை லிஃப்ட் (நிலம்) — DAF இல்லை. பிரிவு 04 கிரவுண்ட் பேரிங். கிரேன் வகை: Mobile Crane.','gi.envNoteDynamic':'மாறும் லிஃப்ட் (கடல்) — கடல் நிலை மற்றும் DAF. கிரவுண்ட் பேரிங் இல்லை. கிரேன் வகை: Offshore Pedestal Crane.','gi.envStatic':'நிலை லிஃப்ட் (நிலம்)','gi.envDynamic':'மாறும் லிஃப்ட் (கடல்)','gi.length':'நீளம் (m)','gi.width':'அகலம் (m)','gi.height':'உயரம் (m)','gi.cogEnter':'நீளம், அகலம், உயரம் உள்ளிடவும்.','gi.cogX':'கைமுறை COG X (m)','gi.cogY':'கைமுறை COG Y (m)','gi.cogZ':'கைமுறை COG Z (m)','cr.status':'சுமை எடை மற்றும் கிரேன் திறனை உள்ளிடவும்.','rg.status':'ஸ்லிங் நீளம் மற்றும் கிடைமட்ட தூரத்தை உள்ளிடவும்.','rg.note':'குறிப்பு: ஒரு காலின் சுமை = (சுமை ÷ சுமை தாங்கும் கால்கள்) ÷ sin θ (θ கிடைமட்டத்திலிருந்து). 3 அல்லது 4 கால் ஸ்லிங்குகள், சமப்படுத்தும் ஏற்பாடு அறிவிக்கப்பட்டு சரிபார்க்கப்படாவிட்டால், 2 கால்களில் வடிவமைக்கப்படும். நிஜ பயன்பாட்டில் நிறுவன நடைமுறை அல்லது BS EN / ASME படி கூடுதல் காரணிகள் இருக்கலாம்.','rg.checkSling':'ஸ்லிங் WLL சரிபார்ப்பு','rg.checkShackle':'ஷாக்கிள் WLL சரிபார்ப்பு','rg.checkMaster':'மாஸ்டர் லிங்க் WLL சரிபார்ப்பு','of.dyn':'டைனமிக் லிஃப்ட் சுமை & வானிலை சாளரம்','on.weather':'வானிலை (நிலம்)','of.sea':'கடல் நிலை (Douglas Scale)','of.wave':'அலை உயரம் (m)','of.period':'அலை காலம் (s)','of.current':'நீரோட்ட வேகம் (kn)','of.wind':'காற்று வேகம் (kn)','of.windLimit':'கிரேன் / கப்பல் காற்று வரம்பு (kn) *','on.ground':'நில தாங்கும் திறன் உறுதிப்படுத்தப்பட்டதா? *','on.util':'நிலத்தடி பயன்பாடுகள் சரிபார்க்கப்பட்டதா? *','on.access':'அணுகல் பாதை நிலை','on.overhead':'மேல்மின் கம்பிகள் அருகில் உள்ளதா? *','on.windLimit':'தள காற்று வரம்பு (kn)','chk.title':'லிஃப்ட் பிளான் பாதுகாப்பு சரிபார்ப்பு','chk.rerun':'↻ மீண்டும் இயக்கு'
   },
   pt: {
     'nav.dashboard':'Painel','nav.newplan':'Informação Geral','nav.crane':'Capacidade do Guindaste','nav.rigging':'Cintas e Lingas',
@@ -4759,7 +5196,7 @@ const i18n = {
     'inc.title':'Biblioteca de Incidentes e Quase Acidentes','inc.add':'+ Registar Incidente / Quase Acidente',
     'btn.nextCrane':'Seguinte: Capacidade do Guindaste →','btn.nextRig':'Seguinte: Cintas e Lingas →','btn.nextOff':'Seguinte: Estado do mar e DAF →','btn.nextGround':'Seguinte: Capacidade do solo →',
     'btn.nextRisk':'Seguinte: Avaliação de Risco →','btn.nextEq':'Seguinte: Registo de Equipamento →','btn.nextCheck':'Seguinte: Verificador de Segurança →','btn.nextReport':'Seguinte: Gerar Relatório →',
-    'rep.save':'💾 Guardar Plano','rep.export':'🖨️ Exportar PDF','auth.name':'Nome / Empresa','auth.email':'Email','auth.pass':'Palavra-passe (opcional para demo)','auth.cancel':'Cancelar','up.activate':'Ativar Pro (Demo)','up.later':'Mais tarde','up.upgrade':'Atualizar para Pro','gi.envNote':'Içamento estático (em terra) — sem DAF. A secção 04 é capacidade do solo.','gi.envNoteStatic':'Içamento estático (em terra) — sem DAF. A secção 04 é capacidade do solo. Tipo: Mobile Crane.','gi.envNoteDynamic':'Içamento dinâmico (offshore) — estado do mar e DAF. Sem cálculo de capacidade do solo. Tipo: Offshore Pedestal Crane.','gi.envStatic':'Içamento estático (em terra)','gi.envDynamic':'Içamento dinâmico (offshore)','gi.length':'Comprimento (m)','gi.width':'Largura (m)','gi.height':'Altura (m)','gi.cogEnter':'Introduza Comprimento, Largura, Altura.','gi.cogX':'COG Manual X (m)','gi.cogY':'COG Manual Y (m)','gi.cogZ':'COG Manual Z (m)','cr.status':'Introduza o peso da carga e a capacidade do guindaste.','rg.status':'Introduza o comprimento da linga e a distância horizontal.','rg.note':'Nota: A fórmula assume partilha igual de carga e içamento vertical. Aplicações reais podem usar fatores adicionais conforme procedimento da empresa ou BS EN / ASME.','rg.checkSling':'Verificação WLL da Linga','rg.checkShackle':'Verificação WLL da Manilha','rg.checkMaster':'Verificação WLL do Elo Mestre','of.dyn':'Carga Dinâmica de Içamento e Janela Meteorológica','on.weather':'Meteorologia (Onshore)','of.sea':'Estado do Mar (Escala Douglas)','of.wave':'Altura Significativa da Onda (m)','of.period':'Período da Onda (s)','of.current':'Velocidade da Corrente (kn)','of.wind':'Velocidade do Vento (kn)','of.windLimit':'Limite de Vento do Guindaste / Navio (kn) *','on.ground':'Capacidade de Suporte do Solo Confirmada? *','on.util':'Utilidades Subterrâneas Verificadas? *','on.access':'Condição da Via de Acesso','on.overhead':'Linhas Elétricas Aéreas Próximas? *','on.windLimit':'Limite de Vento do Local (kn)','chk.title':'Verificador de Segurança do Plano de Içamento','chk.rerun':'↻ Executar novamente'
+    'rep.save':'💾 Guardar Plano','rep.export':'🖨️ Exportar PDF','auth.name':'Nome / Empresa','auth.email':'Email','auth.pass':'Palavra-passe (opcional para demo)','auth.cancel':'Cancelar','up.activate':'Ativar Pro (Demo)','up.later':'Mais tarde','up.upgrade':'Atualizar para Pro','gi.envNote':'Içamento estático (em terra) — sem DAF. A secção 04 é capacidade do solo.','gi.envNoteStatic':'Içamento estático (em terra) — sem DAF. A secção 04 é capacidade do solo. Tipo: Mobile Crane.','gi.envNoteDynamic':'Içamento dinâmico (offshore) — estado do mar e DAF. Sem cálculo de capacidade do solo. Tipo: Offshore Pedestal Crane.','gi.envStatic':'Içamento estático (em terra)','gi.envDynamic':'Içamento dinâmico (offshore)','gi.length':'Comprimento (m)','gi.width':'Largura (m)','gi.height':'Altura (m)','gi.cogEnter':'Introduza Comprimento, Largura, Altura.','gi.cogX':'COG Manual X (m)','gi.cogY':'COG Manual Y (m)','gi.cogZ':'COG Manual Z (m)','cr.status':'Introduza o peso da carga e a capacidade do guindaste.','rg.status':'Introduza o comprimento da linga e a distância horizontal.','rg.note':'Nota: Carga por perna = (carga ÷ pernas que suportam) ÷ sin θ, com θ medido a partir da horizontal. Lingas de 3 e 4 pernas são dimensionadas para 2 pernas, salvo se um arranjo de equalização for declarado e verificado. Aplicações reais podem usar fatores adicionais conforme procedimento da empresa ou BS EN / ASME.','rg.checkSling':'Verificação WLL da Linga','rg.checkShackle':'Verificação WLL da Manilha','rg.checkMaster':'Verificação WLL do Elo Mestre','of.dyn':'Carga Dinâmica de Içamento e Janela Meteorológica','on.weather':'Meteorologia (Onshore)','of.sea':'Estado do Mar (Escala Douglas)','of.wave':'Altura Significativa da Onda (m)','of.period':'Período da Onda (s)','of.current':'Velocidade da Corrente (kn)','of.wind':'Velocidade do Vento (kn)','of.windLimit':'Limite de Vento do Guindaste / Navio (kn) *','on.ground':'Capacidade de Suporte do Solo Confirmada? *','on.util':'Utilidades Subterrâneas Verificadas? *','on.access':'Condição da Via de Acesso','on.overhead':'Linhas Elétricas Aéreas Próximas? *','on.windLimit':'Limite de Vento do Local (kn)','chk.title':'Verificador de Segurança do Plano de Içamento','chk.rerun':'↻ Executar novamente'
   },
   hi: {
     'nav.dashboard':'डैशबोर्ड','nav.newplan':'सामान्य जानकारी','nav.crane':'क्रेन क्षमता','nav.rigging':'रिगिंग और स्लिंग',
