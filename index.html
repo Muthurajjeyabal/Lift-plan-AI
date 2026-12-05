@@ -300,12 +300,12 @@ tr:hover td{background:var(--panel-2);}
 <div class="modal-overlay" id="upgradeModal" style="display:none;">
   <div class="modal-box" style="max-width:460px;max-height:92vh;overflow:auto;">
     <h3 style="margin-top:0;">JMR LiftPlan <span class="pro-badge">PRO</span></h3>
-    <p id="upReason" style="font-size:13.5px;margin:0 0 6px;">Free plan allows <b>3 lift plans</b> and static lifts. Pro is for supervisors, APs and planners.</p>
+    <p id="upReason" style="font-size:13.5px;margin:0 0 6px;">Free plan allows <b>3 lift plans</b>, including static and dynamic (offshore) lifts. Pro gives unlimited plans and clean PDFs.</p>
     <table class="tier-table" aria-label="Free and Pro features">
       <tr><th>Feature</th><th>Free</th><th>Pro</th></tr>
       <tr><td>Lift plans</td><td>3</td><td class="y">Unlimited</td></tr>
       <tr><td>Static lift (onshore) + ground bearing</td><td class="y">Yes</td><td class="y">Yes</td></tr>
-      <tr><td>Dynamic lift (offshore, sea state + DAF)</td><td class="n">No</td><td class="y">Yes</td></tr>
+      <tr><td>Dynamic lift (offshore, sea state + DAF)</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       <tr><td>Crane, sling, WLL checks + Safety Checker</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       <tr><td>PDF report</td><td>Watermark</td><td class="y">Clean</td></tr>
       <tr><td>Method statement + JSA / RAMS <span class="tier-soon">coming</span></td><td class="n">No</td><td class="y">Yes</td></tr>
@@ -384,7 +384,7 @@ tr:hover td{background:var(--panel-2);}
     <!-- DASHBOARD -->
     <div class="view active" id="view-dashboard">
       <div id="upgradeBanner" class="upgrade-banner" style="display:none;">
-        <p><b>Free plan:</b> up to 3 lift plans, static lifts only. Pro adds unlimited plans, dynamic (offshore DAF) lifts and clean PDFs.</p>
+        <p><b>Free plan:</b> up to 3 lift plans, static and dynamic (offshore) lifts. Pro adds unlimited plans and clean PDFs.</p>
         <button class="btn small" onclick="openUpgrade()" data-i18n="up.upgrade">Upgrade to Pro</button>
       </div>
       <div class="stat-row">
@@ -1025,7 +1025,7 @@ const LIFTPRO = {
   displayPriceSub: '₹1,999 / year in India. Billed yearly by Google Play in the Android app. Cancel any time in Google Play.',
   offlineGraceDays: 14                            // offshore: keep Pro this long without a Play check
 };
-const PRO_GATES = { unlimitedPlans: true, dynamicLift: true, cleanPdf: true };
+const PRO_GATES = { unlimitedPlans: true, dynamicLift: false, cleanPdf: true };  // dynamicLift false = offshore DAF is free for everyone
 const STORAGE_KEY_ENT = 'jmr_lp_ent_v1';
 
 function loadEnt(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY_ENT)||'null'); }catch(e){ return null; } }
@@ -1062,7 +1062,7 @@ const UP_REASONS = {
   limit: 'Free plan allows <b>3 lift plans</b>. Pro gives unlimited plans.',
   dynamic: '<b>Dynamic lift (offshore)</b> — sea state, API Spec 2C DAF and dynamic sling checks — is a Pro feature. Static (onshore) lifts stay free.',
   pdf: 'Free PDFs carry a "FREE PLAN" watermark. Pro gives clean PDFs for your client and AP.',
-  default: 'Free plan allows <b>3 lift plans</b> and static lifts. Pro is for supervisors, APs and planners.'
+  default: 'Free plan allows <b>3 lift plans</b>, including static and dynamic (offshore) lifts. Pro gives unlimited plans and clean PDFs.'
 };
 function openUpgrade(reason){
   document.getElementById('upReason').innerHTML = UP_REASONS[reason] || UP_REASONS.default;
