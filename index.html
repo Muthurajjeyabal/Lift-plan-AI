@@ -10,6 +10,7 @@
 <link rel="canonical" href="https://liftplan.jmrlifting.com/">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JMR Lifting Solutions &amp; Engineering">
 <meta property="og:title" content="JMR LiftPlan Pro — Lift Plan Preparation Tool">
@@ -196,6 +197,18 @@ tr:hover td{background:var(--panel-2);}
 .pro-badge{background:linear-gradient(135deg,#F2A900,#FF8C00);color:#1A1200;font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:10px;font-weight:700;}
 .upgrade-banner{background:linear-gradient(90deg,var(--accent-dim),#3A2A0A);border:1px solid var(--accent);border-radius:8px;padding:14px 16px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
 .upgrade-banner p{margin:0;font-size:13px;}
+.tier-table{width:100%;border-collapse:collapse;font-size:12.5px;margin:10px 0;}
+.tier-table th,.tier-table td{border-bottom:1px solid var(--border);padding:6px 4px;text-align:left;}
+.tier-table th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.04em;}
+.tier-table td.y{color:var(--ok,#3FB950);} .tier-table td.n{color:var(--muted);}
+.tier-soon{font-size:10px;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:0 6px;margin-left:4px;white-space:nowrap;}
+.up-status{font-size:12.5px;line-height:1.45;margin:10px 0 0;padding:10px 12px;border-radius:6px;background:var(--panel-2);color:var(--muted);}
+.up-status.ok{color:var(--ok,#3FB950);} .up-status.bad{color:var(--bad,#F85149);}
+.free-wm-note{font-size:12px;color:var(--muted);margin:6px 0 10px;}
+.rp-free-wm{display:none;}
+@media print{
+  body.tier-free .rp-free-wm{display:block !important;position:fixed;top:40%;left:-10%;right:-10%;text-align:center;font-size:54px;font-weight:700;color:rgba(0,0,0,0.07);transform:rotate(-28deg);z-index:9999;pointer-events:none;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+}
 @media print{
   .sidebar,.topbar,.btn-row,.no-print,.toast,.modal-overlay,#app > aside,.drawer-backdrop,.menu-btn{display:none !important;}
   body{background:#fff !important;margin:0;padding:0;}
@@ -283,19 +296,33 @@ tr:hover td{background:var(--panel-2);}
   </div>
 </div>
 
-<!-- UPGRADE MODAL -->
+<!-- UPGRADE MODAL (LiftPro Phase 1: Free / Pro) -->
 <div class="modal-overlay" id="upgradeModal" style="display:none;">
-  <div class="modal-box">
-    <h3>Upgrade to Pro</h3>
-    <p>Free plan allows <b>3 lift plans</b>. Pro unlocks unlimited plans, priority support notes, and advanced export options.</p>
-    <div style="background:var(--panel-2);border-radius:8px;padding:16px;margin:14px 0;">
-      <div style="font-family:var(--display);font-size:22px;color:var(--accent);">Pro — Demo</div>
-      <div style="font-size:13px;color:var(--muted);margin-top:4px;">In this demo version, upgrading is free and local only.</div>
+  <div class="modal-box" style="max-width:460px;max-height:92vh;overflow:auto;">
+    <h3 style="margin-top:0;">JMR LiftPlan <span class="pro-badge">PRO</span></h3>
+    <p id="upReason" style="font-size:13.5px;margin:0 0 6px;">Free plan allows <b>3 lift plans</b>, including static and dynamic (offshore) lifts. Pro gives unlimited plans and clean PDFs.</p>
+    <table class="tier-table" aria-label="Free and Pro features">
+      <tr><th>Feature</th><th>Free</th><th>Pro</th></tr>
+      <tr><td>Lift plans</td><td>3</td><td class="y">Unlimited</td></tr>
+      <tr><td>Static lift (onshore) + ground bearing</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>Dynamic lift (offshore, sea state + DAF)</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>Crane, sling, WLL checks + Safety Checker</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>PDF report</td><td>Watermark</td><td class="y">Clean</td></tr>
+      <tr><td>Method statement + JSA / RAMS <span class="tier-soon">coming</span></td><td class="n">No</td><td class="y">Yes</td></tr>
+      <tr><td>Personal gear register + expiry reminders <span class="tier-soon">coming</span></td><td class="n">No</td><td class="y">Yes</td></tr>
+    </table>
+    <div style="background:var(--panel-2);border-radius:8px;padding:14px 16px;margin:10px 0;">
+      <div style="font-family:var(--display);font-size:20px;color:var(--accent);" id="upPrice">Pro — US$49 / year</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:4px;" id="upPriceSub">₹1,999 / year in India. Billed yearly by Google Play in the Android app. Cancel any time in Google Play.</div>
     </div>
-    <div class="btn-row">
-      <button class="btn" onclick="upgradeToPro()" data-i18n="up.activate">Activate Pro (Demo)</button>
-      <button class="btn secondary" onclick="document.getElementById('upgradeModal').style.display='none'" data-i18n="up.later">Later</button>
+    <div class="btn-row" style="flex-wrap:wrap;">
+      <button class="btn" id="upBuyBtn" onclick="LiftProBilling.buy()" style="display:none;">Subscribe with Google Play</button>
+      <a class="btn" id="upGetAppBtn" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none;">Get the Android app</a>
+      <button class="btn" id="upBetaBtn" onclick="LiftProBilling.activateBeta()" style="display:none;">Try Pro free (beta)</button>
+      <button class="btn secondary" id="upRestoreBtn" onclick="LiftProBilling.restore()" style="display:none;">Restore purchase</button>
+      <button class="btn secondary" onclick="closeUpgrade()" data-i18n="up.later">Later</button>
     </div>
+    <div class="up-status" id="upStatus" style="display:none;"></div>
   </div>
 </div>
 
@@ -314,7 +341,7 @@ tr:hover td{background:var(--panel-2);}
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v2.3</div>
+          <div class="brand-sub">Pro • v2.4</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -357,8 +384,8 @@ tr:hover td{background:var(--panel-2);}
     <!-- DASHBOARD -->
     <div class="view active" id="view-dashboard">
       <div id="upgradeBanner" class="upgrade-banner" style="display:none;">
-        <p><b>Free plan:</b> You can create up to 3 lift plans. Upgrade to Pro for unlimited plans.</p>
-        <button class="btn small" onclick="document.getElementById('upgradeModal').style.display='flex'" data-i18n="up.upgrade">Upgrade to Pro</button>
+        <p><b>Free plan:</b> up to 3 lift plans, static and dynamic (offshore) lifts. Pro adds unlimited plans and clean PDFs.</p>
+        <button class="btn small" onclick="openUpgrade()" data-i18n="up.upgrade">Upgrade to Pro</button>
       </div>
       <div class="stat-row">
         <div class="stat-box"><div class="stat-num" id="statTotal">0</div><div class="stat-label" data-i18n="dash.plans">Lift Plans</div></div>
@@ -780,14 +807,20 @@ tr:hover td{background:var(--panel-2);}
           <div class="row"><span>Name / Company</span><span id="accName">—</span></div>
           <div class="row"><span>Email</span><span id="accEmail">—</span></div>
           <div class="row"><span>Current Plan</span><span id="accPlan">—</span></div>
+          <div class="row"><span>Pro via</span><span id="accSource">—</span></div>
+          <div class="row"><span>Last checked</span><span id="accChecked">—</span></div>
           <div class="row"><span>Plans Created</span><span id="accCount">—</span></div>
+          <div class="row"><span>Billing on this device</span><span id="accBilling">—</span></div>
         </div>
-        <div class="btn-row">
-          <button class="btn" id="accUpgradeBtn" onclick="document.getElementById('upgradeModal').style.display='flex'">Upgrade to Pro</button>
+        <div class="btn-row" style="flex-wrap:wrap;">
+          <button class="btn" id="accUpgradeBtn" onclick="openUpgrade()">Upgrade to Pro</button>
+          <button class="btn secondary" id="accRestoreBtn" onclick="LiftProBilling.restore(true)">Restore purchase</button>
+          <a class="btn secondary" id="accManageBtn" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none;">Manage subscription</a>
           <button class="btn secondary" onclick="logout()">Sign Out</button>
         </div>
+        <div class="up-status" id="accStatus" style="display:none;"></div>
         <div class="status-line info" style="margin-top:16px;font-size:12px;">
-          Privacy: your name, email and lift plans are stored only in this phone's browser (local storage). Nothing is uploaded. Clearing browser data or changing phone removes them — export a PDF to keep a copy. For multi-device access or company accounts a backend would be needed (not included).
+          Privacy: your name, email and lift plans are stored only in this phone's browser (local storage). Nothing is uploaded. Clearing browser data or changing phone removes them — export a PDF to keep a copy. Pro is bought and restored through Google Play in the Android app; Google Play remembers your subscription, so "Restore purchase" brings Pro back on a new phone (your lift plans do not move).
         </div>
       </div>
     </div>
@@ -805,6 +838,8 @@ tr:hover td{background:var(--panel-2);}
         </select>
       </div>
       <div class="status-line bad no-print" id="exportBlockNotice" style="display:none;">Export blocked — resolve FAIL items in Safety Checker first, or record an override.</div>
+      <div class="free-wm-note no-print" id="freeWmNote" style="display:none;">Free plan: exported PDFs carry a "FREE PLAN" watermark. <a href="#" onclick="openUpgrade('pdf');return false;">Pro gives clean PDFs.</a></div>
+      <div class="rp-free-wm" aria-hidden="true">JMR LiftPlan — FREE PLAN</div>
       <div class="report-page" id="reportPage"></div>
     </div>
   </main>
@@ -970,38 +1005,271 @@ function logout(){
     location.reload();
   });
 }
-function upgradeToPro(){
-  if(!currentUser) return;
-  currentUser.plan = 'pro';
-  saveUser();
-  document.getElementById('upgradeModal').style.display = 'none';
-  updateUserUI();
-  showToast('Pro activated (demo)', 'ok');
-  renderDashboard();
+/* ===================== LIFTPRO PHASE 1: FREE / PRO =====================
+   Pro is sold only through Google Play Billing inside the Android app
+   (Trusted Web Activity: Digital Goods API + Payment Request API).
+   A normal browser cannot take payment; it explains "get the Android app".
+   Entitlement is cached on this device only (localStorage). Google Play is
+   the source of truth: it is re-checked on every start inside the app.
+   Server check + acknowledge needs LIFTPRO.verifyUrl (a small Cloudflare
+   Worker). Until that URL is set, the app will NOT start a purchase,
+   because Google refunds any purchase that is not acknowledged in 3 days. */
+const LIFTPRO = {
+  packageId: 'com.jmrlifting.liftplan',          // confirm before first Play upload (can never change)
+  sku: 'liftpro_pro_yearly',                      // Play Console subscription product ID
+  playBillingMethod: 'https://play.google.com/billing',
+  verifyUrl: '',                                  // e.g. https://liftpro-verify.<account>.workers.dev/verify (not created yet)
+  androidAppLive: false,                          // true once the app is public on Google Play
+  webBetaPro: true,                               // free "Pro beta" toggle while Play Billing is not live
+  displayPrice: 'US$49 / year',
+  displayPriceSub: '₹1,999 / year in India. Billed yearly by Google Play in the Android app. Cancel any time in Google Play.',
+  offlineGraceDays: 14                            // offshore: keep Pro this long without a Play check
+};
+const PRO_GATES = { unlimitedPlans: true, dynamicLift: false, cleanPdf: true };  // dynamicLift false = offshore DAF is free for everyone
+const STORAGE_KEY_ENT = 'jmr_lp_ent_v1';
+
+function loadEnt(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY_ENT)||'null'); }catch(e){ return null; } }
+function saveEnt(e){ if(e) localStorage.setItem(STORAGE_KEY_ENT, JSON.stringify(e)); else localStorage.removeItem(STORAGE_KEY_ENT); }
+function migrateLegacyPlan(){
+  // v2.3 had a free local "Activate Pro (Demo)" button that set currentUser.plan='pro'.
+  if(currentUser && currentUser.plan === 'pro' && !loadEnt()){
+    saveEnt({tier:'pro', source:'beta', checkedAt: Date.now()});
+  }
 }
+function isPro(){
+  const e = loadEnt();
+  if(!e || e.tier !== 'pro') return false;
+  if(e.source === 'beta') return !!LIFTPRO.webBetaPro;
+  if(e.source === 'play'){
+    if(e.expiry && Date.now() > e.expiry) return false;
+    return (Date.now() - (e.checkedAt||0)) < LIFTPRO.offlineGraceDays*86400000;
+  }
+  return false;
+}
+function proSourceLabel(){
+  const e = loadEnt();
+  if(!isPro()) return '—';
+  if(e.source === 'play') return 'Google Play subscription' + (e.verified ? ' (verified)' : ' (not server-checked)');
+  return 'Free beta on this device';
+}
+function setUpStatus(id, msg, cls){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(!msg){ el.style.display='none'; return; }
+  el.style.display='block'; el.className = 'up-status' + (cls ? ' '+cls : ''); el.textContent = msg;
+}
+const UP_REASONS = {
+  limit: 'Free plan allows <b>3 lift plans</b>. Pro gives unlimited plans.',
+  dynamic: '<b>Dynamic lift (offshore)</b> — sea state, API Spec 2C DAF and dynamic sling checks — is a Pro feature. Static (onshore) lifts stay free.',
+  pdf: 'Free PDFs carry a "FREE PLAN" watermark. Pro gives clean PDFs for your client and AP.',
+  default: 'Free plan allows <b>3 lift plans</b>, including static and dynamic (offshore) lifts. Pro gives unlimited plans and clean PDFs.'
+};
+function openUpgrade(reason){
+  document.getElementById('upReason').innerHTML = UP_REASONS[reason] || UP_REASONS.default;
+  setUpStatus('upStatus', '');
+  LiftProBilling.renderModal();
+  document.getElementById('upgradeModal').style.display = 'flex';
+}
+function closeUpgrade(){ document.getElementById('upgradeModal').style.display = 'none'; }
+function afterTierChange(){
+  updateUserUI();
+  if(typeof renderDashboard === 'function') renderDashboard();
+}
+
+const LiftProBilling = {
+  service: null,          // DigitalGoodsService when running inside the Play app
+  checked: false,         // availability probe finished
+  details: null,          // Play product details (price)
+  busy: false,
+  async init(){
+    if('getDigitalGoodsService' in window){
+      try{
+        this.service = await window.getDigitalGoodsService(LIFTPRO.playBillingMethod);
+      }catch(e){ this.service = null; }
+    }
+    this.checked = true;
+    if(this.service){
+      try{
+        const d = await this.service.getDetails([LIFTPRO.sku]);
+        this.details = (d && d[0]) || null;
+      }catch(e){ this.details = null; }
+      await this.refresh(false);
+    }
+    updateUserUI();
+  },
+  available(){ return !!this.service; },
+  canSell(){ return !!this.service && !!LIFTPRO.verifyUrl && typeof PaymentRequest !== 'undefined'; },
+  priceText(){
+    if(this.details && this.details.price){
+      try{
+        return 'Pro — ' + new Intl.NumberFormat(navigator.language, {style:'currency', currency:this.details.price.currency}).format(Number(this.details.price.value)) + ' / year';
+      }catch(e){}
+    }
+    return 'Pro — ' + LIFTPRO.displayPrice;
+  },
+  playUrl(){ return 'https://play.google.com/store/apps/details?id=' + encodeURIComponent(LIFTPRO.packageId); },
+  manageUrl(){ return 'https://play.google.com/store/account/subscriptions?sku=' + encodeURIComponent(LIFTPRO.sku) + '&package=' + encodeURIComponent(LIFTPRO.packageId); },
+  renderModal(){
+    const buy = document.getElementById('upBuyBtn');
+    const getApp = document.getElementById('upGetAppBtn');
+    const beta = document.getElementById('upBetaBtn');
+    const restore = document.getElementById('upRestoreBtn');
+    document.getElementById('upPrice').textContent = this.priceText();
+    document.getElementById('upPriceSub').textContent = (this.details ? 'Billed yearly by Google Play. Cancel any time in Google Play.' : LIFTPRO.displayPriceSub);
+    const pro = isPro();
+    buy.style.display = (!pro && this.canSell()) ? 'inline-block' : 'none';
+    restore.style.display = this.available() ? 'inline-block' : 'none';
+    getApp.style.display = (!this.available() && LIFTPRO.androidAppLive) ? 'inline-block' : 'none';
+    getApp.href = this.playUrl();
+    const sellingInApp = this.canSell();
+    beta.style.display = (!pro && LIFTPRO.webBetaPro && !sellingInApp) ? 'inline-block' : 'none';
+    if(pro){
+      setUpStatus('upStatus', 'You are on Pro (' + proSourceLabel() + '). Thank you!', 'ok');
+    } else if(this.available() && !LIFTPRO.verifyUrl){
+      setUpStatus('upStatus', 'Google Play purchases open soon in this app.' + (LIFTPRO.webBetaPro ? ' Until then you can try Pro free on this device.' : ''));
+    } else if(!this.available()){
+      setUpStatus('upStatus', LIFTPRO.androidAppLive
+        ? 'Pro is bought in the JMR LiftPlan Android app (Google Play). Browsers cannot take payment. Already Pro? Open the Android app and tap Restore purchase.'
+        : 'Pro will be sold through the JMR LiftPlan Android app on Google Play (coming soon). Browsers cannot take payment.' + (LIFTPRO.webBetaPro ? ' Until then you can try Pro free on this device.' : ''));
+    }
+  },
+  activateBeta(){
+    if(!LIFTPRO.webBetaPro || this.canSell()) return;
+    saveEnt({tier:'pro', source:'beta', checkedAt: Date.now()});
+    closeUpgrade();
+    afterTierChange();
+    showToast('Pro beta activated on this device (free)', 'ok');
+  },
+  async verify(purchaseToken, itemId){
+    // Returns {active:bool, expiry:number|null, verified:bool} or throws on network error.
+    if(!LIFTPRO.verifyUrl) return {active:true, expiry:null, verified:false};
+    const r = await fetch(LIFTPRO.verifyUrl, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({packageName: LIFTPRO.packageId, productId: itemId, purchaseToken})
+    });
+    if(!r.ok) throw new Error('verify HTTP '+r.status);
+    const j = await r.json();
+    return {active: !!j.active, expiry: j.expiryTimeMillis ? Number(j.expiryTimeMillis) : null, verified: true};
+  },
+  async refresh(userAsked){
+    // Re-read Google Play purchases. Play only lists active subscriptions.
+    if(!this.service) return false;
+    let purchases;
+    try{ purchases = await this.service.listPurchases(); }
+    catch(e){ if(userAsked) showToast('Could not reach Google Play. Try again with signal.', 'warn'); return isPro(); }
+    const p = (purchases||[]).find(x => x.itemId === LIFTPRO.sku);
+    const prev = loadEnt();
+    if(!p){
+      if(prev && prev.source === 'play') saveEnt(null);
+      afterTierChange();
+      return false;
+    }
+    try{
+      const v = await this.verify(p.purchaseToken, p.itemId);
+      if(v.active){
+        saveEnt({tier:'pro', source:'play', sku:p.itemId, purchaseToken:p.purchaseToken, verified:v.verified, expiry:v.expiry, checkedAt:Date.now()});
+      } else {
+        saveEnt(null);
+      }
+    }catch(e){
+      // Server unreachable (offshore): keep previous Play entitlement inside the grace window.
+      if(!(prev && prev.source==='play' && prev.purchaseToken===p.purchaseToken)){
+        saveEnt({tier:'pro', source:'play', sku:p.itemId, purchaseToken:p.purchaseToken, verified:false, expiry:null, checkedAt:Date.now()});
+      }
+    }
+    afterTierChange();
+    return isPro();
+  },
+  async restore(fromAccount){
+    const sid = fromAccount ? 'accStatus' : 'upStatus';
+    if(!this.available()){
+      setUpStatus(sid, LIFTPRO.androidAppLive
+        ? 'Restore works in the JMR LiftPlan Android app: open it from Google Play with the same Google account and tap Restore purchase.'
+        : 'Restore works in the JMR LiftPlan Android app (coming soon on Google Play). This browser cannot read Google Play purchases.');
+      return;
+    }
+    setUpStatus(sid, 'Checking Google Play…');
+    const ok = await this.refresh(true);
+    setUpStatus(sid, ok ? 'Pro restored from Google Play ✓' : 'No active Pro subscription found for this Google account.', ok ? 'ok' : 'bad');
+    if(!fromAccount) this.renderModal();
+  },
+  async buy(){
+    if(this.busy) return;
+    if(!this.canSell()){ this.renderModal(); return; }
+    this.busy = true;
+    const btn = document.getElementById('upBuyBtn'); btn.disabled = true;
+    try{
+      const request = new PaymentRequest(
+        [{supportedMethods: LIFTPRO.playBillingMethod, data: {sku: LIFTPRO.sku}}],
+        {total: {label: 'Total', amount: {currency: 'USD', value: '0'}}}  // ignored by Google Play
+      );
+      const response = await request.show();
+      const token = response.details && (response.details.purchaseToken || response.details.token);
+      setUpStatus('upStatus', 'Confirming with Google Play…');
+      let v;
+      try{ v = await this.verify(token, LIFTPRO.sku); }
+      catch(e){ v = null; }
+      if(v && v.active){
+        saveEnt({tier:'pro', source:'play', sku:LIFTPRO.sku, purchaseToken:token, verified:true, expiry:v.expiry, checkedAt:Date.now()});
+        await response.complete('success');
+        closeUpgrade(); afterTierChange();
+        showToast('Welcome to Pro ✓', 'ok');
+      } else if(v === null){
+        // Paid but our server was unreachable: unlock now, the next start re-checks and acknowledges.
+        saveEnt({tier:'pro', source:'play', sku:LIFTPRO.sku, purchaseToken:token, verified:false, expiry:null, checkedAt:Date.now()});
+        await response.complete('success');
+        closeUpgrade(); afterTierChange();
+        showToast('Pro unlocked. We will confirm with Google Play next time you have signal.', 'ok');
+      } else {
+        await response.complete('fail');
+        setUpStatus('upStatus', 'Google Play did not confirm this purchase. You were not upgraded. If you were charged, Google refunds unconfirmed purchases automatically.', 'bad');
+      }
+    }catch(e){
+      if(e && e.name === 'AbortError') setUpStatus('upStatus', 'Purchase cancelled.');
+      else setUpStatus('upStatus', 'Purchase could not start: ' + (e && e.message ? e.message : e), 'bad');
+    }finally{
+      this.busy = false; btn.disabled = false;
+    }
+  }
+};
+
 function canCreatePlan(){
   if(!currentUser) return false;
-  if(currentUser.plan === 'pro') return true;
+  if(isPro() && PRO_GATES.unlimitedPlans) return true;
   const list = loadAllPlans();
   return list.length < FREE_PLAN_LIMIT;
 }
 function updateUserUI(){
   if(!currentUser) return;
+  const pro = isPro();
+  document.body.classList.toggle('tier-free', !pro || !PRO_GATES.cleanPdf);
+  document.body.classList.toggle('tier-pro', pro);
   document.getElementById('userDisplayName').textContent = currentUser.name;
   const badge = document.getElementById('userPlanBadge');
-  if(currentUser.plan === 'pro'){
+  if(pro){
     badge.textContent = 'PRO';
     badge.className = 'user-plan pro';
   } else {
     badge.textContent = 'FREE';
     badge.className = 'user-plan free';
   }
+  const e = loadEnt();
   document.getElementById('accName').textContent = currentUser.name;
   document.getElementById('accEmail').textContent = currentUser.email;
-  document.getElementById('accPlan').textContent = currentUser.plan.toUpperCase();
-  document.getElementById('accCount').textContent = loadAllPlans().length;
-  document.getElementById('accUpgradeBtn').style.display = currentUser.plan === 'pro' ? 'none' : 'inline-block';
-  document.getElementById('upgradeBanner').style.display = currentUser.plan === 'free' ? 'flex' : 'none';
+  document.getElementById('accPlan').textContent = pro ? 'PRO' : 'FREE';
+  document.getElementById('accSource').textContent = proSourceLabel();
+  document.getElementById('accChecked').textContent = (pro && e && e.checkedAt) ? new Date(e.checkedAt).toLocaleString() : '—';
+  document.getElementById('accCount').textContent = loadAllPlans().length + (pro ? '' : ' / ' + FREE_PLAN_LIMIT);
+  document.getElementById('accBilling').textContent = !LiftProBilling.checked ? 'Checking…'
+    : LiftProBilling.available() ? (LiftProBilling.canSell() ? 'Google Play ready' : 'Google Play (purchases open soon)')
+    : 'Browser — buy Pro in the Android app';
+  document.getElementById('accUpgradeBtn').style.display = pro ? 'none' : 'inline-block';
+  const manage = document.getElementById('accManageBtn');
+  manage.style.display = (pro && e && e.source === 'play') ? 'inline-block' : 'none';
+  manage.href = LiftProBilling.manageUrl();
+  document.getElementById('upgradeBanner').style.display = pro ? 'none' : 'flex';
+  const wm = document.getElementById('freeWmNote');
+  if(wm) wm.style.display = (pro && PRO_GATES.cleanPdf) ? 'none' : 'block';
 }
 
 /* ===================== SYNC & VALIDATION ===================== */
@@ -1115,7 +1383,7 @@ function goNext(fromStep, toStep){
 /* ===================== PLAN LIFECYCLE ===================== */
 function newPlan(){
   if(!canCreatePlan()){
-    document.getElementById('upgradeModal').style.display = 'flex';
+    openUpgrade('limit');
     showToast('Free limit reached (3 plans). Upgrade to Pro.', 'warn');
     return;
   }
@@ -1207,7 +1475,7 @@ function deletePlan(id){
 }
 function duplicatePlan(id){
   if(!canCreatePlan()){
-    document.getElementById('upgradeModal').style.display = 'flex';
+    openUpgrade('limit');
     return;
   }
   const list = loadAllPlans();
@@ -1309,6 +1577,11 @@ function onEnvChange(){
   const wanted = document.getElementById('f_liftEnv').value;
   if(wanted === (plan.liftEnv||'Onshore')){ applyFlowVisibility(); return; }
   const from = plan.liftEnv||'Onshore';
+  if(wanted === 'Offshore' && PRO_GATES.dynamicLift && !isPro()){
+    document.getElementById('f_liftEnv').value = from;
+    openUpgrade('dynamic');
+    return;
+  }
   const nz = (v)=> Number(v)>0;
   const dirty = !!(nz(plan.loadWeight)||nz(plan.craneCap)||nz(plan.hoistSpeed)||nz(plan.craneK)||nz(plan.waveHeight)||nz(plan.padL)||nz(plan.outriggerLoad)||nz(plan.soilCap)||nz(plan.windLimit)||(plan.dafSource||'').trim()||(plan.dafVerifiedBy||'').trim());
   const go = ()=>{
@@ -1426,6 +1699,31 @@ function setStatusCls(el, code){
   else if(code==='PASS'||code==='ROUTINE') el.innerHTML = '<span class="res-pass">'+code+'</span>';
   else el.textContent = code;
 }
+/* Unverified DAF must never produce an automatic PASS/FAIL on Dynamic Status
+   or any other badge derived from the dynamic (DAF-applied) load. */
+function dynamicStatusCode(res, cap, dynBand){
+  if(!res || !res.off || !(cap>0)) return '—';
+  if(!res.verified && res.dafApplies) return 'REVIEW REQUIRED';
+  return dynBand && dynBand.code ? dynBand.code : '—';
+}
+function dynUtilLabel(pct, res, cap){
+  if(!(cap>0)) return '—';
+  let t = (typeof pct==='number' ? pct.toFixed(1) : pct) + '%';
+  if(!res.dafApplies) t += ' (n/a — chart already dynamic)';
+  else if(!res.verified) t += ' (based on assumed DAF)';
+  return t;
+}
+function assumedDafUtilNote(plan){
+  return (plan && plan.liftEnv==='Offshore' && !plan.dafIsVerified) ? ' (based on assumed DAF)' : '';
+}
+function htmlEsc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function statusMarkup(code){
+  const c = code || '—';
+  if(c==='FAIL'||c==='CRITICAL') return '<span class="res-fail">'+htmlEsc(c)+'</span>';
+  if(c==='WARNING'||c==='REVIEW REQUIRED'||c==='REVIEW') return '<span class="res-review">'+htmlEsc(c)+'</span>';
+  if(c==='PASS'||c==='ROUTINE') return '<span class="res-pass">'+htmlEsc(c)+'</span>';
+  return htmlEsc(c);
+}
 
 function calcCrane(){
   const load = plan.loadWeight||0, rig = plan.rigWeight||0, hook = plan.hookWeight||0;
@@ -1456,7 +1754,7 @@ function calcCrane(){
     statusText=dynBand.text+' (Dynamic: '+total.toFixed(2)+' t × verified DAF '+daf.toFixed(2)+' = '+(total*daf).toFixed(2)+' t.)';
   } else {
     autoPct=pctDyn; autoBand=dynBand; cat='REVIEW REQUIRED'; statusClass='warn'; review=true;
-    statusText=txDaf('review')+' Dynamic utilisation '+pctDyn.toFixed(1)+'% ('+dynBand.code+') with '+(res.complete?'assumed':'minimum')+' DAF '+daf.toFixed(2)+'. Hook load '+total.toFixed(2)+' t is within capacity ('+pctStatic.toFixed(1)+'%).';
+    statusText=txDaf('review')+' Dynamic utilisation '+pctDyn.toFixed(1)+'% based on '+(res.complete?'assumed':'minimum')+' DAF '+daf.toFixed(2)+'. Hook load '+total.toFixed(2)+' t is within capacity ('+pctStatic.toFixed(1)+'%). Automatic result is REVIEW REQUIRED, not PASS/FAIL.';
   }
   plan.totalLiftWeight = total;
   plan.daf = res.off ? daf : 1; plan.dafAssumed = res.off ? assumed : 1; plan.dafInfo = res.off ? info : null;
@@ -1464,7 +1762,8 @@ function calcCrane(){
   plan.dafReviewRequired = review;
   plan.dynamicLoad = res.off ? total * daf : total;
   plan.utilStatic = pctStatic; plan.utilDynamic = res.off ? pctDyn : pctStatic;
-  plan.dynStatus = res.off ? dynBand.code : '';
+  const dynStatus = dynamicStatusCode(res, cap, dynBand);
+  plan.dynStatus = res.off ? dynStatus : '';
   plan.utilization = autoPct;
   plan.category = cat;
   plan.remainingCapacity = cap>0 ? (cap - (res.off && res.verified && res.dafApplies ? total*daf : total)) : 0;
@@ -1493,8 +1792,8 @@ function calcCrane(){
     document.getElementById('lblAssumedDaf').textContent = dafLabel;
     document.getElementById('roAssumedDaf').textContent = dafTxt;
     document.getElementById('roStaticPct').textContent = cap>0 ? pctStatic.toFixed(1)+'%' : '—';
-    document.getElementById('roDynPct').textContent = cap>0 ? pctDyn.toFixed(1)+'%'+(res.dafApplies?'':' (n/a — chart already dynamic)') : '—';
-    setStatusCls(document.getElementById('roDynStatus'), cap>0 ? dynBand.code : '—');
+    document.getElementById('roDynPct').textContent = dynUtilLabel(pctDyn, res, cap);
+    setStatusCls(document.getElementById('roDynStatus'), dynStatus);
     document.getElementById('roDafValidation').textContent = valTxt;
     document.getElementById('lblAutoResult').textContent = res.verified ? txDaf('autoV') : txDaf('autoNV');
     setStatusCls(document.getElementById('roAutoResult'), cat);
@@ -1507,8 +1806,8 @@ function calcCrane(){
     if(g('roOffStatic')) g('roOffStatic').textContent = cap>0 ? pctStatic.toFixed(1)+'%' : '—';
     if(g('lblOffAssumedDaf')) g('lblOffAssumedDaf').textContent = dafLabel;
     if(g('roOffAssumedDaf')) g('roOffAssumedDaf').textContent = dafTxt;
-    if(g('roOffDyn')) g('roOffDyn').innerHTML = cap>0 ? '<b>'+pctDyn.toFixed(1)+'%</b>'+(res.dafApplies?'':' (not applied — chart already dynamic)') : '—';
-    setStatusCls(g('roOffDynStatus'), cap>0 ? dynBand.code : '—');
+    if(g('roOffDyn')) g('roOffDyn').innerHTML = cap>0 ? '<b>'+pctDyn.toFixed(1)+'%</b>'+(res.dafApplies?(res.verified?'':' <span style="color:var(--muted)">(based on assumed DAF)</span>'):' (not applied — chart already dynamic)') : '—';
+    setStatusCls(g('roOffDynStatus'), dynStatus);
     if(g('roOffDafValidation')) g('roOffDafValidation').textContent = valTxt;
     const ds = g('dafStatus');
     if(ds){
@@ -2068,7 +2367,7 @@ function runChecker(){
       else if(autoU>90) addFlag('Crane Capacity','blocking','Verified dynamic utilisation '+autoU.toFixed(1)+'% — Critical range.');
       else if(autoU>75) addFlag('Crane Capacity','warning','Verified dynamic utilisation '+autoU.toFixed(1)+'% — Warning range.');
     } else if(plan.dafReviewRequired || !plan.dafIsVerified){
-      addFlag('Crane Capacity','review','REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift. Assumed DAF '+dafNow.toFixed(2)+' gives dynamic utilisation '+dyU.toFixed(1)+'% (Dynamic Status '+(plan.dynStatus||'—')+'). Hook load is within capacity, but the automatic result is not PASS.');
+      addFlag('Crane Capacity','review','REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift. Assumed DAF '+dafNow.toFixed(2)+' gives dynamic utilisation '+dyU.toFixed(1)+'% based on assumed DAF. Hook load is within capacity. Dynamic Status and the automatic result are REVIEW REQUIRED, not PASS/FAIL.');
     }
     if(!plan.dafIsVerified && !plan.dafComplete) addFlag('Crane Capacity','incomplete','DAF not verified and API 2C inputs incomplete — enter '+((plan.dafInfo&&plan.dafInfo.missing)||[]).join(', ')+'. The 1.33 minimum is shown as an assumed DAF only. Automatic result is REVIEW REQUIRED, not PASS.');
   }
@@ -2361,7 +2660,7 @@ function renderReport(){
       <tr><th>Sea State</th><td>${esc(plan.seaState||'—')}</td><th>Wave Height</th><td>${n(plan.waveHeight,1)} m</td></tr>
       <tr><th>Wind Speed</th><td>${n(plan.windSpeed,1)} kn</td><th>Wind Limit</th><td>${n(plan.windLimit,1)} kn</td></tr>
       <tr><th>Hook load</th><td>${n(totalHook,2)} t</td><th>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</th><td>${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C min 1.33 — incomplete)':''}</td></tr>
-      <tr><th>Dynamic Utilization</th><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%</td><th>Dynamic Status</th><td><b>${esc(plan.dynStatus||'—')}</b></td></tr>
+      <tr><th>Dynamic Utilization</th><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%${assumedDafUtilNote(plan)}</td><th>Dynamic Status</th><td>${statusMarkup(plan.dynStatus||'—')}</td></tr>
       <tr><th>DAF Validation</th><td colspan="3"><b>${plan.dafIsVerified?'Verified': 'Not Verified (estimate)'}</b>${plan.dafIsVerified? ' — '+esc(plan.dafSource||'')+(plan.dafVerifiedBy?' — by '+esc(plan.dafVerifiedBy):'') : ''}${plan.dafReviewAck? ' · AP acknowledgement recorded'+(plan.dafReviewAckBy?' by '+esc(plan.dafReviewAckBy):'') : ''}</td></tr>
       <tr><th>Automatic result</th><td colspan="3"><b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?' — REVIEW REQUIRED (DAF not verified)': (plan.dafIsVerified?' — verified DAF governs.':'')}. Dynamic lift load ${n(dynLoad,2)} t.</td></tr>
       <tr><th>Weather Result</th><td colspan="3"><b>${esc(plan.weatherResult||'—')}</b></td></tr>
@@ -2480,8 +2779,8 @@ function renderReport(){
       <div class="rp-formula">${plan.liftEnv==='Offshore' ? `Check Result — Dynamic lift<br>
       Hook load ${n(totalHook,2)} t (load + rigging + hook)<br>
       ${plan.dafIsVerified?'Verified DAF':'Assumed DAF'} ${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C minimum 1.33 — incomplete)':''}<br>
-      Dynamic Utilization ${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%<br>
-      Dynamic Status ${esc(plan.dynStatus||'—')}<br>
+      Dynamic Utilization ${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%${assumedDafUtilNote(plan)}<br>
+      Dynamic Status ${statusMarkup(plan.dynStatus||'—')}<br>
       DAF Validation ${plan.dafIsVerified?'Verified'+(plan.dafSource? ' — '+esc(plan.dafSource):'')+(plan.dafVerifiedBy? ' — by '+esc(plan.dafVerifiedBy):'') : 'Not Verified'}<br>
       Automatic result: <b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?'. REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift.': (plan.dafIsVerified?' — verified DAF governs.':'')}</div>`
       : `Check Result — Static lift<br>
@@ -2500,8 +2799,8 @@ function renderReport(){
         <tr><td>Total hook load (load + rigging + hook block)</td><td>${n(totalHook,2)} t</td></tr>
         ${plan.liftEnv==='Offshore' ? `
         <tr><td>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</td><td>${n(daf,2)}${plan.dafIsVerified?' (verified)':' (API Spec 2C Eq. 4.1 estimate)'}</td></tr>
-        <tr><td>Dynamic Utilization</td><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%</td></tr>
-        <tr><td>Dynamic Status</td><td><b>${esc(plan.dynStatus||'—')}</b></td></tr>
+        <tr><td>Dynamic Utilization</td><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%${assumedDafUtilNote(plan)}</td></tr>
+        <tr><td>Dynamic Status</td><td>${statusMarkup(plan.dynStatus||'—')}</td></tr>
         <tr><td>DAF Validation</td><td><b>${plan.dafIsVerified?'Verified':'Not Verified (estimate)'}</b>${plan.dafIsVerified? ' — '+esc(plan.dafSource||'')+(plan.dafVerifiedBy?' — by '+esc(plan.dafVerifiedBy):'') : ''}</td></tr>
         <tr><td>Automatic result</td><td><b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?' — REVIEW REQUIRED (DAF not verified)': (plan.dafIsVerified?' — verified DAF governs.':'')}</td></tr>
         <tr><td>Dynamic / design lift load</td><td>${n(dynLoad,2)} t</td></tr>`
@@ -2791,7 +3090,9 @@ function proceedAfterDisclaimer(){
 }
 function afterAuth(){
   document.getElementById('app').style.display = 'flex';
+  migrateLegacyPlan();
   updateUserUI();
+  LiftProBilling.init();
   loadIncidents();
   const savedLang = localStorage.getItem(STORAGE_KEY_LANG) || 'en';
   document.getElementById('langSelect').value = savedLang;
@@ -2807,6 +3108,11 @@ if(localStorage.getItem(STORAGE_KEY_LANG)){
   document.getElementById('langSelect').value = localStorage.getItem(STORAGE_KEY_LANG);
 }
 if(disclaimerAccepted()){ proceedAfterDisclaimer(); }
+if('serviceWorker' in navigator && location.protocol === 'https:'){
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+// Re-check Google Play when the app comes back to the foreground (subscription may have changed).
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && currentUser && LiftProBilling.available()) LiftProBilling.refresh(false); });
 </script>
 </body>
 </html>
