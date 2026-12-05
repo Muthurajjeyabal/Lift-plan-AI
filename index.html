@@ -176,12 +176,30 @@ tr:hover td{background:var(--panel-2);}
 .rp-cover .rp-underline{width:64px;height:3px;background:#F2A900;margin-bottom:14px;}
 .rp-cover .rp-subtitle{font-size:18px;color:#F2A900;font-weight:600;margin:0 0 8px;}
 .rp-cover .rp-planno{font-family:'IBM Plex Mono',monospace;font-size:12px;color:#8A9AAB;margin-bottom:20px;}
-.rp-cover-art{text-align:center;margin:8px 0 24px;opacity:.95;}
 .rp-cover-meta{width:100%;border-collapse:collapse;font-size:12.5px;}
 .rp-cover-meta th{text-align:left;color:#8A9AAB;font-weight:500;padding:5px 12px 5px 0;width:150px;vertical-align:top;text-transform:uppercase;font-size:10px;letter-spacing:.6px;border:none;background:transparent;}
 .rp-cover-meta td{padding:5px 0;color:#E8EEF3;border-bottom:1px solid #1E2A35;background:transparent;}
 .rp-body{padding:28px 40px 40px;}
 .rp-sec{margin-bottom:26px;page-break-inside:avoid;}
+.ld-scroll{background:#fff;border-radius:6px;padding:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.ld-scroll.zoom .ld-sheet{min-width:980px;}
+.ld-sheet{color:#111;font-family:'IBM Plex Sans',system-ui,sans-serif;background:#fff;}
+.ld-sheet svg{width:100%;height:auto;display:block;}
+.ld-row{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px;}
+@media(min-width:760px){.ld-row{grid-template-columns:46% 1fr;}}
+.ld-tb{width:100%;border-collapse:collapse;font-size:11.5px;border:1.4px solid #111;}
+.ld-tb th{background:#0B1117;color:#F2A900;text-align:left;padding:6px 8px;font-family:'Oswald',sans-serif;letter-spacing:.4px;font-size:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+.ld-tb td{border:1px solid #999;padding:4px 7px;vertical-align:top;color:#111;}
+.ld-tb td:first-child{width:32%;font-weight:600;background:#F3F5F7;}
+.ld-tb td.ld-tb-warn{font-weight:600;color:#7A4B00;background:#FFF4D6;width:auto;}
+.ld-tb-note{font-size:10.5px;color:#7A4B00;}
+.ld-warn{margin:8px 0 0;padding-left:18px;font-size:11.5px;color:#B71C1C;}
+.ld-miss{font-size:11px;color:#555;margin:6px 0 0;}
+.ld-notes{font-size:10.5px;color:#444;margin:6px 0 0;padding-left:18px;}
+.rp-ld .ld-row{grid-template-columns:46% 1fr;}
+details.adv{margin-top:14px;border:1px solid var(--border);border-radius:6px;background:var(--panel-2);padding:0 12px;}
+details.adv>summary{cursor:pointer;padding:11px 0;font-weight:600;color:var(--muted);font-size:13px;}
+details.adv[open]>summary{color:var(--accent);}
 .rp-sec-title{font-family:'Oswald',sans-serif;font-size:16px;font-weight:600;color:#0B1117;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #F2A900;letter-spacing:.3px;}
 .rp-sec-title span{color:#F2A900;margin-right:6px;}
 .rp-sec p{font-size:13px;line-height:1.55;color:#333;margin:0 0 12px;}
@@ -248,6 +266,11 @@ tr:hover td{background:var(--panel-2);}
   .rp-cover{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
   .rp-table th{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
   .rp-sec{page-break-inside:avoid;}
+  .rp-ld{page-break-after:always;}
+  .rp-ld .ld-row{grid-template-columns:46% 1fr;}
+  .rp-ld .ld-tb{font-size:10.5px;} .rp-ld .ld-tb td{padding:3px 6px;}
+  .rp-ld .ld-warn,.rp-ld .ld-miss,.rp-ld .ld-notes{font-size:9.5px;}
+  .rp-ld svg{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
   .rp-cover{page-break-after:always;}
   body.print-rams .rams-print{margin:0 !important;}
 }
@@ -376,7 +399,7 @@ tr:hover td{background:var(--panel-2);}
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v2.5</div>
+          <div class="brand-sub">Pro • v2.6</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -395,6 +418,7 @@ tr:hover td{background:var(--panel-2);}
     <div class="nav-item" data-view="newplan"><span class="num">01</span><span class="label" data-i18n="nav.newplan">General Information</span></div>
     <div class="nav-item" data-view="crane"><span class="num">02</span><span class="label" data-i18n="nav.crane">Crane Capacity</span></div>
     <div class="nav-item" data-view="rigging"><span class="num">03</span><span class="label" data-i18n="nav.rigging">Rigging &amp; Slings</span></div>
+    <div class="nav-item" data-view="drawing"><span class="num">LD</span><span class="label">Lift Drawing</span></div>
     <div class="nav-item" data-view="offshore"><span class="num">04</span><span class="label" id="navOffshoreLabel" data-i18n="nav.offshore">Ground Bearing</span></div>
     <div class="nav-item" data-view="risk"><span class="num">05</span><span class="label" data-i18n="nav.risk">Risk Assessment</span></div>
     <div class="nav-item" data-view="equipment"><span class="num">06</span><span class="label" data-i18n="nav.equipment">Equipment Register</span></div>
@@ -588,8 +612,41 @@ tr:hover td{background:var(--panel-2);}
         <div class="status-line" id="craneStatus" data-i18n="cr.status">Enter load weight and crane capacity.</div>
       </div>
       <div class="btn-row">
+        <button class="btn secondary" type="button" id="btnLiftDrawing" onclick="switchView('drawing')">📐 Lift Drawing</button>
         <button class="btn" id="nextBtn_crane" onclick="goNext('crane','rigging')" data-i18n="btn.nextRig">Next: Rigging &amp; Slings →</button>
         <span class="next-error" id="nextErr_crane"></span>
+      </div>
+    </div>
+
+    <!-- LIFT DRAWING -->
+    <div class="view" id="view-drawing">
+      <div class="panel">
+        <div class="panel-title">Lift Drawing — extra inputs (optional)</div>
+        <div class="status-line info" style="margin-bottom:12px;">The drawing is built to scale from this plan: boom, radius, capacity, load size &amp; weight and slings already entered. Add any of these for more dimensions. Anything not entered shows “—” and is not drawn — nothing is assumed.</div>
+        <div class="grid">
+          <div class="field"><label>Pick radius (m)</label><input type="number" step="0.1" id="f_pickRadius" min="0" placeholder="blank = working radius" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field"><label>Set-down radius (m)</label><input type="number" step="0.1" id="f_setRadius" min="0" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field"><label>Slew angle pick → set (°)</label><input type="number" step="0.1" id="f_slewAngle" min="0" max="360" step="1" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field"><label>Hook height above ground / deck (m)</label><input type="number" step="0.1" id="f_hookHeight" placeholder="from LMI; − if below deck" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field"><label>Rigging height hook → load top (m)</label><input type="number" step="0.1" id="f_riggingHeight" min="0" placeholder="blank = from sling geometry" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field"><label>Boom foot pin height above ground / deck (m)</label><input type="number" step="0.1" id="f_boomFootH" min="0" placeholder="crane datasheet" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field"><label>Boom angle from LMI (°) — check only</label><input type="number" step="0.1" id="f_boomAngle" min="0" max="89" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field"><label>Obstruction at radius (m)</label><input type="number" step="0.1" id="f_obstRadius" min="0" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field"><label>Obstruction height (m)</label><input type="number" step="0.1" id="f_obstHeight" min="0" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field"><label>Exclusion zone radius (m)</label><input type="number" step="0.1" id="f_exclRadius" min="0" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field ld-only-static"><label>Outrigger spread — length (m)</label><input type="number" step="0.1" id="f_outSpreadL" min="0" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field ld-only-static"><label>Outrigger spread — width (m)</label><input type="number" step="0.1" id="f_outSpreadW" min="0" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+          <div class="field ld-only-dyn"><label>Platform deck height above sea (m)</label><input type="number" step="0.1" id="f_deckHeight" min="0" oninput="sync(); renderLiftDrawingView(); scheduleAutoSave();"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">Lift Drawing (auto, to scale)<button class="btn secondary" type="button" onclick="toggleLdZoom()" style="padding:6px 10px;font-size:12px;">⤢ Zoom</button></div>
+        <div id="liftDrawingScreen" class="ld-scroll"></div>
+        <div class="status-line info" style="margin-top:10px;font-size:11.5px;">Schematic — not to replace site survey; AP to verify. The same drawing prints as its own page near the front of the PDF report.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="switchView('crane')">← Crane Capacity</button>
+        <button class="btn" onclick="switchView('report')">Report / PDF →</button>
       </div>
     </div>
 
@@ -612,6 +669,7 @@ tr:hover td{background:var(--panel-2);}
           <div class="row" id="rowTensionDyn" style="display:none;"><span>Tension per Leg (dynamic)</span><span id="roTensionDyn">—</span></div>
           <div class="row"><span>Required WLL per Leg (static)</span><span id="roReqWLL">—</span></div>
           <div class="row" id="rowReqWLLDyn" style="display:none;"><span>Required WLL per Leg (dynamic)</span><span id="roReqWLLDyn">—</span></div>
+          <div class="row" id="rowRigDaf" style="display:none;"><span>Rigging DAF</span><span id="roRigDaf">—</span></div>
           <div class="row"><span>Legs used in design</span><span id="roEffLegs">—</span></div>
         </div>
         <div class="status-line info" id="legRuleNote" style="margin-top:8px;font-size:11.5px;">Load-share rule: —</div>
@@ -689,33 +747,49 @@ tr:hover td{background:var(--panel-2);}
             <div class="field"><label data-i18n="of.windLimit">Crane / Vessel Wind Limit (kn) *</label><input type="number" min="0.1" step="0.1" id="f_windLimit" oninput="sync(); calcOffshore(); validateOffshore(); scheduleAutoSave();"></div>
           </div>
         </div>
-        <div class="panel">
-          <div class="panel-title">Dynamic Factor Inputs (API Spec 2C)</div>
+        <div class="panel" id="dafPanel">
+          <div class="panel-title">Offshore Load Chart &amp; DAF</div>
           <div class="grid">
             <div class="field"><label>Lift type</label>
               <select id="f_offLift" onchange="sync(); calcOffshore(); scheduleAutoSave();"><option value="Offboard">Offboard (from supply vessel)</option><option value="Onboard">Onboard (own deck / platform)</option></select></div>
+            <div class="field"><label>Load chart type</label>
+              <select id="f_dynMethod" onchange="onDynMethodChange();"><option value="HsChart">Hs-rated offshore chart (dynamics included)</option><option value="API2C">Static chart + calculated DAF (API 2C — Advanced)</option></select></div>
+          </div>
+          <div id="chartFields">
+            <div class="grid" style="margin-top:12px;">
+              <div class="field"><label>Hs (m) — chart column used *</label><input type="number" min="0" step="0.1" id="f_chartHs" placeholder="e.g. 2.0" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
+              <div class="field"><label>Chart SWL at this radius &amp; Hs (t) *</label><input type="number" min="0" step="0.01" id="f_chartSwl" placeholder="read from the OEM offshore chart" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
+              <div class="field"><label>Chart source (OEM / certified chart) *</label><input id="f_chartSource" placeholder="e.g. OEM offshore load chart, doc no. / rev" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
+              <div class="field"><label>Chart dynamic factor (if stated on chart)</label><input type="number" min="1" step="0.01" id="f_chartDynFactor" placeholder="optional — e.g. 1.50" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
+            </div>
+            <div class="status-line info" id="chartRigNote" style="margin-top:10px;font-size:11.5px;">The crane check uses the chart SWL with <b>no extra DAF</b> (dynamics already included). Rigging is not covered by the crane chart: design load = static rigging load × Rigging DAF, which is <b>max(1.33, the chart dynamic factor)</b> if you enter one, otherwise the <b>1.33 minimum (API 2C / DNV)</b>.</div>
+            <div class="status-line info" id="chartLogic" style="margin-top:10px;font-size:11.5px;"><b>How this works:</b> an OEM Hs-rated offshore load chart already includes the dynamic effects for that sea state. The gross hook load (load + rigging + hook block) is compared <b>directly</b> with the chart SWL at this radius and Hs. The DAF is treated as <b>Verified (source: OEM Hs-rated chart)</b> and <b>no extra DAF multiplier is applied</b> — applying one would count the dynamics twice. The forecast Hs (Sea State above) must not exceed the chart Hs column. No chart value entered → assumed DAF and REVIEW REQUIRED.</div>
+          </div>
+          <details class="adv" id="dafAdvanced">
+            <summary>Advanced — calculate DAF (API 2C) · optional</summary>
+            <div class="status-line info" style="margin:2px 0 12px;font-size:11.5px;">Only needed if you do <b>not</b> have an OEM Hs-rated chart value. Uses the crane static rating from section 02 × a DAF from API Spec 2C Eq. 4.1 (needs hoisting speed Vh and crane stiffness K from the crane datasheet).</div>
+            <div class="grid">
             <div class="field"><label>Crane base</label>
               <select id="f_craneBase" onchange="sync(); calcOffshore(); scheduleAutoSave();"><option value="Fixed">Fixed platform (Vc = 0)</option><option value="Moving">Moving (vessel / FPSO / semi)</option></select></div>
             <div class="field"><label>Boom-tip velocity Vc (m/s) — moving base only</label><input type="number" min="0" step="0.01" id="f_vc" placeholder="from vessel motion data" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
-            <div class="field"><label>Hook hoisting speed Vh (m/s) *</label><input type="number" min="0" step="0.01" id="f_hoistSpeed" placeholder="crane datasheet" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
-            <div class="field"><label>Crane vertical stiffness K at hook (kN/m) *</label><input type="number" min="0" step="1" id="f_craneK" placeholder="crane datasheet" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
-            <div class="field"><label>Capacity you entered in section 02 is…</label>
-              <select id="f_capBasis" onchange="sync(); calcOffshore(); scheduleAutoSave();"><option value="Static">Static rating (apply DAF here)</option><option value="Dynamic">Offshore dynamic chart for this Hs (DAF already included)</option></select></div>
+            <div class="field"><label>Hook hoisting speed Vh (m/s)</label><input type="number" min="0" step="0.01" id="f_hoistSpeed" placeholder="crane datasheet" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
+            <div class="field"><label>Crane vertical stiffness K at hook (kN/m)</label><input type="number" min="0" step="1" id="f_craneK" placeholder="crane datasheet" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
             <div class="field"><label>DAF Validation</label>
               <select id="f_dafValidation" onchange="onDafValidationChange();"><option value="NotVerified">Not Verified (estimate)</option><option value="Verified">Verified</option></select></div>
-          </div>
+            </div>
           <div class="grid" id="dafVerifiedFields" style="display:none;margin-top:12px;">
             <div class="field"><label>Verified DAF value (overrides API 2C estimate) *</label><input type="number" min="1" step="0.01" id="f_dafVerifiedValue" placeholder="e.g. 1.50 from OEM chart" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
             <div class="field"><label>Source / reference *</label><input id="f_dafSource" placeholder="e.g. crane OEM dynamic chart / engineer calc ref" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
             <div class="field"><label>Verified by (name) *</label><input id="f_dafVerifiedBy" placeholder="Engineer / Appointed Person name" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
           </div>
-          <div class="status-line info" style="margin-top:10px;font-size:11.5px;">A DAF is an <b>estimate</b> until an engineer or Appointed Person verifies it against the crane OEM dynamic chart or a project calculation. An unverified DAF does not produce an automatic PASS — the result is REVIEW REQUIRED until an engineer/AP verifies the DAF.</div>
+            <div class="row" style="display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;"><span>Relative velocity Vr</span><span id="roVr">—</span></div>
+            <div class="status-line info" id="dafBasis" style="margin:10px 0 12px;font-size:11.5px;">Basis: API Spec 2C Eq. 4.1 — Cv = 1 + Vr·√(K / (g·W)), not less than 1.33; Vr = Vh + √(Vd² + Vc²); Vd = 0.6·Hs (Hs &lt; 2.99 m) else 1.80 + 0.3·(Hs − 2.99) m/s for offboard lifts (Table 2). A crane-design coefficient used here as a conservative planning DAF — not a marine-warranty analysis (DNV-ST-N001 / RP-N103). A calculated DAF stays an estimate (REVIEW REQUIRED) until an engineer/AP verifies it.</div>
+          </details>
         </div>
         <div class="panel">
           <div class="panel-title" data-i18n="of.dyn">Dynamic Lift Load &amp; Weather Window</div>
           <div class="readout-list">
-            <div class="row"><span>Relative velocity Vr</span><span id="roVr">—</span></div>
-            <div class="row"><span>Dynamic coefficient Cv (DAF)</span><span id="roDAF">—</span></div>
+            <div class="row"><span>DAF applied</span><span id="roDAF">—</span></div>
             <div class="row"><span>Total hook load (load + rigging + hook)</span><span id="roStaticLoad">—</span></div>
             <div class="row"><span><b>Dynamic Lift Load</b></span><span id="roDynLoad"><b>—</b></span></div>
             <div class="row" id="rowOffStaticUtil" style="display:none;"><span>Static Utilization</span><span id="roOffStatic">—</span></div>
@@ -725,8 +799,7 @@ tr:hover td{background:var(--panel-2);}
             <div class="row"><span>DAF Validation</span><span id="roOffDafValidation">—</span></div>
             <div class="row"><span>Wind vs Limit</span><span id="roWind">—</span></div>
           </div>
-          <div class="status-line info" id="dafBasis" style="margin-top:10px;font-size:11.5px;">Basis: API Spec 2C Eq. 4.1 — Cv = 1 + Vr·√(K / (g·W)), not less than 1.33; Vr = Vh + √(Vd² + Vc²); Vd = 0.6·Hs (Hs &lt; 2.99 m) else 1.80 + 0.3·(Hs − 2.99) m/s for offboard lifts (Table 2). A crane-design coefficient used here as a conservative planning DAF — not a marine-warranty analysis (DNV-ST-N001 / RP-N103).</div>
-          <div class="status-line" id="dafStatus" style="margin-top:8px;">Enter hoisting speed and crane stiffness.</div>
+          <div class="status-line" id="dafStatus" style="margin-top:8px;">Enter the OEM Hs-rated chart SWL, or use Advanced (API 2C).</div>
           <div class="status-line" id="weatherStatus" style="margin-top:8px;">Enter wind speed and limit.</div>
         </div>
       </div>
@@ -944,8 +1017,9 @@ function blankPlan(){
     groundBearingOk: '', undergroundChecked: '', accessRoute: 'Good — cleared & compacted', overheadLines: '',
     windSpeedOn: 0, windLimitOn: 0,
     padL: 0, padW: 0, outriggerLoad: 0, soilCap: 0, gbp: 0, gbpOk: null, gbpStatus: 'INCOMPLETE', craneMass: 0,
-    legShare: '3', offLift: 'Offboard', craneBase: 'Fixed', vc: 0, hoistSpeed: 0, craneK: 0, capBasis: 'Static', daf: 1, dafAssumed: 1, dafComplete: true, dafValidation: 'NotVerified', dafSource: '', dafVerifiedBy: '', dafVerifiedValue: 0, dafIsVerified: false, dafReviewRequired: false, dafReviewAck: false,
+    legShare: '3', offLift: 'Offboard', craneBase: 'Fixed', vc: 0, hoistSpeed: 0, craneK: 0, capBasis: 'Static', dynMethod: 'HsChart', chartHs: null, chartSwl: null, chartSource: '', chartDynFactor: null, daf: 1, dafAssumed: 1, dafComplete: true, dafValidation: 'NotVerified', dafSource: '', dafVerifiedBy: '', dafVerifiedValue: 0, dafIsVerified: false, dafReviewRequired: false, dafReviewAck: false,
     stdSlingWLL: 0, stdShackleWLL: 0, stdMasterWLL: 0,
+    boomAngle: null, boomFootH: null, hookHeight: null, riggingHeight: null, pickRadius: null, setRadius: null, slewAngle: null, obstRadius: null, obstHeight: null, exclRadius: null, outSpreadL: null, outSpreadW: null, deckHeight: null,
     rigSketch: '',
     risks: [], methodStatement: '',
     equipment: [],
@@ -967,7 +1041,9 @@ const ids = ['planNo','client','project','location','date','preparedBy','liftEnv
   'legs','slingLength','horiz','slingType','slingWLL','shackle','shackleWLL','masterLink','masterLinkWLL',
   'seaState','waveHeight','wavePeriod','currentSpeed','windSpeed','windLimit',
   'groundBearingOk','undergroundChecked','accessRoute','overheadLines','windSpeedOn','windLimitOn','methodStatement',
-  'legShare','offLift','craneBase','vc','hoistSpeed','craneK','capBasis','craneMass','dafValidation','dafSource','dafVerifiedBy','dafVerifiedValue'];
+  'legShare','offLift','craneBase','vc','hoistSpeed','craneK','capBasis','craneMass','dafValidation','dafSource','dafVerifiedBy','dafVerifiedValue',
+  'dynMethod','chartHs','chartSwl','chartSource','chartDynFactor',
+  'boomAngle','boomFootH','hookHeight','riggingHeight','pickRadius','setRadius','slewAngle','obstRadius','obstHeight','exclRadius','outSpreadL','outSpreadW','deckHeight'];
 
 /* ===================== TOAST ===================== */
 function showToast(msg, type='ok'){
@@ -1334,7 +1410,8 @@ function sync(){
   ids.forEach(k=>{
     const el = document.getElementById('f_'+k);
     if(!el) return;
-    plan[k] = el.type === 'number' ? (parseFloat(el.value)||0) : el.value;
+    if(el.type === 'number' && LD_OPTIONAL_NUM.has(k)){ const v = parseFloat(el.value); plan[k] = isFinite(v) ? v : null; }
+    else plan[k] = el.type === 'number' ? (parseFloat(el.value)||0) : el.value;
   });
   document.getElementById('topbarPlanId').textContent = plan.planNo || '—';
 }
@@ -1419,6 +1496,7 @@ function switchView(name){
   if(name==='incidents') renderIncRows();
   if(name==='checker') runChecker();
   if(name==='report') renderReport();
+  if(name==='drawing') renderLiftDrawingView();
   if(name==='rams') renderRams();
   if(name==='risk') renderRiskRows();
   if(name==='newplan') renderAttachments();
@@ -1456,9 +1534,17 @@ function newPlan(){
 }
 function loadFormFromPlan(){
   // defaults for plans saved before v2.1
+  // v2.6: offshore capacity basis → load chart type. A legacy "capacity is already the dynamic chart" plan
+  // keeps its capacity as the Hs-chart SWL; chart Hs and source must still be entered before it counts as Verified.
+  if(!plan.dynMethod){
+    if(plan.capBasis==='Dynamic'){ plan.dynMethod='HsChart'; if(!(plan.chartSwl>0) && plan.craneCap>0) plan.chartSwl = plan.craneCap; }
+    else plan.dynMethod = ((plan.hoistSpeed>0)||(plan.craneK>0)) ? 'API2C' : 'HsChart';
+  }
+  plan.capBasis = 'Static';
   const dflt = {legShare:'3', offLift:'Offboard', craneBase:'Fixed', capBasis:'Static', dafValidation:'NotVerified'};
   Object.keys(dflt).forEach(k=>{ if(!plan[k]) plan[k]=dflt[k]; });
   ids.forEach(k=>{ const el = document.getElementById('f_'+k); if(el) el.value = plan[k] ?? ''; });
+  if(typeof toggleChartFields==='function') toggleChartFields(true);
   document.getElementById('topbarPlanId').textContent = plan.planNo || '—';
   document.getElementById('f_liftEnv').value = plan.liftEnv || 'Onshore';
   document.getElementById('f_cogManual').checked = !!plan.cogManual;
@@ -1578,6 +1664,7 @@ function viewTitleFor(name){
     incidents: tFlow('nav.incidents','Incident Library'),
     report: tFlow('nav.report','Report / PDF'),
     rams: 'Method Statement / RAMS',
+    drawing: 'Lift Drawing',
     account: tFlow('nav.account','Account / Plan')
   };
   return titles[name] || name;
@@ -1620,7 +1707,7 @@ function applyFlowVisibility(){
   const hideOffStatic = document.getElementById('rowOffStaticUtil');
   if(hideOffStatic) hideOffStatic.style.display = 'none';
   const showDynSling = (id)=>{ const el=document.getElementById(id); if(el) el.style.display = dyn ? 'flex' : 'none'; };
-  showDynSling('rowTensionDyn'); showDynSling('rowReqWLLDyn');
+  showDynSling('rowTensionDyn'); showDynSling('rowReqWLLDyn'); showDynSling('rowRigDaf');
   applyFlowLabels();
 }
 function fillCraneTypeList(keepCurrent){
@@ -1731,10 +1818,382 @@ function onDafValidationChange(){
   calcOffshore();
   scheduleAutoSave();
 }
+/* ===================== LIFT DRAWING (auto-generated, to scale) =====================
+   Elevation + plan view + title block, drawn from plan inputs in metres / tonnes.
+   Rule: never invent a dimension. A value that was not entered (or cannot be derived
+   from entered values) is shown as "—" and its dimension line is omitted. Crane body,
+   vessel and sea shapes are schematic symbols and carry no dimensions. */
+var LD_OPTIONAL_NUM = new Set(['boomAngle','boomFootH','hookHeight','riggingHeight','pickRadius','setRadius','slewAngle','obstRadius','obstHeight','exclRadius','outSpreadL','outSpreadW','deckHeight','chartHs','chartSwl']);
+function ldN(v){ if(v===null||v===undefined||v==='') return null; const x=+v; return isFinite(x)?x:null; }
+function ldP(v){ const x=ldN(v); return (x!==null && x>0) ? x : null; }
+function ldF(v,d){ return (v===null||v===undefined||!isFinite(v)) ? '—' : (+v).toFixed(d===undefined?1:d); }
+function ldLoadDims(p){
+  // read the inputs (unit-aware); sync() stores raw values, calcCOG stores metres
+  const el = id=>document.getElementById(id);
+  const unit = (el('f_dimUnit')&&el('f_dimUnit').value) || p.dimUnit || 'm';
+  const f = unit==='ft' ? 0.3048 : 1;
+  const rd = (id,k)=>{ const e=el(id); const raw = e ? parseFloat(e.value) : NaN; return isFinite(raw) ? raw*f : (p[k]||0); };
+  return {L: ldP(rd('f_dimL','dimL')), W: ldP(rd('f_dimW','dimW')), H: ldP(rd('f_dimH','dimH'))};
+}
+function liftDrawingModel(p){
+  const dyn = p.liftEnv==='Offshore';
+  const m = {dyn, notes:[], warn:[]};
+  m.boom = ldP(p.boom); m.R = ldP(p.radius);
+  m.boomAngleLmi = ldP(p.boomAngle); if(m.boomAngleLmi && m.boomAngleLmi>=90) m.boomAngleLmi = null;
+  m.footH = ldN(p.boomFootH); if(m.footH!==null && m.footH<0) m.footH = null;
+  m.angle = null; m.angleSrc = '';
+  if(m.boom && m.R && m.R<m.boom){
+    m.angle = Math.acos(m.R/m.boom)*180/Math.PI; m.angleSrc = 'calc';
+    m.notes.push('Boom angle '+m.angle.toFixed(1)+'° = acos(working radius ÷ boom length), boom foot taken at the slew centre (foot offset and boom deflection ignored).');
+  } else if(m.boomAngleLmi){ m.angle = m.boomAngleLmi; m.angleSrc = 'LMI'; }
+  if(m.boom && m.R && m.R>=m.boom) m.warn.push('Working radius '+m.R.toFixed(1)+' m is not less than the boom length '+m.boom.toFixed(1)+' m — check the inputs.');
+  if(m.angleSrc==='calc' && m.boomAngleLmi && Math.abs(m.boomAngleLmi-m.angle)>3) m.warn.push('Boom angle from LMI '+m.boomAngleLmi.toFixed(1)+'° differs from acos(R ÷ boom) '+m.angle.toFixed(1)+'° by more than 3° (boom foot offset / deflection) — AP to confirm the radius on the LMI.');
+  m.tipAboveFoot = (m.boom && m.angle!==null) ? m.boom*Math.sin(m.angle*Math.PI/180) : null;
+  m.tipH = (m.tipAboveFoot!==null && m.footH!==null) ? m.footH + m.tipAboveFoot : null;
+  if(m.tipH!==null) m.notes.push('Boom tip height '+m.tipH.toFixed(1)+' m = boom foot height + boom × sin(angle) (derived).');
+  m.hook = ldN(p.hookHeight);
+  m.rig = ldP(p.riggingHeight); m.rigSrc = m.rig ? 'entered' : '';
+  const sl = +p.slingLength||0, hz = +p.horiz||0;
+  if(!m.rig && sl>0 && sl>hz){ m.rig = Math.sqrt(sl*sl - hz*hz); m.rigSrc = 'sling';
+    m.notes.push('Rigging height '+m.rig.toFixed(2)+' m = √(sling length² − centre-to-lift-point²) from section 03 (sling legs only — add master link / shackles on site).'); }
+  const d = ldLoadDims(p); m.L = d.L; m.W = d.W; m.H = d.H;
+  m.loadW = +p.loadWeight||0;
+  m.gross = +p.totalLiftWeight || (m.loadW + (+p.rigWeight||0) + (+p.hookWeight||0));
+  m.pick = ldP(p.pickRadius);
+  if(!m.pick && m.R){ m.pick = m.R; m.pickIsR = true; m.notes.push('Pick radius shown at the working radius (no separate pick radius entered).'); }
+  m.set = ldP(p.setRadius);
+  m.slew = ldN(p.slewAngle); if(m.slew!==null && (m.slew<0 || m.slew>360)) m.slew = null;
+  const maxR = Math.max(m.pick||0, m.set||0);
+  if(m.R && maxR > m.R + 0.05) m.warn.push('Pick/set radius '+maxR.toFixed(1)+' m is greater than the working radius '+m.R.toFixed(1)+' m used for the capacity check — read the chart capacity at the largest radius.');
+  m.obsR = ldP(p.obstRadius); m.obsH = ldP(p.obstHeight);
+  m.excl = ldP(p.exclRadius);
+  m.spL = dyn ? null : ldP(p.outSpreadL); m.spW = dyn ? null : ldP(p.outSpreadW);
+  m.padL = dyn ? null : ldP(p.padL); m.padW = dyn ? null : ldP(p.padW);
+  m.deckH = dyn ? ldP(p.deckHeight) : null;
+  m.offboard = dyn && p.offLift!=='Onboard';
+  m.hs = dyn ? ldP(p.waveHeight) : null; m.chartHs = dyn ? ldP(p.chartHs) : null;
+  m.loadBottom = (m.hook!==null && m.rig && m.H) ? m.hook - m.rig - m.H : null;
+  if(m.loadBottom!==null && !m.offboard && m.loadBottom < -0.01) m.warn.push('Hook height − rigging − load height = '+m.loadBottom.toFixed(2)+' m: the load cannot hang at this hook height — check the hook height.');
+  if(m.loadBottom!==null && m.obsH){
+    m.obsClear = m.loadBottom - m.obsH;
+    if(m.obsClear < 0) m.warn.push('Load bottom ('+m.loadBottom.toFixed(2)+' m) is below the obstruction top ('+m.obsH.toFixed(2)+' m) — raise the hook or re-plan the path.');
+    else if(m.obsClear < 1) m.warn.push('Only '+m.obsClear.toFixed(2)+' m clearance over the obstruction — AP to confirm.');
+  }
+  if(m.excl && maxR && m.excl < maxR + (m.L||0)/2) m.warn.push('Exclusion radius '+m.excl.toFixed(1)+' m is inside the load path (max radius '+maxR.toFixed(1)+' m + half load length) — enlarge the exclusion zone.');
+  return m;
+}
+function ldNiceBar(k){ // metres for a ~70-110 px scale bar
+  const want = 90/k; const steps=[0.5,1,2,5,10,20,25,50,100];
+  let best=steps[0]; steps.forEach(s=>{ if(Math.abs(s-want) < Math.abs(best-want)) best=s; }); return best;
+}
+function ldArrow(x,y,dx,dy){ const L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, a=6.5, w=2.3;
+  return `<polygon class="ld-ah" points="${x},${y} ${(x-ux*a-uy*w).toFixed(1)},${(y-uy*a+ux*w).toFixed(1)} ${(x-ux*a+uy*w).toFixed(1)},${(y-uy*a-ux*w).toFixed(1)}"/>`; }
+function ldDimH(x1,x2,y,label,ext){ // ext: [[x,yFrom],[x,yFrom]] extension lines
+  let s=''; (ext||[]).forEach(e=>{ s+=`<line class="ld-ex" x1="${e[0].toFixed(1)}" y1="${e[1].toFixed(1)}" x2="${e[0].toFixed(1)}" y2="${(y+4).toFixed(1)}"/>`; });
+  s+=`<line class="ld-d" x1="${x1.toFixed(1)}" y1="${y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y.toFixed(1)}"/>`+ldArrow(x1,y,x1-x2,0)+ldArrow(x2,y,x2-x1,0);
+  s+=`<text class="ld-dt" x="${((x1+x2)/2).toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle">${htmlEsc(label)}</text>`; return s; }
+function ldDimV(x,y1,y2,label,side){ // side: 'l' text left of line, 'r' right
+  let s=`<line class="ld-d" x1="${x.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
+  if(Math.abs(y2-y1)>14){ s+=ldArrow(x,y1,0,y1-y2)+ldArrow(x,y2,0,y2-y1); }
+  const ty=(y1+y2)/2;
+  if(String(label).length*6.7 > Math.abs(y2-y1)-4){ // short segment: horizontal label beside the line
+    return s+`<text class="ld-dt" x="${(side==='r'?x+5:x-5).toFixed(1)}" y="${(ty+4).toFixed(1)}" text-anchor="${side==='r'?'start':'end'}">${htmlEsc(label)}</text>`; }
+  const tx = side==='r' ? x+4 : x-4;
+  s+=`<text class="ld-dt" x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" transform="rotate(-90 ${tx.toFixed(1)} ${ty.toFixed(1)})" dy="${side==='r'?'0.8em':'-0.25em'}">${htmlEsc(label)}</text>`; return s; }
+function ldExt(x1,y1,x2,y2){ return `<line class="ld-ex" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`; }
+function ldText(x,y,t,cls,anchor){ return `<text class="${cls||'ld-t'}" x="${x.toFixed(1)}" y="${y.toFixed(1)}"${anchor?` text-anchor="${anchor}"`:''}>${htmlEsc(t)}</text>`; }
+var LD_STYLE = `<style>.ld-svg{background:#fff}.ld-l{stroke:#111;stroke-width:1.15;fill:none;stroke-linejoin:round;stroke-linecap:round}.ld-lt{stroke:#111;stroke-width:.7;fill:none}.ld-f{fill:#fff;stroke:#111;stroke-width:1.15}.ld-load{fill:#FFF4D6;stroke:#111;stroke-width:1.3}.ld-sch{stroke:#555;stroke-width:.9;fill:none;stroke-dasharray:4 2.5}.ld-c{stroke:#777;stroke-width:.7;fill:none;stroke-dasharray:12 3 2 3}.ld-d{stroke:#1F4E9C;stroke-width:.75;fill:none}.ld-ex{stroke:#1F4E9C;stroke-width:.5;fill:none}.ld-ah{fill:#1F4E9C;stroke:none}.ld-dt,.ld-t,.ld-ts,.ld-red{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}.ld-dt{font:600 12px 'IBM Plex Sans',Arial,sans-serif;fill:#1F4E9C}.ld-t{font:600 11.5px 'IBM Plex Sans',Arial,sans-serif;fill:#111}.ld-ts{font:400 10px 'IBM Plex Sans',Arial,sans-serif;fill:#555}.ld-h{font:700 13px 'Oswald','IBM Plex Sans',Arial,sans-serif;fill:#111;letter-spacing:.6px}.ld-ex-zone{stroke:#C62828;stroke-width:1;fill:rgba(198,40,40,.05);stroke-dasharray:7 3}.ld-red{font:600 12px 'IBM Plex Sans',Arial,sans-serif;fill:#C62828}.ld-arc{stroke:#444;stroke-width:.8;fill:none;stroke-dasharray:5 3}.ld-sea{stroke:#1F6FB2;stroke-width:1;fill:none}.ld-hatch{stroke:#111;stroke-width:.6}</style>`;
+function ldScaleBar(x,y,k){ const m=ldNiceBar(k), w=m*k; return `<g><rect x="${x}" y="${y}" width="${(w/2).toFixed(1)}" height="4" fill="#111"/><rect x="${(x+w/2).toFixed(1)}" y="${y}" width="${(w/2).toFixed(1)}" height="4" fill="#fff" stroke="#111" stroke-width=".7"/>`+
+  ldText(x,y+14,'0','ld-ts','middle')+ldText(x+w,y+14,m+' m','ld-ts','middle')+ldText(x+w+18,y+5,'SCALE BAR (drawn to scale)','ld-ts')+`</g>`; }
+
+function ldU(m){ // schematic crane-body unit (m) — symbol size only, never dimensioned
+  if(m.footH!==null && m.footH>0) return Math.min(Math.max(m.footH/(m.dyn?1.6:1.0), 0.8), 8);
+  const big = Math.max(m.boom||0, m.R||0, m.pick||0, m.set||0, m.obsR||0, 10);
+  return Math.min(Math.max(big*0.08, 1.4), 4.5);
+}
+function ldElevationSvg(m){
+  const VW=600, VH=430, ml=24, mr=96, mt=44, mb=86;
+  const u = ldU(m);
+  const footY = m.footH!==null ? m.footH : u*(m.dyn?1.6:1.0); // schematic if not entered (no dimension)
+  let Rd=m.R, boomD=m.boom, angD=m.angle, schem=false;
+  if(Rd && boomD && Rd<boomD){ angD = Math.acos(Rd/boomD)*180/Math.PI; }
+  else if(boomD && angD){ Rd = boomD*Math.cos(angD*Math.PI/180); }
+  else if(Rd && boomD){ angD = 12; boomD = Rd/Math.cos(angD*Math.PI/180); schem=true; }
+  else if(Rd){ angD = 60; boomD = Rd*2; schem=true; }
+  else if(boomD){ angD = 60; Rd = boomD*0.5; schem=true; }
+  else { Rd = 10; boomD = 20; angD = 60; schem=true; }
+  const tipX = Rd, tipY = footY + boomD*Math.sin(angD*Math.PI/180);
+  const Ld = m.L || Math.max(1.2, u*0.8), Hd = m.H || Math.max(0.8, u*0.5), rigD = m.rig || Math.max(1.2, u*0.9);
+  let seaY=null, vDeckY=null, edgeX=null, legX=null;
+  if(m.dyn && m.offboard){
+    seaY = m.deckH ? -m.deckH : -Math.max(6, u*3);
+    vDeckY = seaY + Math.max(1.8, u*0.8);
+    edgeX = Math.min(Math.max(u*1.6, Rd*0.42), Rd - Ld/2 - Math.max(3, u*1.2));
+    if(edgeX < u*0.9) edgeX = u*0.9;
+    legX = [edgeX-0.3, edgeX-Math.max(2.5,u*1.6)];
+  }
+  let hookY, loadTop, loadBot;
+  if(m.hook!==null){ hookY = m.hook; loadTop = hookY - rigD; loadBot = loadTop - Hd; }
+  else { loadBot = (m.dyn && m.offboard) ? vDeckY : 0; loadTop = loadBot + Hd; hookY = loadTop + rigD; }
+  const ow = Math.max(0.8, u*0.45);
+  const carL = -u*2.2, carR = u*1.8;
+  let xmin = m.dyn ? -u*1.0 : Math.min(carL, m.spL ? -m.spL/2 : -u*1.6); xmin -= 0.6;
+  let xmax = Math.max(tipX + 0.8, Rd + Ld/2 + 0.6, m.obsR ? m.obsR + ow : 0);
+  let ymin = Math.min(0, loadBot, seaY!==null ? seaY - Math.max(1.6, (m.hs||0)/2 + 0.8) : 0);
+  let ymax = Math.max(tipY, hookY) + 0.8;
+  const k = Math.min((VW-ml-mr)/(xmax-xmin), (VH-mt-mb)/(ymax-ymin));
+  const ox = ml + ((VW-ml-mr) - (xmax-xmin)*k)/2, oy = VH - mb - ((VH-mt-mb) - (ymax-ymin)*k)/2;
+  const X = x => ox + (x - xmin)*k, Y = y => oy - (y - ymin)*k;
+  const P = (x,y) => X(x).toFixed(1)+','+Y(y).toFixed(1);
+  const f1 = v=>v.toFixed(1);
+  let g = '';
+  const baseL = X(xmin), baseR = X(xmax);
+  if(!m.dyn){
+    g += `<line class="ld-l" x1="${f1(baseL)}" y1="${f1(Y(0))}" x2="${f1(baseR)}" y2="${f1(Y(0))}"/>`;
+    for(let x=baseL+4; x<baseR; x+=9) g += `<line class="ld-hatch" x1="${f1(x)}" y1="${f1(Y(0))}" x2="${f1(x-5)}" y2="${f1(Y(0)+5)}"/>`;
+    g += ldText(baseL+2, Y(0)+16, 'GROUND ±0.00', 'ld-ts');
+  } else {
+    const deckEnd = m.offboard ? X(edgeX) : baseR;
+    g += `<line class="ld-l" x1="${f1(baseL)}" y1="${f1(Y(0))}" x2="${f1(deckEnd)}" y2="${f1(Y(0))}" style="stroke-width:1.8"/>`;
+    for(let x=baseL+4; x<deckEnd; x+=9) g += `<line class="ld-hatch" x1="${f1(x)}" y1="${f1(Y(0)+1)}" x2="${f1(x-5)}" y2="${f1(Y(0)+6)}"/>`;
+    g += ldText(baseL, Y(0)-5, 'DECK ±0.00', 'ld-ts', 'end');
+    if(m.offboard){
+      legX.forEach(lx=>{ g += `<line class="ld-lt" x1="${f1(X(lx))}" y1="${f1(Y(0))}" x2="${f1(X(lx))}" y2="${f1(Y(seaY-1.2))}"/>`; });
+      g += `<line class="ld-lt" x1="${f1(X(legX[1]))}" y1="${f1(Y(0))}" x2="${f1(X(legX[0]))}" y2="${f1(Y(seaY*0.5))}"/><line class="ld-lt" x1="${f1(X(legX[0]))}" y1="${f1(Y(seaY*0.5))}" x2="${f1(X(legX[1]))}" y2="${f1(Y(seaY-1.2))}"/>`;
+      let w=''; const x0=X(legX[1])-10, x1=VW-6; for(let x=x0, i=0; x<=x1; x+=12, i++){ w += i===0 ? `M${f1(x)},${f1(Y(seaY))} ` : `Q${f1(x-6)},${f1(Y(seaY)-3.5)} ${f1(x)},${f1(Y(seaY))} `; }
+      g += `<path class="ld-sea" d="${w}"/>` + ldText(X(legX[1])-12, Y(seaY)+4, 'MSL', 'ld-ts', 'end');
+      // supply vessel (schematic): side view running off the frame
+      const vl = Rd - Math.max(3, Ld*1.3), vr = (VW-3-ox)/k + xmin;
+      g += `<path class="ld-sch" d="M${P(vl,vDeckY+0.9)} L${P(vl+0.5,vDeckY)} L${P(vr,vDeckY)} M${P(vl,vDeckY+0.9)} L${P(vl+1.2,seaY-1.2)} L${P(vr,seaY-1.2)}"/>`;
+      g += ldText(VW-8, Y(vDeckY)-5, 'SUPPLY VESSEL DECK (schematic)', 'ld-ts', 'end');
+      if(m.hs){ const hx = VW-22; g += ldDimV(hx, Y(seaY+m.hs/2), Y(seaY-m.hs/2), 'Hs '+m.hs.toFixed(2)+' m', 'l'); }
+      if(m.deckH){ const dx=(X(legX[0])+X(legX[1]))/2; g += ldDimV(dx, Y(0), Y(seaY), 'DECK–MSL '+m.deckH.toFixed(2)+' m', 'l'); }
+    }
+  }
+  g += `<line class="ld-c" x1="${f1(X(0))}" y1="${f1(Y(ymin)+6)}" x2="${f1(X(0))}" y2="${f1(Y(ymax)-4)}"/>` + ldText(X(0)+3, Y(ymax)+4, '℄ SLEW', 'ld-ts');
+  if(!m.dyn){
+    const a = m.spL ? m.spL/2 : u*1.6, beamY = u*0.34, pw = Math.max(0.35, u*0.3);
+    [-a, a].forEach(px=>{
+      g += `<rect class="ld-f" x="${f1(X(px-pw/2))}" y="${f1(Y(0)-3)}" width="${f1(Math.max(4,pw*k))}" height="3"/>`;
+      g += `<line class="ld-l" x1="${f1(X(px))}" y1="${f1(Y(0)-3)}" x2="${f1(X(px))}" y2="${f1(Y(beamY))}"/>`;
+    });
+    g += `<line class="ld-l" x1="${f1(X(-a))}" y1="${f1(Y(beamY))}" x2="${f1(X(a))}" y2="${f1(Y(beamY))}" style="stroke-width:2"/>`;
+    g += `<rect class="ld-f" x="${f1(X(carL))}" y="${f1(Y(u*0.62))}" width="${f1((carR-carL)*k)}" height="${f1(u*0.3*k)}"/>`;
+    [-1.75,-1.3,0.85,1.3].forEach(fx=>{ g += `<circle class="ld-f" cx="${f1(X(fx*u))}" cy="${f1(Y(u*0.3))}" r="${f1(u*0.17*k)}"/>`; });
+    g += `<path class="ld-f" d="M${P(u*1.35,u*0.92)} L${P(u*1.7,u*0.92)} L${P(u*1.8,u*0.75)} L${P(u*1.8,u*0.62)} L${P(u*1.35,u*0.62)} Z"/>`;
+    const sTop = Math.max(footY + u*0.12, u*0.95);
+    g += `<rect class="ld-f" x="${f1(X(-u*1.2))}" y="${f1(Y(sTop))}" width="${f1(u*1.55*k)}" height="${f1((sTop-u*0.62)*k)}"/>`;
+    g += `<rect class="ld-f" x="${f1(X(-u*1.6))}" y="${f1(Y(sTop-0.05*u))}" width="${f1(u*0.42*k)}" height="${f1((sTop-u*0.68)*k)}" style="fill:#e6e6e6"/>`;
+    g += `<rect class="ld-f" x="${f1(X(u*0.08))}" y="${f1(Y(sTop-0.02*u))}" width="${f1(u*0.3*k)}" height="${f1((sTop-u*0.7)*0.8*k)}"/>`;
+  } else {
+    const pTop = footY - u*0.5;
+    g += `<rect class="ld-f" x="${f1(X(-u*0.28))}" y="${f1(Y(pTop))}" width="${f1(u*0.56*k)}" height="${f1(pTop*k)}"/>`;
+    g += `<rect class="ld-f" x="${f1(X(-u*0.45))}" y="${f1(Y(0)-3)}" width="${f1(u*0.9*k)}" height="3"/>`;
+    g += `<rect class="ld-f" x="${f1(X(-u*0.75))}" y="${f1(Y(footY+u*0.18))}" width="${f1(u*1.25*k)}" height="${f1(u*0.68*k)}"/>`;
+    g += `<polyline class="ld-l" points="${P(-u*0.6,footY+u*0.18)} ${P(-u*0.25,footY+u*1.05)} ${P(0.05*u,footY+u*0.18)}"/>`;
+  }
+  // boom (lattice)
+  const bx0=X(0), by0=Y(footY), bx1=X(tipX), by1=Y(tipY);
+  const blen=Math.hypot(bx1-bx0, by1-by0), ux=(bx1-bx0)/blen, uy=(by1-by0)/blen, nx=-uy, ny=ux;
+  const w0=Math.max(3.5, Math.min(8, u*0.3*k)), w1=w0*0.45;
+  const pt=(t,side)=>{ const w=(w0+(w1-w0)*t)/2*side; return [bx0+ux*blen*t+nx*w, by0+uy*blen*t+ny*w]; };
+  const a0=pt(0,1), a1=pt(1,1), b0=pt(0,-1), b1=pt(1,-1);
+  g += `<line class="ld-l" x1="${f1(a0[0])}" y1="${f1(a0[1])}" x2="${f1(a1[0])}" y2="${f1(a1[1])}"/><line class="ld-l" x1="${f1(b0[0])}" y1="${f1(b0[1])}" x2="${f1(b1[0])}" y2="${f1(b1[1])}"/>`;
+  const nseg=Math.max(6, Math.round(blen/14)); let lace='';
+  for(let i=0;i<nseg;i++){ const p1=pt(i/nseg, i%2?1:-1), p2=pt((i+1)/nseg, i%2?-1:1); lace += `M${f1(p1[0])},${f1(p1[1])} L${f1(p2[0])},${f1(p2[1])} `; }
+  g += `<path class="ld-lt" d="${lace}"/>`;
+  g += `<circle class="ld-f" cx="${f1(bx0)}" cy="${f1(by0)}" r="2.6"/><circle class="ld-f" cx="${f1(bx1)}" cy="${f1(by1)}" r="3.4"/>`;
+  const ang = Math.atan2(by1-by0, bx1-bx0)*180/Math.PI, mx=bx0+ux*blen*0.55 - nx*(w0+8), my=by0+uy*blen*0.55 - ny*(w0+8);
+  g += `<text class="${m.boom?'ld-dt':'ld-ts'}" x="${f1(mx)}" y="${f1(my)}" text-anchor="middle" transform="rotate(${f1(ang)} ${f1(mx)} ${f1(my)})">${htmlEsc(m.boom ? 'BOOM '+m.boom.toFixed(1)+' m' : 'BOOM —'+(schem?' (schematic)':''))}</text>`;
+  if(m.angle!==null){
+    const r=30, e=-angD*Math.PI/180;
+    g += `<line class="ld-ex" x1="${f1(bx0)}" y1="${f1(by0)}" x2="${f1(bx0+r+8)}" y2="${f1(by0)}"/>`;
+    g += `<path class="ld-d" d="M${f1(bx0+r)},${f1(by0)} A${r},${r} 0 0 0 ${f1(bx0+r*Math.cos(e))},${f1(by0+r*Math.sin(e))}"/>`;
+    const lm=e*0.45; g += ldText(bx0+(r+4)*Math.cos(lm), by0+(r+4)*Math.sin(lm)+4, 'θ '+m.angle.toFixed(1)+'°', 'ld-dt');
+  }
+  // hoist rope, hook block, rigging, load
+  const hbH = Math.max(7, u*0.35*k), hbW = Math.max(5, u*0.22*k);
+  const hx=X(tipX), hy=Y(hookY);
+  g += `<line class="ld-l" x1="${f1(hx)}" y1="${f1(by1)}" x2="${f1(hx)}" y2="${f1(hy-hbH)}" style="stroke-width:.9"/>`;
+  g += `<rect class="ld-f" x="${f1(hx-hbW/2)}" y="${f1(hy-hbH)}" width="${f1(hbW)}" height="${f1(hbH*0.8)}" rx="1.5"/><path class="ld-l" d="M${f1(hx)},${f1(hy-hbH*0.2)} L${f1(hx)},${f1(hy)}"/>`;
+  const lx0=X(Rd-Ld/2), lx1=X(Rd+Ld/2), ly0=Y(loadTop), ly1=Y(loadBot);
+  const ins = Math.min((lx1-lx0)*0.15, 8);
+  g += `<line class="ld-l" x1="${f1(hx)}" y1="${f1(hy)}" x2="${f1(lx0+ins)}" y2="${f1(ly0)}" style="stroke-width:.9"/><line class="ld-l" x1="${f1(hx)}" y1="${f1(hy)}" x2="${f1(lx1-ins)}" y2="${f1(ly0)}" style="stroke-width:.9"/>`;
+  g += `<rect class="ld-load" x="${f1(lx0)}" y="${f1(ly0)}" width="${f1(lx1-lx0)}" height="${f1(ly1-ly0)}"/>`;
+  g += `<line class="ld-lt" x1="${f1(lx0)}" y1="${f1(ly0)}" x2="${f1(lx1)}" y2="${f1(ly1)}" style="stroke:#c9c9c9"/><line class="ld-lt" x1="${f1(lx1)}" y1="${f1(ly0)}" x2="${f1(lx0)}" y2="${f1(ly1)}" style="stroke:#c9c9c9"/>`;
+  // obstruction + load-path clearance
+  if(m.obsR && m.obsH){
+    const oxL=X(m.obsR-ow/2), oxR=X(m.obsR+ow/2);
+    g += `<rect class="ld-f" x="${f1(oxL)}" y="${f1(Y(m.obsH))}" width="${f1(oxR-oxL)}" height="${f1(m.obsH*k)}" style="fill:#EEE"/>`;
+    g += `<line class="ld-lt" x1="${f1(oxL)}" y1="${f1(Y(m.obsH))}" x2="${f1(oxR)}" y2="${f1(Y(0))}"/><line class="ld-lt" x1="${f1(oxR)}" y1="${f1(Y(m.obsH))}" x2="${f1(oxL)}" y2="${f1(Y(0))}"/>`;
+    g += ldDimV(oxR+6, Y(0), Y(m.obsH), m.obsH.toFixed(2)+' m', 'r');
+    g += ldText((oxL+oxR)/2, Y(0)+16, 'OBSTRUCTION @ R '+m.obsR.toFixed(1)+' m', 'ld-ts', 'middle');
+    if(m.obsClear!==undefined && m.obsClear!==null){
+      g += `<line class="ld-sch" x1="${f1(oxL-4)}" y1="${f1(ly1)}" x2="${f1(lx0)}" y2="${f1(ly1)}" style="stroke:#1F4E9C"/>`;
+      g += ldDimV((oxL+oxR)/2, Y(m.obsH), ly1, 'CLR '+m.obsClear.toFixed(2)+' m', 'l').replace('class="ld-dt"', m.obsClear<1?'class="ld-red"':'class="ld-dt"');
+    }
+  }
+  // dimensions around the load: H on the left, rigging + hook height on the right
+  const rigLbl = m.rig ? 'RIG '+m.rig.toFixed(2)+' m' : '';
+  const c1 = lx1 + 12, c2 = lx1 + ((m.rig && rigLbl.length*6.7 > Math.abs(ly0-hy)-4) ? 84 : 38);
+  if(m.H){ g += ldExt(lx0, ly0, lx0-15, ly0) + ldExt(lx0, ly1, lx0-15, ly1) + ldDimV(lx0-12, ly1, ly0, 'H '+m.H.toFixed(2)+' m', 'l'); }
+  if(m.rig){ g += ldExt(hx, hy, c1+3, hy) + ldExt(lx1, ly0, c1+3, ly0) + ldDimV(c1, ly0, hy, rigLbl, 'r'); }
+  if(m.hook!==null){ g += ldExt(hx, hy, c2+3, hy) + ldDimV(c2, Y(0), hy, 'HOOK '+(m.hook>=0?'+':'')+m.hook.toFixed(2)+' m', 'r'); }
+  if(m.tipH!==null){ const tx = Math.min(Math.max(X(xmax) + 64, c2 + 30), VW-14); g += ldExt(bx1, by1, tx+3, by1) + ldDimV(tx, Y(0), by1, 'TIP '+m.tipH.toFixed(1)+' m (derived)', 'r'); }
+  let below = ly1 + 4;
+  if(m.L){ g += ldDimH(lx0, lx1, ly1 + 13, 'L '+m.L.toFixed(2)+' m', [[lx0,ly1],[lx1,ly1]]); below = ly1 + 16; }
+  // load label: left of the load (beyond the H dimension); centred below it if there is no room on the left
+  const l1 = 'LOAD '+ldF(m.L,2)+' × '+ldF(m.W,2)+' × '+ldF(m.H,2)+' m', l2 = 'GROSS '+(m.gross>0?m.gross.toFixed(2)+' t':'—');
+  const hLbl = m.H ? 'H '+m.H.toFixed(2)+' m' : '', hHoriz = m.H && hLbl.length*6.7 > Math.abs(ly1-ly0)-4;
+  const lAx = lx0 - (m.H ? (hHoriz ? 26 + hLbl.length*6.7 : 30) : 8), lMy = (ly0+ly1)/2;
+  const halfL = l1.length*3.3, roomBelow = (c2 - lx1) - 6 - (halfL - (lx1-lx0)/2);
+  if(roomBelow > 0 || lAx - l1.length*6.4 < 8){ const lcx=(lx0+lx1)/2; g += ldText(lcx, below+13, l1, 'ld-t', 'middle') + ldText(lcx, below+26, l2, 'ld-dt', 'middle'); below += 28; }
+  else { g += ldText(lAx, lMy-3, l1, 'ld-t', 'end') + ldText(lAx, lMy+11, l2, 'ld-dt', 'end'); }
+  // working radius (slew centre → hook)
+  const rY = Math.max(Y(ymin) + ((m.obsR && m.obsH) ? 34 : 22), below + 16);
+  if(m.R){ g += ldDimH(X(0), hx, rY, 'R '+m.R.toFixed(1)+' m (working radius)', [[X(0), Y(0)+4],[hx, ly1+4]]); }
+  else g += ldText((X(0)+hx)/2, rY, 'WORKING RADIUS —', 'ld-ts', 'middle');
+  // header + scale bar
+  g += ldText(ml-12, 20, 'ELEVATION', 'ld-h') + ldText(ml+70, 20, (m.dyn ? 'Offshore pedestal crane on deck (schematic) · dynamic lift' : 'Mobile crane on outriggers (schematic) · static lift')+(schem?' · boom/radius incomplete':''), 'ld-ts');
+  if(m.dyn && (m.hs || m.chartHs)) g += ldText(VW-8, 20, 'Hs '+ldF(m.hs,2)+' m'+(m.chartHs?' · chart Hs '+m.chartHs.toFixed(2)+' m':''), 'ld-dt', 'end');
+  g += ldScaleBar(ml-12, VH-16, k);
+  return `<svg class="ld-svg ld-elev" data-ld="elevation" viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lift drawing elevation">${LD_STYLE}<rect x=".5" y=".5" width="${VW-1}" height="${VH-1}" fill="#fff" stroke="#111" stroke-width="1"/>${g}</svg>`;
+}
+
+function ldPlanSvg(m){
+  const VW=400, VH=380, mg=34;
+  const u = ldU(m);
+  const spA = m.spL ? m.spL/2 : u*1.6, spB = m.spW ? m.spW/2 : u*1.3;
+  const Lp = m.L || 1.2, Wp = m.W || 1.2;
+  const E = Math.max(m.pick||0, m.set||0, m.excl||0, m.obsR||0, m.dyn?u:Math.hypot(spA,spB), 5) + Math.max(Lp,Wp)/2 + 0.6;
+  const k = Math.min((VW-2*mg)/(2*E), (VH-2*mg-14)/(2*E));
+  const cx = VW/2, cy = VH/2 + 6;
+  const X = x => cx + x*k, Y = y => cy - y*k;
+  let g = '';
+  if(m.excl){ g += `<circle class="ld-ex-zone" cx="${cx}" cy="${cy}" r="${(m.excl*k).toFixed(1)}"/>` + ldText(cx, cy - m.excl*k - 4, 'EXCLUSION ZONE r = '+m.excl.toFixed(1)+' m', 'ld-red', 'middle'); }
+  // crane footprint
+  if(!m.dyn){
+    const pl = m.padL || 0.6, pw = m.padW || 0.6;
+    g += `<rect class="${(m.spL&&m.spW)?'ld-l':'ld-sch'}" x="${X(-spA).toFixed(1)}" y="${Y(spB).toFixed(1)}" width="${(2*spA*k).toFixed(1)}" height="${(2*spB*k).toFixed(1)}"/>`;
+    [[-spA,-spB],[-spA,spB],[spA,-spB],[spA,spB]].forEach(c=>{ g += `<rect class="ld-f" x="${X(c[0]-pl/2).toFixed(1)}" y="${Y(c[1]+pw/2).toFixed(1)}" width="${Math.max(3,pl*k).toFixed(1)}" height="${Math.max(3,pw*k).toFixed(1)}"/>`; });
+    g += `<rect class="ld-sch" x="${X(-u*2.2).toFixed(1)}" y="${Y(u*0.55).toFixed(1)}" width="${(u*4.0*k).toFixed(1)}" height="${(u*1.1*k).toFixed(1)}"/>`;
+    if(m.spL) g += ldDimH(X(-spA), X(spA), Y(-spB)+16, 'OUTRIGGER SPREAD '+m.spL.toFixed(2)+' m', [[X(-spA),Y(-spB)],[X(spA),Y(-spB)]]);
+    if(m.spW) g += ldDimV(X(-spA)-12, Y(-spB), Y(spB), m.spW.toFixed(2)+' m', 'l');
+    if(!(m.spL&&m.spW)) g += ldText(X(-spA), Y(-spB)+14, 'outrigger spread — (schematic)', 'ld-ts');
+  } else {
+    g += `<circle class="ld-f" cx="${cx}" cy="${cy}" r="${Math.max(4,u*0.4*k).toFixed(1)}"/>` + ldText(cx, cy + Math.max(4,u*0.4*k) + 12, 'PEDESTAL', 'ld-ts', 'middle');
+  }
+  // slew centre
+  g += `<line class="ld-c" x1="${(cx-14).toFixed(1)}" y1="${cy}" x2="${(cx+14).toFixed(1)}" y2="${cy}"/><line class="ld-c" x1="${cx}" y1="${(cy-14).toFixed(1)}" x2="${cx}" y2="${(cy+14).toFixed(1)}"/>`;
+  // pick
+  const loadRect=(r,deg,cls)=>{ const t=deg*Math.PI/180, px=r*Math.cos(t), py=r*Math.sin(t);
+    return `<rect class="${cls}" x="${(X(px)-Lp*k/2).toFixed(1)}" y="${(Y(py)-Wp*k/2).toFixed(1)}" width="${(Lp*k).toFixed(1)}" height="${(Wp*k).toFixed(1)}" transform="rotate(${(-deg).toFixed(1)} ${X(px).toFixed(1)} ${Y(py).toFixed(1)})"/>`; };
+  if(m.pick){
+    g += `<circle class="ld-arc" cx="${cx}" cy="${cy}" r="${(m.pick*k).toFixed(1)}"/>`;
+    g += `<line class="ld-d" x1="${cx}" y1="${cy}" x2="${X(m.pick).toFixed(1)}" y2="${cy}"/>` + ldArrow(X(m.pick)-(Lp*k/2), cy, 1, 0);
+    g += loadRect(m.pick, 0, (m.L&&m.W)?'ld-load':'ld-sch');
+    g += ldText(X(m.pick) - Lp*k/2 - 4, cy+15, 'PICK R '+m.pick.toFixed(1)+' m'+(m.pickIsR?' (= working R)':''), 'ld-dt', 'end');
+  } else g += ldText(cx+20, cy-5, 'PICK RADIUS —', 'ld-ts');
+  if(m.set){
+    g += `<circle class="ld-arc" cx="${cx}" cy="${cy}" r="${(m.set*k).toFixed(1)}" style="stroke:#1F4E9C"/>`;
+    if(m.slew!==null){
+      const t=m.slew*Math.PI/180, sx=X(m.set*Math.cos(t)), sy=Y(m.set*Math.sin(t));
+      g += `<line class="ld-d" x1="${cx}" y1="${cy}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}"/>`;
+      g += loadRect(m.set, m.slew, (m.L&&m.W)?'ld-load':'ld-sch');
+      g += ldText(sx, sy - Wp*k/2 - 6, 'SET R '+m.set.toFixed(1)+' m', 'ld-dt', 'middle');
+      const ra = Math.min(m.pick||m.set, m.set)*k*0.45, big = m.slew>180?1:0;
+      g += `<path class="ld-d" d="M${(cx+ra).toFixed(1)},${cy} A${ra.toFixed(1)},${ra.toFixed(1)} 0 ${big} 0 ${(cx+ra*Math.cos(t)).toFixed(1)},${(cy-ra*Math.sin(t)).toFixed(1)}"/>`;
+      g += ldText(cx+(ra+8)*Math.cos(t/2), cy-(ra+8)*Math.sin(t/2), 'SLEW '+m.slew.toFixed(0)+'°', 'ld-dt');
+    } else g += ldText(cx, cy - m.set*k - (m.excl?18:4), 'SET R '+m.set.toFixed(1)+' m · slew angle —', 'ld-dt', 'middle');
+  }
+  if(m.dyn && m.offboard && m.pick){ const vw=Math.max(Lp*2.4, 6), vh=Math.max(Wp*2.2, 3); g += `<rect class="ld-sch" x="${(X(m.pick)-vw*k/2).toFixed(1)}" y="${(cy-vh*k/2).toFixed(1)}" width="${(vw*k).toFixed(1)}" height="${(vh*k).toFixed(1)}" rx="6"/>` + ldText(X(m.pick), cy+vh*k/2+11, 'VESSEL (schematic)', 'ld-ts', 'middle'); }
+  if(m.L && m.W) g += ldText(VW-8, VH-22, 'Load footprint '+m.L.toFixed(2)+' × '+m.W.toFixed(2)+' m', 'ld-ts', 'end');
+  g += ldText(10, 20, 'PLAN', 'ld-h') + ldText(52, 20, 'slew centre ℄ · pick / set arcs · exclusion zone', 'ld-ts');
+  g += ldScaleBar(10, VH-14, k);
+  return `<svg class="ld-svg ld-plan" data-ld="plan" viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lift drawing plan view">${LD_STYLE}<rect x=".5" y=".5" width="${VW-1}" height="${VH-1}" fill="#fff" stroke="#111" stroke-width="1"/>${g}</svg>`;
+}
+
+function ldTitleBlock(p, m){
+  const e = htmlEsc, dyn = m.dyn;
+  const cap = +p.craneCap||0;
+  const chart = dyn && p.dafMethodUsed==='HsChart';
+  const capTxt = (cap>0 ? cap.toFixed(2)+' t at '+ldF(m.R)+' m' : '—') + (chart ? ' · OEM Hs-chart SWL '+(+p.chartSwl).toFixed(2)+' t @ Hs '+ldF(m.chartHs,2)+' m' : '');
+  const util = (p.utilization>0 ? (+p.utilization).toFixed(1)+' %' : '—') + (dyn ? assumedDafUtilNote(p) : '');
+  const cfg = [p.craneType||'', m.boom?('boom '+m.boom.toFixed(1)+' m'):'boom —', m.R?('R '+m.R.toFixed(1)+' m'):'R —', m.angle!==null?('θ '+m.angle.toFixed(1)+'° ('+(m.angleSrc==='LMI'?'LMI':'calc.')+')'):'', dyn ? (p.offLift==='Onboard'?'onboard lift':'offboard lift (from vessel)') : ((m.spL&&m.spW)?('outriggers '+m.spL.toFixed(2)+' × '+m.spW.toFixed(2)+' m'):'outriggers —')].filter(Boolean).join(' · ');
+  const status = (p.category && p.category!=='—') ? p.category : '—';
+  const dafTxt = dyn ? (p.dafIsVerified ? 'Verified — '+(p.dafSrcUsed||p.dafSource||'') : 'Not verified (assumed DAF '+(+p.daf||1).toFixed(2)+')') : 'n/a (static lift — no DAF)';
+  const rows = [
+    ['Plan no.', p.planNo||'—'], ['Crane model', p.craneModel||'—'], ['Configuration', cfg],
+    ['Capacity at radius', capTxt], ['Gross load', (m.gross>0?m.gross.toFixed(2)+' t':'—')+' (load + rigging + hook block)'],
+    ['Utilisation', util], ['DAF', dafTxt],
+    ['Rigging DAF', dyn ? (p.rigDafLabel||'—') : 'n/a (static lift — no DAF)'],
+    ['Status', '§STATUS§'],
+    ['Date / prepared by', (p.date||'—')+' · '+(p.preparedBy||'—')]
+  ];
+  let h = '<table class="ld-tb" data-ld="title-block"><tr><th colspan="2">JMR LIFTING SOLUTIONS — LIFT DRAWING</th></tr>';
+  rows.forEach(r=>{ h += '<tr><td>'+e(r[0])+'</td><td>'+(r[1]==='§STATUS§' ? statusMarkup(status)+(dyn && !p.dafIsVerified && status!=='FAIL' ? ' <span class="ld-tb-note">DAF not verified</span>':'') : e(r[1]))+'</td></tr>'; });
+  h += '<tr><td colspan="2" class="ld-tb-warn">Schematic — not to replace site survey; AP to verify. Units: m, t. Drawn to scale from plan inputs (see scale bars); crane body, vessel and sea are schematic symbols.</td></tr></table>';
+  return h;
+}
+function ldNotesHtml(m){
+  const e = htmlEsc;
+  let h = '';
+  if(m.warn.length) h += '<ul class="ld-warn">'+m.warn.map(w=>'<li>⚠ '+e(w)+'</li>').join('')+'</ul>';
+  const miss = [];
+  if(!m.boom) miss.push('boom length'); if(!m.R) miss.push('working radius'); if(m.hook===null) miss.push('hook height');
+  if(!m.L||!m.W||!m.H) miss.push('load L×W×H'); if(!m.rig) miss.push('rigging height');
+  if(!m.set) miss.push('set radius'); if(m.set && m.slew===null) miss.push('slew angle'); if(!m.excl) miss.push('exclusion radius');
+  if(!m.dyn && !(m.spL&&m.spW)) miss.push('outrigger spread');
+  if(m.dyn && m.offboard && !m.deckH) miss.push('deck height above sea');
+  if(miss.length) h += '<p class="ld-miss">Not entered (shown as “—”, no dimension drawn): '+e(miss.join(', '))+'.</p>';
+  if(m.notes.length) h += '<ul class="ld-notes">'+m.notes.map(n=>'<li>'+e(n)+'</li>').join('')+'</ul>';
+  return h;
+}
+function liftDrawingHtml(p){
+  const m = liftDrawingModel(p||plan);
+  return `<div class="ld-sheet" data-ld-kind="${m.dyn?'dynamic':'static'}"><div class="ld-elev-wrap">${ldElevationSvg(m)}</div><div class="ld-row"><div class="ld-plan-wrap">${ldPlanSvg(m)}</div><div class="ld-tb-wrap">${ldTitleBlock(p||plan, m)}${ldNotesHtml(m)}</div></div></div>`;
+}
+function renderLiftDrawingView(){
+  sync();
+  if(typeof calcCrane==='function') calcCrane();
+  const dyn = isDynamic();
+  document.querySelectorAll('.ld-only-static').forEach(el=>el.style.display = dyn?'none':'');
+  document.querySelectorAll('.ld-only-dyn').forEach(el=>el.style.display = dyn?'':'none');
+  const box = document.getElementById('liftDrawingScreen');
+  if(box) box.innerHTML = liftDrawingHtml(plan);
+}
+function toggleLdZoom(){ const b=document.getElementById('liftDrawingScreen'); if(b) b.classList.toggle('zoom'); }
+
+function toggleChartFields(fromLoad){
+  const m = (document.getElementById('f_dynMethod')||{}).value || plan.dynMethod || 'HsChart';
+  const box = document.getElementById('chartFields'); if(box) box.style.display = m==='HsChart' ? 'block' : 'none';
+  const adv = document.getElementById('dafAdvanced'); if(adv && fromLoad) adv.open = (m==='API2C');
+}
+function onDynMethodChange(){
+  sync();
+  plan.dafReviewAck = false;
+  toggleChartFields();
+  const adv = document.getElementById('dafAdvanced'); if(adv && plan.dynMethod==='API2C') adv.open = true;
+  calcOffshore();
+  scheduleAutoSave();
+}
 function resolveDaf(totalT){
   const off = plan.liftEnv === 'Offshore';
   if(!off) return {off:false, info:null, assumed:1, daf:1, complete:true, verified:false, dafApplies:false};
   const info = computeCv(totalT);
+  // Primary path: OEM Hs-rated offshore chart (dynamics included) → compare gross load directly, no extra DAF.
+  const method = plan.dynMethod || 'HsChart';
+  const chartSwl = parseFloat(plan.chartSwl)||0;
+  if(method==='HsChart' && chartSwl>0){
+    const onboard = plan.offLift==='Onboard';
+    const chartHs = parseFloat(plan.chartHs)||0, hs = parseFloat(plan.waveHeight)||0;
+    const csrc = String(plan.chartSource||'').trim();
+    const hsExceeded = chartHs>0 && hs>chartHs+1e-9;
+    const hsMissing = !onboard && (!(chartHs>0) || !(hs>0));
+    const verified = !!csrc && !hsExceeded && !hsMissing;
+    return {off:true, chart:true, method, info, assumed:1, daf:1, complete:true, verified, dafApplies:true, entered:0,
+            src: csrc ? 'OEM Hs-rated chart: '+csrc : '', by:'', chartSwl, chartHs, hs, hsExceeded, hsMissing, srcMissing:!csrc};
+  }
   const assumed = info.cv;
   const want = (document.getElementById('f_dafValidation')||{}).value || plan.dafValidation || 'NotVerified';
   plan.dafValidation = want;
@@ -1744,8 +2203,8 @@ function resolveDaf(totalT){
   // Incomplete 1.33-minimum estimate cannot itself be marked Verified.
   let verified = (want==='Verified' && src && by && (info.complete || entered>1));
   const daf = (verified && entered>1) ? entered : assumed;
-  const dafApplies = plan.capBasis !== 'Dynamic';
-  return {off:true, info, assumed, daf, complete:info.complete, verified, dafApplies, entered, src, by};
+  const dafApplies = true;   // static rating × DAF (the Hs-chart path above already includes dynamics)
+  return {off:true, chart:false, method, info, assumed, daf, complete:info.complete, verified, dafApplies, entered, src, by};
 }
 function dafValidationLabel(res){
   if(!res.verified) return txDaf('notVer');
@@ -1772,7 +2231,8 @@ function dynamicStatusCode(res, cap, dynBand){
 function dynUtilLabel(pct, res, cap){
   if(!(cap>0)) return '—';
   let t = (typeof pct==='number' ? pct.toFixed(1) : pct) + '%';
-  if(!res.dafApplies) t += ' (n/a — chart already dynamic)';
+  if(res.chart) t += ' of OEM Hs-chart SWL'+(res.verified?'':' (chart not verified)');
+  else if(!res.dafApplies) t += ' (n/a — chart already dynamic)';
   else if(!res.verified) t += ' (based on assumed DAF)';
   return t;
 }
@@ -1796,9 +2256,10 @@ function calcCrane(){
   const daf = res.daf, assumed = res.assumed, info = res.info;
   const dynTotal = total * (res.dafApplies ? daf : 1);
   const pctStatic = cap>0 ? (total/cap)*100 : 0;
-  const pctDyn = cap>0 ? ((total * daf)/cap)*100 : 0;
+  const capDyn = res.chart ? res.chartSwl : cap;   // OEM Hs-chart SWL replaces static rating × DAF
+  const pctDyn = capDyn>0 ? ((total * daf)/capDyn)*100 : 0;
   const staticBand = cap>0 ? utilBand(pctStatic) : utilBand(0);
-  const dynBand = cap>0 ? utilBand(res.dafApplies ? pctDyn : pctStatic) : utilBand(0);
+  const dynBand = capDyn>0 ? utilBand(res.dafApplies ? pctDyn : pctStatic) : utilBand(0);
   // Static flow: no DAF. Dynamic flow: main figure is dynamic utilisation.
   // Hook load (load+rigging+hook) > capacity is always a hard FAIL.
   // Unverified DAF (including the 1.33 minimum) → REVIEW REQUIRED, never automatic PASS.
@@ -1809,6 +2270,15 @@ function calcCrane(){
   } else if(staticBand.auto==='FAIL'){
     autoPct=pctStatic; autoBand=staticBand; cat='FAIL'; statusClass='bad';
     statusText=txDaf('staticFail')+' Hook load '+total.toFixed(2)+' t > capacity '+cap.toFixed(2)+' t ('+pctStatic.toFixed(1)+'%).';
+  } else if(res.chart && res.verified){
+    autoPct=pctDyn; autoBand=dynBand; cat=dynBand.auto; statusClass=dynBand.cls;
+    statusText=dynBand.text+' OEM Hs-rated chart: gross hook load '+total.toFixed(2)+' t vs chart SWL '+capDyn.toFixed(2)+' t at '+(plan.radius||0).toFixed(1)+' m'+(res.chartHs>0?', Hs '+res.chartHs.toFixed(2)+' m':'')+' — dynamics included in the chart, no extra DAF applied. DAF Verified ('+res.src+').';
+  } else if(res.chart){
+    autoPct=pctDyn; autoBand=dynBand; cat='REVIEW REQUIRED'; statusClass=res.hsExceeded?'bad':'warn'; review=true;
+    const miss=[]; if(res.srcMissing) miss.push('chart source'); if(res.hsMissing){ if(!(res.chartHs>0)) miss.push('chart Hs column'); if(!(res.hs>0)) miss.push('forecast Hs (Sea State)'); }
+    statusText = res.hsExceeded
+      ? 'REVIEW REQUIRED — forecast Hs '+res.hs.toFixed(2)+' m exceeds the chart Hs column '+res.chartHs.toFixed(2)+' m. The chart SWL is not valid for this sea state: use the correct Hs column or wait on weather.'
+      : 'REVIEW REQUIRED — OEM Hs-rated chart value is not complete: enter '+miss.join(', ')+'. Until then the chart value is not treated as Verified (gross '+total.toFixed(2)+' t vs chart SWL '+capDyn.toFixed(2)+' t = '+pctDyn.toFixed(1)+'%).';
   } else if(!res.dafApplies){
     autoPct=pctStatic; autoBand=staticBand; cat=staticBand.auto; statusClass=staticBand.cls;
     statusText=staticBand.text+' Capacity is already an offshore dynamic chart value — DAF is not applied again.';
@@ -1823,19 +2293,23 @@ function calcCrane(){
   plan.daf = res.off ? daf : 1; plan.dafAssumed = res.off ? assumed : 1; plan.dafInfo = res.off ? info : null;
   plan.dafComplete = res.off ? res.complete : true; plan.dafIsVerified = !!(res.off && res.verified);
   plan.dafReviewRequired = review;
+  plan.dafMethodUsed = res.off ? (res.chart ? 'HsChart' : 'API2C') : '';
+  plan.dafSrcUsed = res.off ? (res.src||'') : '';
+  plan.chartHsExceeded = !!(res.off && res.hsExceeded);
+  plan.capDynamic = res.off ? capDyn : cap;
   plan.dynamicLoad = res.off ? total * daf : total;
   plan.utilStatic = pctStatic; plan.utilDynamic = res.off ? pctDyn : pctStatic;
   const dynStatus = dynamicStatusCode(res, cap, dynBand);
   plan.dynStatus = res.off ? dynStatus : '';
   plan.utilization = autoPct;
   plan.category = cat;
-  plan.remainingCapacity = cap>0 ? (cap - (res.off && res.verified && res.dafApplies ? total*daf : total)) : 0;
+  plan.remainingCapacity = res.chart ? (capDyn - total) : (cap>0 ? (cap - (res.off && res.verified && res.dafApplies ? total*daf : total)) : 0);
 
   document.getElementById('roLoadW').textContent = load.toFixed(2)+' t';
   document.getElementById('roRigW').textContent = rig.toFixed(2)+' t';
   document.getElementById('roHookW').textContent = hook.toFixed(2)+' t';
   document.getElementById('roTotalWeight').innerHTML = '<b>'+total.toFixed(2)+' t</b>';
-  document.getElementById('roCap').textContent = cap.toFixed(2)+' t';
+  document.getElementById('roCap').textContent = cap.toFixed(2)+' t'+(res.chart ? ' · Hs chart SWL '+capDyn.toFixed(2)+' t' : '');
   document.getElementById('roPct').textContent = autoPct.toFixed(1)+'%';
   document.getElementById('roRemain').textContent = plan.remainingCapacity.toFixed(2)+' t';
   document.getElementById('roCategory').textContent = cat;
@@ -1849,8 +2323,8 @@ function calcCrane(){
   if(roOnPct) roOnPct.textContent = autoPct.toFixed(1)+'%';
 
   if(res.off){
-    const dafLabel = res.verified ? txDaf('verified') : txDaf('assumed');
-    const dafTxt = daf.toFixed(2)+(res.verified && res.entered>1 && Math.abs(res.entered-assumed)>0.005 ? ' (API 2C estimate '+assumed.toFixed(2)+')' : (!res.complete && !res.verified ? ' (API 2C min 1.33 — incomplete)' : ''));
+    const dafLabel = res.chart ? 'DAF' : (res.verified ? txDaf('verified') : txDaf('assumed'));
+    const dafTxt = res.chart ? 'none on top — included in OEM Hs chart' : daf.toFixed(2)+(res.verified && res.entered>1 && Math.abs(res.entered-assumed)>0.005 ? ' (API 2C estimate '+assumed.toFixed(2)+')' : (!res.complete && !res.verified ? ' (API 2C min 1.33 — incomplete)' : ''));
     const valTxt = dafValidationLabel(res);
     document.getElementById('lblAssumedDaf').textContent = dafLabel;
     document.getElementById('roAssumedDaf').textContent = dafTxt;
@@ -1862,24 +2336,30 @@ function calcCrane(){
     setStatusCls(document.getElementById('roAutoResult'), cat);
 
     const g = (id)=>document.getElementById(id);
-    if(g('roVr')) g('roVr').textContent = info.vr.toFixed(2)+' m/s (Vh '+info.vh.toFixed(2)+' + √(Vd '+info.vd.toFixed(2)+'² + Vc '+info.vc.toFixed(2)+'²))';
-    if(g('roDAF')) g('roDAF').innerHTML = '<b>'+daf.toFixed(3)+'</b>'+(res.verified?' (verified)':(!res.complete?' <span class="res-miss">(minimum — incomplete)</span>':''))+(info.floored && res.complete && !res.verified ? ' <span style="color:var(--muted)">(API 2C floor 1.33)</span>' : '');
+    if(g('roVr')) g('roVr').textContent = res.chart ? 'not used (OEM Hs-rated chart)' : info.vr.toFixed(2)+' m/s (Vh '+info.vh.toFixed(2)+' + √(Vd '+info.vd.toFixed(2)+'² + Vc '+info.vc.toFixed(2)+'²))';
+    if(g('roDAF') && res.chart) g('roDAF').innerHTML = '<b>none on top</b> — dynamics included in the OEM Hs-rated chart';
+    else if(g('roDAF')) g('roDAF').innerHTML = '<b>'+daf.toFixed(3)+'</b>'+(res.verified?' (verified)':(!res.complete?' <span class="res-miss">(minimum — incomplete)</span>':''))+(info.floored && res.complete && !res.verified ? ' <span style="color:var(--muted)">(API 2C floor 1.33)</span>' : '');
     if(g('roStaticLoad')) g('roStaticLoad').textContent = total.toFixed(2)+' t';
-    if(g('roDynLoad')) g('roDynLoad').innerHTML = '<b>'+(total*daf).toFixed(2)+' t</b>';
+    if(g('roDynLoad')) g('roDynLoad').innerHTML = '<b>'+(total*daf).toFixed(2)+' t</b>'+(res.chart?' (gross, vs chart SWL)':'');
     if(g('roOffStatic')) g('roOffStatic').textContent = cap>0 ? pctStatic.toFixed(1)+'%' : '—';
     if(g('lblOffAssumedDaf')) g('lblOffAssumedDaf').textContent = dafLabel;
     if(g('roOffAssumedDaf')) g('roOffAssumedDaf').textContent = dafTxt;
-    if(g('roOffDyn')) g('roOffDyn').innerHTML = cap>0 ? '<b>'+pctDyn.toFixed(1)+'%</b>'+(res.dafApplies?(res.verified?'':' <span style="color:var(--muted)">(based on assumed DAF)</span>'):' (not applied — chart already dynamic)') : '—';
+    if(g('roOffDyn')) g('roOffDyn').innerHTML = capDyn>0 ? '<b>'+pctDyn.toFixed(1)+'%</b>'+(res.chart?' of OEM Hs-chart SWL'+(res.verified?'':' (chart not verified)'):res.dafApplies?(res.verified?'':' <span style="color:var(--muted)">(based on assumed DAF)</span>'):' (not applied — chart already dynamic)') : '—';
     setStatusCls(g('roOffDynStatus'), dynStatus);
     if(g('roOffDafValidation')) g('roOffDafValidation').textContent = valTxt;
     const ds = g('dafStatus');
     if(ds){
-      if(res.verified){
+      if(res.chart){
+        ds.className = 'status-line '+(res.verified ? 'ok' : (res.hsExceeded ? 'bad' : 'warn'));
+        ds.textContent = res.verified
+          ? 'DAF Verified — source: '+res.src+'. Gross hook load '+total.toFixed(2)+' t is compared directly with the chart SWL '+res.chartSwl.toFixed(2)+' t (dynamics included in the chart; no extra DAF multiplier, to avoid double counting).'
+          : statusText;
+      } else if(res.verified){
         ds.className='status-line ok';
         ds.textContent='DAF verified at '+daf.toFixed(3)+(res.entered>1?' (entered, overrides API 2C '+assumed.toFixed(3)+')':' (API 2C Cv accepted)')+' — source: '+(res.src||'—')+', by '+(res.by||'—')+'. Dynamic utilisation governs the automatic result.';
       } else if(!res.complete){
         ds.className='status-line warn';
-        ds.textContent='DAF not verified. API 2C inputs incomplete — enter '+info.missing.join(', ')+'. Only the minimum 1.33 is shown as an assumed DAF. Automatic result is REVIEW REQUIRED, not PASS.';
+        ds.textContent=((plan.dynMethod||'HsChart')==='HsChart' ? 'No OEM Hs-rated chart SWL entered and Advanced API 2C inputs incomplete. ' : 'DAF not verified. API 2C inputs incomplete — enter '+info.missing.join(', ')+'. ')+'Only the minimum 1.33 is shown as an assumed DAF. Automatic result is REVIEW REQUIRED, not PASS.';
       } else if(wantIncompleteVerifiedHint(res)){
         ds.className='status-line warn';
         ds.textContent='Verified cannot be set until source, verified-by name, and (if API 2C is incomplete) a verified DAF value are entered. Treated as Not Verified.';
@@ -1954,6 +2434,29 @@ function legRule(n, shareChoice){
     ? '4 legs → load designed on 3 legs (common LEEA COPSULE / BS 7121 practice for rigid loads — one leg may carry little or none). Choose "2 legs" for a very rigid load.'
     : '4 legs → load designed on 2 legs (rigid load, most conservative). Confirm with your company procedure.'};
 }
+function resolveRiggingDaf(){
+  if(plan.liftEnv !== 'Offshore') return {used:false, daf:1, isMin:false, src:'', label:'n/a (static lift — no DAF)'};
+  const method = plan.dynMethod || 'HsChart';
+  if(method==='API2C' && plan.dafIsVerified && (plan.daf||0)>1){
+    const bits=['verified DAF, API 2C'];
+    if(plan.dafSource) bits.push(plan.dafSource);
+    if(plan.dafVerifiedBy) bits.push('by '+plan.dafVerifiedBy);
+    const src=bits.join(' — ');
+    return {used:true, daf:plan.daf, isMin:false, src, label:'Rigging DAF '+plan.daf.toFixed(2)+' ('+src+')'};
+  }
+  const cf=parseFloat(plan.chartDynFactor);
+  if(method==='HsChart' && isFinite(cf) && cf>0){
+    const daf=Math.max(API2C_MIN_CV, cf);
+    if(cf+1e-9>=API2C_MIN_CV){
+      const src='chart dynamic factor (stated on chart)';
+      return {used:true, daf, isMin:false, src, label:'Rigging DAF '+daf.toFixed(2)+' ('+src+')'};
+    }
+    const src='minimum, API 2C / DNV (chart factor '+cf.toFixed(2)+' is below the 1.33 floor)';
+    return {used:true, daf:API2C_MIN_CV, isMin:true, src, label:'Rigging DAF 1.33 (minimum, API 2C / DNV)'};
+  }
+  return {used:true, daf:API2C_MIN_CV, isMin:true, src:'minimum, API 2C / DNV', label:'Rigging DAF 1.33 (minimum, API 2C / DNV)'};
+}
+
 function calcSling(){
   plan.legs = Math.min(4, Math.max(1, parseFloat(document.getElementById('f_legs').value)||2));
   plan.slingLength = parseFloat(document.getElementById('f_slingLength').value)||0;
@@ -1972,10 +2475,13 @@ function calcSling(){
   const L = plan.slingLength, D = plan.horiz;
   const angleStatus = document.getElementById('angleStatus');
   const off = plan.liftEnv === 'Offshore';
-  const dafR = off ? (plan.daf||1) : 1;
-  const dafVerified = !!(off && plan.dafIsVerified);
+  const rDaf = resolveRiggingDaf();
+  const dafR = rDaf.daf;
+  const minNote = rDaf.isMin ? ' (based on minimum DAF 1.33)' : '';
+  plan.rigDaf = dafR; plan.rigDafSrc = rDaf.src; plan.rigDafIsMin = !!rDaf.isMin; plan.rigDafLabel = rDaf.label;
   const show = (id, on) => { const el=document.getElementById(id); if(el) el.style.display = on ? 'flex' : 'none'; };
-  show('rowTensionDyn', off); show('rowReqWLLDyn', off);
+  show('rowTensionDyn', off); show('rowReqWLLDyn', off); show('rowRigDaf', off);
+  const rdLab = document.getElementById('roRigDaf'); if(rdLab) rdLab.textContent = rDaf.label;
 
   if(L>0 && D>=0 && L>D){
     const angleRad = Math.acos(D/L);
@@ -1985,8 +2491,8 @@ function calcSling(){
     const dynLoadW = staticLoad * dafR;
     const tStat = rule.eff>0 ? (staticLoad/rule.eff)/Math.sin(angleRad) : 0;
     const tDyn  = rule.eff>0 ? (dynLoadW/rule.eff)/Math.sin(angleRad) : 0;
-    const govT = (off && dafVerified) ? tDyn : tStat;
-    const govMasterLoad = (off && dafVerified) ? dynLoadW : staticLoad;
+    const govT = off ? tDyn : tStat;
+    const govMasterLoad = off ? dynLoadW : staticLoad;
     plan.angleDeg = angleDeg;
     plan.tensionPerLeg = govT;
     plan.tensionStatic = tStat; plan.tensionDynamic = tDyn;
@@ -1999,9 +2505,9 @@ function calcSling(){
     document.getElementById('roAngle').textContent = angleDeg.toFixed(1)+'°';
     document.getElementById('roVertH').textContent = vertH.toFixed(2)+' m';
     document.getElementById('roTension').textContent = tStat.toFixed(2)+' t';
-    const td = document.getElementById('roTensionDyn'); if(td) td.textContent = tDyn.toFixed(2)+' t (DAF '+dafR.toFixed(2)+')';
+    const td = document.getElementById('roTensionDyn'); if(td) td.textContent = tDyn.toFixed(2)+' t ('+rDaf.label+')';
     document.getElementById('roReqWLL').textContent = tStat.toFixed(2)+' t';
-    const rd = document.getElementById('roReqWLLDyn'); if(rd) rd.textContent = tDyn.toFixed(2)+' t';
+    const rd = document.getElementById('roReqWLLDyn'); if(rd) rd.textContent = tDyn.toFixed(2)+' t'+minNote;
 
     plan.stdSlingWLL = nextStandardWLL(off ? tDyn : tStat);
     plan.stdShackleWLL = nextStandardWLL(off ? tDyn : tStat);
@@ -2009,16 +2515,14 @@ function calcSling(){
     const chk = (req, act) => act>0 ? (act + 1e-9 >= req ? 'PASS' : 'FAIL') : 'NOT ENTERED';
     const autoS = chk(govT, plan.slingWLL), autoH = chk(govT, plan.shackleWLL), autoM = chk(plan.reqMasterWLL, plan.masterLinkWLL);
     const dynS = chk(tDyn, plan.slingWLL), dynH = chk(tDyn, plan.shackleWLL), dynM = chk(plan.reqMasterDynamic, plan.masterLinkWLL);
-    const reviewOf = (auto, dyn) => (!dafVerified && off && auto==='PASS' && dyn==='FAIL');
-    const tag = (auto, dyn) => reviewOf(auto,dyn) ? 'REVIEW' : auto;
-    const res = {sling: tag(autoS,dynS), shackle: tag(autoH,dynH), master: tag(autoM,dynM)};
+    const res = {sling:autoS, shackle:autoH, master:autoM};
     plan.wllStatus = res;
-    plan.wllStatusStatic = {sling:autoS, shackle:autoH, master:autoM};
+    plan.wllStatusStatic = {sling:chk(tStat, plan.slingWLL), shackle:chk(tStat, plan.shackleWLL), master:chk(plan.reqMasterStatic, plan.masterLinkWLL)};
     plan.wllStatusDynamic = {sling:dynS, shackle:dynH, master:dynM};
     plan._wllFail = [autoS,autoH,autoM].includes('FAIL');
-    plan._wllReview = Object.values(res).includes('REVIEW');
+    plan._wllReview = false;
     plan._wllMissing = [autoS,autoH,autoM].includes('NOT ENTERED');
-    plan._wllAllChecked = !plan._wllFail && !plan._wllMissing && !plan._wllReview;
+    plan._wllAllChecked = !plan._wllFail && !plan._wllMissing;
     const badge = (st) => st==='PASS' ? '<span class="res-pass">PASS</span>' : st==='FAIL' ? '<span class="res-fail">FAIL</span>' : st==='REVIEW' ? '<span class="res-review">REVIEW</span>' : '<span class="res-miss">enter actual</span>';
     const setTxt = (id, val) => { const el=document.getElementById(id); if(el) el.innerHTML = val; };
     const line = (reqS, reqD, act, st) => {
@@ -2039,16 +2543,15 @@ function calcSling(){
 
     const banner = document.getElementById('reqWLLBanner');
     if(banner){
-      if(plan._wllFail){ banner.className='status-line bad'; banner.textContent='FAIL — at least one entered WLL is below the '+(dafVerified?'verified dynamic':'required')+' value. Use heavier rated gear.'; }
-      else if(plan._wllReview){ banner.className='status-line warn'; banner.textContent='REVIEW — entered WLL is adequate for the hook load, but the assumed (unverified) DAF '+dafR.toFixed(2)+' would take a required WLL above the gear you entered. Engineer/AP must confirm the DAF before the lift.'; }
+      if(plan._wllFail){ banner.className='status-line bad'; banner.textContent='FAIL — at least one entered WLL is below the required'+(off?' dynamic':'')+' value'+minNote+'. Use heavier rated gear.'; }
       else if(plan._wllMissing){ banner.className='status-line warn'; banner.textContent='INCOMPLETE — enter the actual WLL of your sling, shackle and master link below to check them.'; }
-      else { banner.className='status-line ok'; banner.textContent='PASS — entered WLLs meet the '+(dafVerified?'verified dynamic':'required')+' values.'+(off && !dafVerified?' Dynamic required WLL is shown for review only.':''); }
+      else { banner.className='status-line ok'; banner.textContent='PASS — entered WLLs meet the required'+(off?' dynamic':'')+' values'+minNote+'.'; }
     }
     const note = document.getElementById('takeAwayNote');
     if(note){
       note.className = 'status-line ' + (plan._wllFail ? 'bad' : (plan._wllReview || plan._wllMissing ? 'warn' : 'ok'));
       note.textContent = 'Static required: '+slingType+' ≥'+tStat.toFixed(2)+'t | Shackle ≥'+tStat.toFixed(2)+'t | Master ≥'+plan.reqMasterStatic.toFixed(2)+'t'
-        + (off ? ' · Dynamic (DAF '+dafR.toFixed(2)+(dafVerified?' verified':' not verified')+'): ≥'+tDyn.toFixed(2)+'t / master ≥'+plan.reqMasterDynamic.toFixed(2)+'t' : '')
+        + (off ? ' · Dynamic ('+rDaf.label+'): ≥'+tDyn.toFixed(2)+'t / master ≥'+plan.reqMasterDynamic.toFixed(2)+'t' : '')
         + ' — rule: '+rule.eff+' of '+rule.n+' legs carry load.';
     }
 
@@ -2449,7 +2952,7 @@ function ramsDraft(){
     : `${t(p.location)}. Ground bearing: ${t(p.groundBearingOk)}; underground services checked: ${t(p.undergroundChecked)}; access route: ${t(p.accessRoute)}; overhead lines: ${t(p.overheadLines)}.`;
   s.crane = `${t(p.craneType)}${p.craneModel?' '+p.craneModel:''}. Boom ${rn(p.boom,1)} m at ${rn(p.radius,1)} m radius. Rated capacity ${rn(p.craneCap)} t (${off?'capacity basis: '+t(p.capBasis):'OEM load chart for the actual configuration'}). Utilisation ${rn(p.utilization,1)} %${assumedDafUtilNote(p)}. RCI/LMI to be set for the configuration and tested before the lift.`;
   s.load = `${t(p.loadDesc)}. Load ${rn(p.loadWeight)} t + rigging ${rn(p.rigWeight)} t + hook block ${rn(p.hookWeight)} t = total ${rn(total)} t. Dimensions ${rn(p.dimL)} × ${rn(p.dimW)} × ${rn(p.dimH)} m. CoG X ${rn(p.cogX)} / Y ${rn(p.cogY)} / Z ${rn(p.cogZ)} m${p.cogManual?' (entered)':' (assumed geometric centre — confirm from drawing)'}. ${t(p.liftPoints)} × ${t(p.liftPointType)} lift points. Weight source to be confirmed (certificate, drawing or weighing).`;
-  s.rigging = `${t(p.legs)}-leg ${t(p.slingType)} sling, leg length ${rn(p.slingLength)} m, sling angle ${p.angleDeg!==undefined?rn(p.angleDeg,1)+'°':'—'} from horizontal. Tension per leg ${rn(p.tensionPerLeg)} t; required WLL ${rn(p.requiredWLL)} t. Sling WLL ${rn(p.slingWLL)} t; shackles ${t(p.shackle)} WLL ${rn(p.shackleWLL)} t; master link ${t(p.masterLink)} WLL ${rn(p.masterLinkWLL)} t. All items inspected, tagged and within LOLER thorough-examination dates.`;
+  s.rigging = `${t(p.legs)}-leg ${t(p.slingType)} sling, leg length ${rn(p.slingLength)} m, sling angle ${p.angleDeg!==undefined?rn(p.angleDeg,1)+'°':'—'} from horizontal. Tension per leg ${rn(p.tensionPerLeg)} t; required WLL ${rn(p.requiredWLL)} t${off?' (design load = static rigging load × '+(p.rigDafLabel||('Rigging DAF '+rn(p.rigDaf||1.33,2)))+')':''}. Sling WLL ${rn(p.slingWLL)} t; shackles ${t(p.shackle)} WLL ${rn(p.shackleWLL)} t; master link / spreader ${t(p.masterLink)} WLL ${rn(p.masterLinkWLL)} t. All items inspected, tagged and within LOLER thorough-examination dates.`;
   const ms = (p.methodStatement||'').trim();
   s.sequence = ms ? ms : (off ? [
     '1. Permit to work issued; toolbox talk with crane operator, banksman/signaller, deck crew and vessel (if offboard).',
@@ -2482,9 +2985,11 @@ function ramsDraft(){
     off ? 'Deck crew / vessel crew: follow the vessel and installation procedures; remain in safe havens until the load is landed.' : 'Lift team: all persons briefed at the toolbox talk; stop-work authority applies to everyone.'
   ].join('\n');
   s.comms = `Dedicated radio channel checked before the lift; agreed hand signals as back-up (BS 7121-1${off?'; installation procedure / IOGP 376':''}). ${off?'Direct radio link with the vessel bridge and deck crew. ':''}Loss of communication = all crane movement stops immediately.`;
-  s.exclusion = `Exclusion zone below and around the load path, barriered and controlled by the banksman. No one under a suspended load or between the load and a fixed object.${off?' Vessel deck crew in safe havens during hooking/landing; landing area cleared.':''}`;
+  s.exclusion = `Exclusion zone below and around the load path${p.exclRadius>0?' (radius '+rn(p.exclRadius,1)+' m from the slew centre — see the lift drawing)':''}, barriered and controlled by the banksman. No one under a suspended load or between the load and a fixed object.${off?' Vessel deck crew in safe havens during hooking/landing; landing area cleared.':''}`;
   const lim = off
-    ? `Wind: max ${rn(p.windLimit,1)} m/s (measured ${rn(p.windSpeed,1)} m/s). Significant wave height Hs: ${rn(p.waveHeight,2)} m, period ${rn(p.wavePeriod,1)} s, current ${rn(p.currentSpeed,1)} m/s. Lift within the crane dynamic chart and the vessel/installation limits, whichever is lower. DAF used: ${rn(p.daf,2)} (${p.dafIsVerified?'verified — '+t(p.dafSource):'NOT verified'}).`
+    ? `Wind: max ${rn(p.windLimit,1)} m/s (measured ${rn(p.windSpeed,1)} m/s). Significant wave height Hs: ${rn(p.waveHeight,2)} m, period ${rn(p.wavePeriod,1)} s, current ${rn(p.currentSpeed,1)} m/s. Lift within the crane offshore chart and the vessel/installation limits, whichever is lower. ${p.dafMethodUsed==='HsChart'
+      ? `Crane capacity from the OEM Hs-rated offshore chart: SWL ${rn(p.chartSwl,2)} t at ${rn(p.radius,1)} m for Hs ≤ ${p.chartHs>0?rn(p.chartHs,2)+' m':'— (not entered)'} (source: ${t(p.chartSource)}). Dynamics are included in the chart — no extra DAF applied to the crane (avoids double counting). DAF: ${p.dafIsVerified?'Verified (OEM Hs-rated chart)':'NOT verified'}. Rigging design load uses ${p.rigDafLabel||('Rigging DAF '+rn(p.rigDaf||1.33,2))}.`
+      : `DAF used: ${rn(p.daf,2)} (${p.dafIsVerified?'verified — '+t(p.dafSource):'NOT verified'}; API 2C calculation).`}`
     : `Wind at jib height: max ${rn(p.windLimitOn,1)} m/s (current ${rn(p.windSpeedOn,1)} m/s) or the OEM limit for the configuration, whichever is lower.`;
   s.limits = lim + (ramsDafUnverified() ? '\n' + RAMS_DAF_NOTICE : '');
   s.stopwork = [
@@ -2495,7 +3000,7 @@ function ramsDraft(){
     '• anyone enters the exclusion zone or the line of fire;',
     '• damaged rigging, unexpected load behaviour or unstable ground/landing area;',
     '• the lift differs from this plan — re-plan and get AP approval before restarting.'
-  ].join('\n') + (ramsDafUnverified() ? '\n• DAF not verified — dynamic result is REVIEW REQUIRED, not a pass; do not lift until the AP verifies the DAF.' : '');
+  ].join('\n') + (off && p.dafMethodUsed==='HsChart' && p.chartHs>0 ? '\n• Hs exceeds '+rn(p.chartHs,2)+' m (the OEM chart column used) — the chart SWL is no longer valid.' : '') + (ramsDafUnverified() ? '\n• DAF not verified — dynamic result is REVIEW REQUIRED, not a pass; do not lift until the AP verifies the DAF.' : '');
   s.emergency = off
     ? 'Follow the installation emergency response plan. Load hung up: make safe, keep clear of the load, crane supervisor to agree recovery with the AP. Person injured / overboard: raise the alarm, man-overboard procedure, standby vessel / FRC. Crane failure: use emergency lowering per OEM; never work under the load.'
     : 'Follow the site emergency plan. Load hung up: make safe, keep clear, crane supervisor and AP agree recovery. Person injured: stop the lift, first aid, call emergency services. Crane failure or ground movement: stop, lower the load if safe (OEM emergency lowering), evacuate the area.';
@@ -2779,7 +3284,18 @@ function runChecker(){
     else if(stU>90) addFlag('Crane Capacity','blocking','Utilisation '+stU.toFixed(1)+'% — Critical range.');
     else if(stU>75) addFlag('Crane Capacity','warning','Utilisation '+stU.toFixed(1)+'% — Warning range.');
   } else {
+    const chartM = plan.dafMethodUsed==='HsChart';
+    if(chartM && plan.chartHsExceeded) addFlag('Crane Capacity','blocking','Forecast Hs '+(plan.waveHeight||0).toFixed(2)+' m exceeds the OEM chart Hs column '+(parseFloat(plan.chartHs)||0).toFixed(2)+' m — the chart SWL is not valid for this sea state. Use the correct Hs column or wait on weather.');
     if(stU>100) addFlag('Crane Capacity','blocking','Hook load exceeds capacity (FAIL) — '+(plan.totalLiftWeight||0).toFixed(2)+' t vs '+(plan.craneCap||0).toFixed(2)+' t ('+stU.toFixed(1)+'%).');
+    else if(chartM && plan.dafIsVerified){
+      const sw = parseFloat(plan.chartSwl)||0;
+      if(autoU>100) addFlag('Crane Capacity','blocking','Gross hook load '+(plan.totalLiftWeight||0).toFixed(2)+' t exceeds the OEM Hs-rated chart SWL '+sw.toFixed(2)+' t ('+autoU.toFixed(1)+'%) — FAIL.');
+      else if(autoU>90) addFlag('Crane Capacity','blocking','OEM Hs-chart utilisation '+autoU.toFixed(1)+'% — Critical range.');
+      else if(autoU>75) addFlag('Crane Capacity','warning','OEM Hs-chart utilisation '+autoU.toFixed(1)+'% — Warning range.');
+      addFlag('Crane Capacity','info','DAF Verified — '+(plan.dafSrcUsed||'OEM Hs-rated chart')+'. Gross load compared directly with chart SWL '+sw.toFixed(2)+' t; no extra DAF applied (dynamics included in the chart).');
+    } else if(chartM){
+      addFlag('Crane Capacity','review','REVIEW REQUIRED — OEM Hs-rated chart value not verified: enter the chart Hs column, chart source and forecast Hs (forecast Hs must not exceed the chart column). Dynamic Status and the automatic result are REVIEW REQUIRED, not PASS/FAIL.');
+    }
     else if(plan.dafIsVerified){
       if(autoU>100) addFlag('Crane Capacity','blocking','Verified dynamic utilisation '+autoU.toFixed(1)+'% (hook load '+(plan.totalLiftWeight||0).toFixed(2)+' t × DAF '+dafNow.toFixed(2)+') exceeds capacity (FAIL).');
       else if(autoU>90) addFlag('Crane Capacity','blocking','Verified dynamic utilisation '+autoU.toFixed(1)+'% — Critical range.');
@@ -2787,25 +3303,24 @@ function runChecker(){
     } else if(plan.dafReviewRequired || !plan.dafIsVerified){
       addFlag('Crane Capacity','review','REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift. Assumed DAF '+dafNow.toFixed(2)+' gives dynamic utilisation '+dyU.toFixed(1)+'% based on assumed DAF. Hook load is within capacity. Dynamic Status and the automatic result are REVIEW REQUIRED, not PASS/FAIL.');
     }
-    if(!plan.dafIsVerified && !plan.dafComplete) addFlag('Crane Capacity','incomplete','DAF not verified and API 2C inputs incomplete — enter '+((plan.dafInfo&&plan.dafInfo.missing)||[]).join(', ')+'. The 1.33 minimum is shown as an assumed DAF only. Automatic result is REVIEW REQUIRED, not PASS.');
+    if(!chartM && !plan.dafIsVerified && !plan.dafComplete && (plan.dynMethod||'HsChart')==='HsChart') addFlag('Crane Capacity','incomplete','No OEM Hs-rated chart SWL entered (Sea State & DAF → Load chart type). Enter the chart SWL at this radius & Hs with its source, or complete Advanced — API 2C. The 1.33 minimum is shown as an assumed DAF only. Automatic result is REVIEW REQUIRED, not PASS.');
+    else if(!chartM && !plan.dafIsVerified && !plan.dafComplete) addFlag('Crane Capacity','incomplete','DAF not verified and API 2C inputs incomplete — enter '+((plan.dafInfo&&plan.dafInfo.missing)||[]).join(', ')+'. The 1.33 minimum is shown as an assumed DAF only. Automatic result is REVIEW REQUIRED, not PASS.');
   }
+
+  try{ const ldm = liftDrawingModel(plan); ldm.warn.forEach(w=>addFlag('Crane Capacity','warning','Lift drawing: '+w)); }catch(e){}
 
   ensureCat('Rigging');
   if(plan.angleDeg===undefined) addFlag('Rigging','warning','Sling angle not calculated — enter sling length and centre distance.');
   else if(plan.angleDeg<45) addFlag('Rigging','blocking','Sling angle '+plan.angleDeg.toFixed(1)+'° below 45° minimum.');
-  else if(plan.requiredWLL>0) addFlag('Rigging','info','Required WLL ≥ '+(plan.reqWLLStatic||plan.requiredWLL).toFixed(2)+' t per leg'+(offs?' · dynamic ≥ '+(plan.reqWLLDynamic||0).toFixed(2)+' t (DAF '+(plan.daf||1).toFixed(2)+(plan.dafIsVerified?' verified':' not verified')+')':'')+' ('+(plan.legsEffective||plan.legs)+' of '+plan.legs+' legs carry load).');
+  else if(plan.requiredWLL>0) addFlag('Rigging','info','Required WLL ≥ '+(plan.reqWLLStatic||plan.requiredWLL).toFixed(2)+' t per leg'+(offs?' · dynamic ≥ '+(plan.reqWLLDynamic||0).toFixed(2)+' t ('+(plan.rigDafLabel||('Rigging DAF '+(plan.rigDaf||1.33).toFixed(2)))+(plan.rigDafIsMin?' — based on minimum DAF 1.33':'')+')':'')+' ('+(plan.legsEffective||plan.legs)+' of '+plan.legs+' legs carry load).');
   if(plan.angleDeg!==undefined && plan.wllStatus){
     const w = plan.wllStatus, bad=[], rev=[];
     if(w.sling==='FAIL') bad.push('sling '+plan.slingWLL+' t < '+plan.requiredWLL.toFixed(2)+' t');
     if(w.shackle==='FAIL') bad.push('shackle '+plan.shackleWLL+' t < '+plan.requiredWLL.toFixed(2)+' t');
     if(w.master==='FAIL') bad.push('master link '+plan.masterLinkWLL+' t < '+(plan.reqMasterWLL||0).toFixed(2)+' t');
-    if(w.sling==='REVIEW') rev.push('sling');
-    if(w.shackle==='REVIEW') rev.push('shackle');
-    if(w.master==='REVIEW') rev.push('master link');
-    if(bad.length) addFlag('Rigging','blocking','Entered WLL below '+(offs && plan.dafIsVerified?'verified dynamic':'required')+': '+bad.join('; ')+'.');
-    else if(rev.length && offs) addFlag('Rigging','review','REVIEW — entered WLL is adequate for the hook load on '+rev.join(', ')+', but the assumed (unverified) DAF '+(plan.daf||1).toFixed(2)+' would raise required WLL above the entered gear. Engineer/AP must confirm the DAF before the lift.');
+    if(bad.length) addFlag('Rigging','blocking','Entered WLL below the required'+(offs?' dynamic':'')+' value'+ (plan.rigDafIsMin?' (based on minimum DAF 1.33)':'')+': '+bad.join('; ')+'.');
     else if(plan._wllMissing) addFlag('Rigging','incomplete','Actual WLL of sling / shackle / master link not (fully) entered — rigging capacity not confirmed.');
-    else addFlag('Rigging','info','Entered WLLs meet the '+(offs && plan.dafIsVerified?'verified dynamic':'required')+' values.');
+    else addFlag('Rigging','info','Entered WLLs meet the required'+(offs?' dynamic':'')+' values'+(plan.rigDafIsMin?' (based on minimum DAF 1.33)':'')+'.');
   }
   if(plan.legs==3) addFlag('Rigging','warning','3-leg sling assumes equal leg geometry and load share; treat as 2 legs on a rigid load.');
 
@@ -2992,6 +3507,8 @@ function drawCharts(list){
 }
 
 /* ===================== REPORT ===================== */
+
+/* Cover crane illustrations: proper line-art, chosen by lift type. Logo mark is unchanged. */
 function renderReport(){
   sync();
   const r = document.getElementById('reportPage');
@@ -3078,10 +3595,10 @@ function renderReport(){
     <table class="rp-table">
       <tr><th>Sea State</th><td>${esc(plan.seaState||'—')}</td><th>Wave Height</th><td>${n(plan.waveHeight,1)} m</td></tr>
       <tr><th>Wind Speed</th><td>${n(plan.windSpeed,1)} kn</td><th>Wind Limit</th><td>${n(plan.windLimit,1)} kn</td></tr>
-      <tr><th>Hook load</th><td>${n(totalHook,2)} t</td><th>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</th><td>${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C min 1.33 — incomplete)':''}</td></tr>
+      <tr><th>Hook load</th><td>${n(totalHook,2)} t</td>${plan.dafMethodUsed==='HsChart' ? `<th>Load chart</th><td>OEM Hs-rated chart: SWL ${n(plan.chartSwl,2)} t @ Hs ${plan.chartHs>0?n(plan.chartHs,2)+' m':'—'} — no extra DAF</td>` : `<th>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</th><td>${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C min 1.33 — incomplete)':''}</td>`}</tr>
       <tr><th>Dynamic Utilization</th><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%${assumedDafUtilNote(plan)}</td><th>Dynamic Status</th><td>${statusMarkup(plan.dynStatus||'—')}</td></tr>
-      <tr><th>DAF Validation</th><td colspan="3"><b>${plan.dafIsVerified?'Verified': 'Not Verified (estimate)'}</b>${plan.dafIsVerified? ' — '+esc(plan.dafSource||'')+(plan.dafVerifiedBy?' — by '+esc(plan.dafVerifiedBy):'') : ''}${plan.dafReviewAck? ' · AP acknowledgement recorded'+(plan.dafReviewAckBy?' by '+esc(plan.dafReviewAckBy):'') : ''}</td></tr>
-      <tr><th>Automatic result</th><td colspan="3"><b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?' — REVIEW REQUIRED (DAF not verified)': (plan.dafIsVerified?' — verified DAF governs.':'')}. Dynamic lift load ${n(dynLoad,2)} t.</td></tr>
+      <tr><th>DAF Validation</th><td colspan="3"><b>${plan.dafIsVerified?'Verified': 'Not Verified (estimate)'}</b>${plan.dafIsVerified? ' — '+esc(plan.dafMethodUsed==='HsChart'?(plan.dafSrcUsed||''):(plan.dafSource||''))+(plan.dafVerifiedBy&&plan.dafMethodUsed!=='HsChart'?' — by '+esc(plan.dafVerifiedBy):'') : ''}${plan.dafReviewAck? ' · AP acknowledgement recorded'+(plan.dafReviewAckBy?' by '+esc(plan.dafReviewAckBy):'') : ''}</td></tr>
+      <tr><th>Automatic result</th><td colspan="3"><b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?' — REVIEW REQUIRED (DAF not verified)': (plan.dafIsVerified?(plan.dafMethodUsed==='HsChart'?' — OEM Hs-chart SWL governs (no extra DAF).':' — verified DAF governs.'):'')}. ${plan.dafMethodUsed==='HsChart'?'Gross hook load':'Dynamic lift load'} ${n(dynLoad,2)} t.</td></tr>
       <tr><th>Weather Result</th><td colspan="3"><b>${esc(plan.weatherResult||'—')}</b></td></tr>
     </table>
   ` : `
@@ -3111,23 +3628,12 @@ function renderReport(){
         <line x1="20" y1="30" x2="20" y2="34" stroke="#F2A900" stroke-width="2"/>
         <circle cx="20" cy="36" r="1.6" fill="#F2A900"/>
       </svg>
-      <div class="rp-cover-brand-text"><b>JMR LIFTING SOLUTIONS</b>Certified Heavy Lift Engineering</div>
+      <div class="rp-cover-brand-text"><b>JMR LIFTING SOLUTIONS</b>Lift Planning &amp; Engineering</div>
     </div>
     <h1>LIFT PLAN</h1>
     <div class="rp-underline"></div>
     <div class="rp-subtitle">${esc(planTitle)}</div>
     <div class="rp-planno">Plan number: ${esc(plan.planNo||'—')}</div>
-    <div class="rp-cover-art">
-      <svg width="200" height="90" viewBox="0 0 200 90" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="70" y="55" width="50" height="22" stroke="#F2A900" stroke-width="1.5" fill="none"/>
-        <rect x="85" y="48" width="20" height="7" stroke="#F2A900" stroke-width="1.5" fill="none"/>
-        <line x1="95" y1="48" x2="95" y2="12" stroke="#F2A900" stroke-width="1.5"/>
-        <line x1="95" y1="12" x2="160" y2="70" stroke="#F2A900" stroke-width="1.5"/>
-        <line x1="160" y1="70" x2="160" y2="82" stroke="#F2A900" stroke-width="1.5"/>
-        <circle cx="160" cy="84" r="2" fill="#F2A900"/>
-        <line x1="95" y1="20" x2="130" y2="55" stroke="#F2A900" stroke-width="1" stroke-dasharray="3 2"/>
-      </svg>
-    </div>
     <table class="rp-cover-meta">
       <tr><th>Client</th><td>${esc(plan.client||'—')}</td></tr>
       <tr><th>Location</th><td>${esc(plan.location||'—')}</td></tr>
@@ -3141,6 +3647,11 @@ function renderReport(){
   </div>
 
   <div class="rp-body">
+
+    <div class="rp-sec rp-ld">
+      <div class="rp-sec-title"><span>LD</span> Lift Drawing — ${plan.liftEnv==='Offshore'?'Dynamic lift (offshore)':'Static lift (onshore)'} · auto-generated to scale</div>
+      ${liftDrawingHtml(plan)}
+    </div>
 
     <div class="rp-sec">
       <div class="rp-sec-title"><span>01</span> Executive Summary &amp; Scope</div>
@@ -3197,11 +3708,11 @@ function renderReport(){
       <div class="rp-subh">Utilization Calculation</div>
       <div class="rp-formula">${plan.liftEnv==='Offshore' ? `Check Result — Dynamic lift<br>
       Hook load ${n(totalHook,2)} t (load + rigging + hook)<br>
-      ${plan.dafIsVerified?'Verified DAF':'Assumed DAF'} ${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C minimum 1.33 — incomplete)':''}<br>
+      ${plan.dafMethodUsed==='HsChart' ? `OEM Hs-rated chart SWL ${n(plan.chartSwl,2)} t @ Hs ${plan.chartHs>0?n(plan.chartHs,2)+' m':'—'} — no extra DAF (dynamics included)` : `${plan.dafIsVerified?'Verified DAF':'Assumed DAF'} ${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C minimum 1.33 — incomplete)':''}`}<br>
       Dynamic Utilization ${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%${assumedDafUtilNote(plan)}<br>
       Dynamic Status ${statusMarkup(plan.dynStatus||'—')}<br>
-      DAF Validation ${plan.dafIsVerified?'Verified'+(plan.dafSource? ' — '+esc(plan.dafSource):'')+(plan.dafVerifiedBy? ' — by '+esc(plan.dafVerifiedBy):'') : 'Not Verified'}<br>
-      Automatic result: <b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?'. REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift.': (plan.dafIsVerified?' — verified DAF governs.':'')}</div>`
+      DAF Validation ${plan.dafIsVerified?'Verified'+(plan.dafMethodUsed==='HsChart' ? ' — '+esc(plan.dafSrcUsed||'') : (plan.dafSource? ' — '+esc(plan.dafSource):'')+(plan.dafVerifiedBy? ' — by '+esc(plan.dafVerifiedBy):'')) : 'Not Verified'}<br>
+      Automatic result: <b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?'. REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift.': (plan.dafIsVerified?(plan.dafMethodUsed==='HsChart'?' — OEM Hs-chart SWL governs (no extra DAF).':' — verified DAF governs.'):'')}</div>`
       : `Check Result — Static lift<br>
       Utilization ${n(utilStatic,1)}%<br>
       Automatic result: <b>${esc(plan.category||'—')}</b>.</div>`}
@@ -3216,7 +3727,15 @@ function renderReport(){
         <tr><td>Capacity at radius</td><td>${n(cap,1)} t</td></tr>
         <tr><td>Load weight</td><td>${n(load,2)} t</td></tr>
         <tr><td>Total hook load (load + rigging + hook block)</td><td>${n(totalHook,2)} t</td></tr>
-        ${plan.liftEnv==='Offshore' ? `
+        ${plan.liftEnv==='Offshore' && plan.dafMethodUsed==='HsChart' ? `
+        <tr><td>Load chart type</td><td>OEM Hs-rated offshore chart (dynamics included)</td></tr>
+        <tr><td>Chart SWL at this radius &amp; Hs</td><td><b>${n(plan.chartSwl,2)} t</b> @ Hs ${plan.chartHs>0?n(plan.chartHs,2)+' m':'—'} (forecast Hs ${n(plan.waveHeight,2)} m) — source: ${esc(plan.chartSource||'—')}</td></tr>
+        <tr><td>DAF</td><td>None applied on top — dynamics are included in the OEM Hs-rated chart (avoids double counting)</td></tr>
+        <tr><td>Dynamic Utilization (gross ÷ chart SWL)</td><td>${n(plan.utilDynamic,1)}%</td></tr>
+        <tr><td>Dynamic Status</td><td>${statusMarkup(plan.dynStatus||'—')}</td></tr>
+        <tr><td>DAF Validation</td><td><b>${plan.dafIsVerified?'Verified':'Not Verified'}</b>${plan.dafIsVerified?' — '+esc(plan.dafSrcUsed||''):' — chart Hs / source / forecast Hs incomplete'+(plan.chartHsExceeded?' or forecast Hs above the chart column':'')}</td></tr>
+        <tr><td>Automatic result</td><td><b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?' — REVIEW REQUIRED (chart value not verified)':''}</td></tr>`
+        : plan.liftEnv==='Offshore' ? `
         <tr><td>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</td><td>${n(daf,2)}${plan.dafIsVerified?' (verified)':' (API Spec 2C Eq. 4.1 estimate)'}</td></tr>
         <tr><td>Dynamic Utilization</td><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%${assumedDafUtilNote(plan)}</td></tr>
         <tr><td>Dynamic Status</td><td>${statusMarkup(plan.dynStatus||'—')}</td></tr>
@@ -3227,7 +3746,9 @@ function renderReport(){
         <tr><td>Utilization</td><td>${n(utilStatic,1)}%</td></tr>
         <tr><td>Automatic result</td><td><b>${esc(plan.category||'—')}</b></td></tr>`}
       </table>
-      ${plan.liftEnv==='Offshore'?`<div class="rp-formula">Cv = 1 + Vr·√(K ÷ (g·W)), min 1.33 — API Spec 2C Eq. 4.1<br>${dinf ? `Vr = ${n(dinf.vr,2)} m/s (Vh ${n(dinf.vh,2)}, Vd ${n(dinf.vd,2)}, Vc ${n(dinf.vc,2)}) · K = ${n(dinf.K,0)} kN/m · W = ${n(dinf.W,1)} kN → Cv estimate = ${n(dinf.raw,3)}` : ''}<br>DAF used = ${n(daf,3)} (${plan.dafIsVerified?'verified':'assumed / not verified'}). Dynamic load = ${n(totalHook,2)} × ${n(daf,3)} = ${n(dynLoad,2)} t</div>
+      ${plan.liftEnv==='Offshore' && plan.dafMethodUsed==='HsChart' ? `<div class="rp-formula">Utilisation = gross hook load ÷ OEM Hs-chart SWL = ${n(totalHook,2)} ÷ ${n(plan.chartSwl,2)} = ${n(plan.utilDynamic,1)}% — no DAF multiplier (dynamics included in the chart)</div>
+      <p class="rp-note">An OEM Hs-rated offshore load chart already includes the crane dynamic effects for the stated Hs, so the gross load is compared directly with the chart SWL and no extra DAF is applied. The DAF is treated as Verified only when the chart source, chart Hs column and forecast Hs are entered and the forecast Hs does not exceed the chart column; otherwise the result is REVIEW REQUIRED. The crane chart covers the crane only; rigging design load = static rigging load × Rigging DAF (see section 05). Marine operations should also be assessed to DNV-ST-N001 / DNV-RP-N103 by the marine warranty surveyor.</p>`
+      : plan.liftEnv==='Offshore'?`<div class="rp-formula">Cv = 1 + Vr·√(K ÷ (g·W)), min 1.33 — API Spec 2C Eq. 4.1<br>${dinf ? `Vr = ${n(dinf.vr,2)} m/s (Vh ${n(dinf.vh,2)}, Vd ${n(dinf.vd,2)}, Vc ${n(dinf.vc,2)}) · K = ${n(dinf.K,0)} kN/m · W = ${n(dinf.W,1)} kN → Cv estimate = ${n(dinf.raw,3)}` : ''}<br>DAF used = ${n(daf,3)} (${plan.dafIsVerified?'verified':'assumed / not verified'}). Dynamic load = ${n(totalHook,2)} × ${n(daf,3)} = ${n(dynLoad,2)} t</div>
       <p class="rp-note">The API Spec 2C coefficient is an <b>estimate</b> until verified against the crane OEM dynamic chart or a project engineering calculation. An unverified DAF does not produce an automatic PASS — the result is REVIEW REQUIRED until an engineer/AP verifies the DAF. A verified DAF then governs. Marine operations should also be assessed to DNV-ST-N001 / DNV-RP-N103 by the marine warranty surveyor.${plan.dafComplete===false && !plan.dafIsVerified?' <b>API 2C inputs are incomplete — only the 1.33 minimum is shown as an assumed DAF.</b>':''}${plan.dafReviewAck?' AP acknowledgement recorded'+(plan.dafReviewAckBy?' by '+esc(plan.dafReviewAckBy):'')+'.':''}</p>`:''}
     </div>
 
@@ -3238,9 +3759,10 @@ function renderReport(){
         <tr><td>Sling type</td><td>${esc(plan.slingType||'—')}</td></tr>
         <tr><td>Sling angle</td><td>${angle!==undefined?n(angle,1)+'°':'—'}</td></tr>
         <tr><td>Number of legs / design basis</td><td>${plan.legs||'—'} legs · load designed on <b>${effLegs}</b> — ${esc(plan.legRule||'')}</td></tr>
-        <tr><td>Required sling WLL per leg${plan.liftEnv==='Offshore'?' (hook-load basis)':''}</td><td>${n(plan.reqWLLStatic!=null?plan.reqWLLStatic:reqWLL,2)} t</td></tr>
-        ${plan.liftEnv==='Offshore'?`<tr><td>Required sling WLL per leg (dynamic, DAF ${n(daf,2)}${plan.dafIsVerified?' verified':' not verified'})</td><td>${n(plan.reqWLLDynamic||0,2)} t</td></tr>`:''}
-        <tr><td>Actual sling WLL (entered)</td><td><b>${actS>0?n(actS,2)+' t':'—'}</b> — ${wtxt(wst.sling)} (automatic check uses ${plan.liftEnv==='Offshore' && plan.dafIsVerified?'verified dynamic':'required'} WLL)</td></tr>
+        <tr><td>Required sling WLL per leg${plan.liftEnv==='Offshore'?' (static)':''}</td><td>${n(plan.reqWLLStatic!=null?plan.reqWLLStatic:reqWLL,2)} t</td></tr>
+        ${plan.liftEnv==='Offshore'?`<tr><td>Rigging DAF</td><td>${esc(plan.rigDafLabel||'—')}${plan.rigDafIsMin?' — based on minimum DAF 1.33':''}</td></tr>
+        <tr><td>Required sling WLL per leg (dynamic)</td><td>${n(plan.reqWLLDynamic||0,2)} t — design load = static × Rigging DAF</td></tr>`:''}
+        <tr><td>Actual sling WLL (entered)</td><td><b>${actS>0?n(actS,2)+' t':'—'}</b> — ${wtxt(wst.sling)} (automatic check uses ${plan.liftEnv==='Offshore'?'dynamic':'required'} WLL${plan.rigDafIsMin?' — based on minimum DAF 1.33':''})</td></tr>
         <tr><td>Actual shackle WLL (entered)</td><td><b>${actH>0?n(actH,2)+' t':'—'}</b> — ${wtxt(wst.shackle)}</td></tr>
         <tr><td>Actual master link WLL (entered) vs static ≥ ${n(plan.reqMasterStatic!=null?plan.reqMasterStatic:plan.reqMasterWLL||0,2)} t${plan.liftEnv==='Offshore'?' / dynamic ≥ '+n(plan.reqMasterDynamic||0,2)+' t':''}</td><td><b>${actM>0?n(actM,2)+' t':'—'}</b> — ${wtxt(wst.master)}</td></tr>
         <tr><td>Suggested next standard ratings (reference)</td><td>Sling ${n(stdS,2)} t · Shackle ${n(stdH,2)} t · Master link ${n(stdM,2)} t</td></tr>
@@ -3261,11 +3783,11 @@ function renderReport(){
     <div class="rp-sec">
       <div class="rp-sec-title"><span>06</span> Rigging Load Calculations</div>
       <div class="rp-subh">Individual Sling Load</div>
-      <div class="rp-formula">Sling load = (Load${plan.liftEnv==='Offshore'?' [× DAF]':''}) ÷ (n<sub>design</sub> × sin θ)<br>
+      <div class="rp-formula">Sling load = (Load${plan.liftEnv==='Offshore'?' × Rigging DAF':''}) ÷ (n<sub>design</sub> × sin θ)<br>
       ${angle!==undefined
-        ? `${plan.liftEnv==='Offshore'?'Hook-load basis':'Sling load'}: ${n(load,2)} ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionStatic!=null?plan.tensionStatic:tension,2)} t</b> per leg`
-          +(plan.liftEnv==='Offshore' ? `<br>Dynamic: (${n(load,2)} × ${n(daf,2)}) ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionDynamic||0,2)} t</b> per leg — DAF ${plan.dafIsVerified?'verified':'not verified'}` : '')
-          +` (${plan.legs||2} legs fitted, ${effLegs} carry the load). Automatic WLL check uses the ${plan.liftEnv==='Offshore' && plan.dafIsVerified?'dynamic':'required'} value.`
+        ? `${plan.liftEnv==='Offshore'?'Static':'Sling load'}: ${n(load,2)} ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionStatic!=null?plan.tensionStatic:tension,2)} t</b> per leg`
+          +(plan.liftEnv==='Offshore' ? `<br>Dynamic: (${n(load,2)} × ${n(plan.rigDaf||1.33,2)}) ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionDynamic||0,2)} t</b> per leg — ${esc(plan.rigDafLabel||'Rigging DAF')}${plan.rigDafIsMin?' — based on minimum DAF 1.33':''}` : '')
+          +` (${plan.legs||2} legs fitted, ${effLegs} carry the load). Automatic WLL check uses the ${plan.liftEnv==='Offshore'?'dynamic':'required'} value.`
         : 'Enter sling length and centre distance to calculate.'}</div>
       <table class="rp-table">
         <tr><th>Parameter</th><th>Value</th></tr>
