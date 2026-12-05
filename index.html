@@ -228,6 +228,39 @@ details.adv[open]>summary{color:var(--accent);}
 .overall-banner.PASS{background:var(--safe-dim);color:var(--safe);border:1px solid var(--safe);}
 .overall-banner.WARNING{background:var(--accent-dim);color:var(--accent);border:1px solid var(--accent);}
 .overall-banner.FAIL{background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger);}
+.cert-lock h3{margin:0 0 8px;font-family:'Oswald',sans-serif;}.cert-lock p{color:var(--muted);font-size:13px;line-height:1.5;}.cert-lock{border:1px dashed var(--accent);}
+.cert-lock-mini{background:var(--panel-2);border:1px dashed var(--accent);border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--muted);line-height:1.6;}
+.nav-badge{display:inline-block;background:var(--danger);color:#fff;border-radius:10px;font-size:10px;padding:1px 6px;margin-left:6px;font-family:var(--mono);}
+.cert-badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10px;font-family:var(--mono);font-weight:700;letter-spacing:.4px;white-space:nowrap;}
+.cert-badge.cb-valid,.cert-chip.cb-valid b{background:var(--safe-dim);color:var(--safe);}
+.cert-badge.cb-due30,.cert-chip.cb-due30 b{background:#4A3B14;color:#F2C94C;}
+.cert-badge.cb-due7,.cert-chip.cb-due7 b{background:#4D2E12;color:#FF9340;}
+.cert-badge.cb-expired,.cert-chip.cb-expired b{background:var(--danger-dim);color:var(--danger);}
+.cert-badge.cb-nodate,.cert-chip.cb-nodate b{background:#2B323A;color:#9AA7B3;}
+.cert-chips{display:flex;flex-wrap:wrap;gap:8px;}
+.cert-chip{background:var(--panel-2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 10px;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.cert-chip b{border-radius:12px;padding:1px 8px;font-size:13px;font-family:var(--mono);}
+.cert-chip.on{border-color:var(--accent);color:var(--text);}
+.cert-card{background:var(--panel);border:1px solid var(--border);border-left:4px solid var(--border);border-radius:8px;padding:12px;margin-bottom:10px;}
+.cert-card.cc-expired{border-left-color:var(--danger);}.cert-card.cc-due7{border-left-color:#FF9340;}.cert-card.cc-due30{border-left-color:#F2C94C;}.cert-card.cc-valid{border-left-color:var(--safe);}
+.cert-top{display:flex;justify-content:space-between;align-items:center;gap:8px;}.cert-tag{font-family:var(--mono);font-size:15px;}
+.cert-desc{margin:4px 0;font-size:13px;}.cert-desc small{color:var(--muted);}
+.cert-meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);}.cert-meta b{color:var(--text);font-weight:600;}.cert-meta em{font-style:normal;}
+.cert-act{margin-top:8px;}
+.cert-pick{display:flex;align-items:center;gap:10px;background:var(--panel-2);border-radius:6px;padding:8px 10px;margin-bottom:6px;cursor:pointer;}
+.cert-pick input{width:20px;height:20px;flex:none;}.cp-main{flex:1;font-size:13px;}.cp-main small{display:block;color:var(--muted);font-size:11.5px;}
+.cert-sel-row{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;margin-bottom:6px;}
+.cert-fbtns a{color:var(--accent);}
+.cert-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:8px;margin:0 0 14px;font-size:13px;}
+.cert-banner.cbn-bad{background:var(--danger-dim);border:1px solid var(--danger);color:#FFD6D6;}
+.cert-banner.cbn-warn{background:#4A3B14;border:1px solid #F2C94C;color:#FBE9A8;}
+.cbn-text small{display:block;opacity:.8;font-size:11px;margin-top:2px;}.cbn-n{font-weight:700;}.cbn-btns{display:flex;gap:8px;}
+.cert-dash-row{display:flex;gap:10px;align-items:flex-start;background:var(--panel-2);border-radius:6px;padding:8px 10px;margin-bottom:6px;cursor:pointer;font-size:13px;}
+.cert-dash-row small{display:block;color:var(--muted);font-size:11.5px;}.cert-dash-more{color:var(--accent);font-size:12.5px;cursor:pointer;padding:4px 2px;}
+.rp-table tr.rp-exp td{background:#FDE3E3 !important;color:#8f1c1c;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rp-table tr.rp-due td{background:#FFF3CF !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rp-table small{color:#666;font-size:10.5px;}
+.rp-cert td:first-child{white-space:nowrap;font-weight:600;}
 .toast{position:fixed;bottom:24px;right:24px;background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:12px 18px;border-radius:8px;font-size:13px;z-index:2000;box-shadow:0 8px 24px rgba(0,0,0,0.4);opacity:0;transform:translateY(12px);transition:all .25s;pointer-events:none;}
 .toast.show{opacity:1;transform:translateY(0);}
 .toast.ok{border-color:var(--safe);color:var(--safe);}
@@ -399,7 +432,7 @@ details.adv[open]>summary{color:var(--accent);}
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v2.6</div>
+          <div class="brand-sub">Pro • v2.7</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -426,6 +459,7 @@ details.adv[open]>summary{color:var(--accent);}
     <div class="nav-item" data-view="report"><span class="num">08</span><span class="label" data-i18n="nav.report">Report / PDF</span></div>
     <div class="nav-item" data-view="rams"><span class="num">09</span><span class="label">Method Statement / RAMS</span></div>
     <div class="nav-sep" data-i18n="nav.sep">Independent</div>
+    <div class="nav-item" data-view="certs"><span class="num">CR</span><span class="label">Certificate Register <span id="navCertLock" style="display:none">🔒</span><span id="navCertBadge" class="nav-badge" style="display:none"></span></span></div>
     <div class="nav-item" data-view="incidents"><span class="num">•</span><span class="label" data-i18n="nav.incidents">Incident Library</span></div>
     <div class="nav-item" data-view="account"><span class="num">•</span><span class="label" data-i18n="nav.account">Account / Plan</span></div>
   </aside>
@@ -441,6 +475,8 @@ details.adv[open]>summary{color:var(--accent);}
       <div class="topbar-meta">PLAN <span class="plan-id" id="topbarPlanId">—</span> <span id="autoSaveStatus" style="margin-left:10px;font-size:11px;"></span></div>
     </div>
 
+    <div id="certBanner" class="cert-banner no-print" style="display:none;" role="alert"></div>
+
     <!-- DASHBOARD -->
     <div class="view active" id="view-dashboard">
       <div id="upgradeBanner" class="upgrade-banner" style="display:none;">
@@ -453,6 +489,12 @@ details.adv[open]>summary{color:var(--accent);}
         <div class="stat-box"><div class="stat-num" id="statPending">0</div><div class="stat-label" data-i18n="dash.pending">Pending</div></div>
         <div class="stat-box"><div class="stat-num" id="statRejected">0</div><div class="stat-label" data-i18n="dash.rejected">Rejected</div></div>
         <div class="stat-box"><div class="stat-num" id="statEquipExpired">0</div><div class="stat-label" data-i18n="dash.expired">Equip. Expired</div></div>
+        <div class="stat-box" id="statCertBox" style="display:none"><div class="stat-num" id="statCertDue">0</div><div class="stat-label">Certs due ≤30 d</div></div>
+      </div>
+      <div class="panel" id="certDashPanel" style="display:none">
+        <div class="panel-title">Certificate alerts — expired / due within 30 days</div>
+        <div id="certDashList"></div>
+        <div class="status-line info" style="margin-top:8px;font-size:11.5px;">In-app alerts only — shown when you open the app. No push notifications yet.</div>
       </div>
       <div class="grid">
         <div class="chart-wrap"><canvas id="chartLifts"></canvas></div>
@@ -611,6 +653,12 @@ details.adv[open]>summary{color:var(--accent);}
         </div>
         <div class="status-line" id="craneStatus" data-i18n="cr.status">Enter load weight and crane capacity.</div>
       </div>
+      <div class="panel" id="certCranePanel" style="display:none">
+        <div class="panel-title">Crane from Certificate Register <span class="tag ok" style="margin-left:6px">PRO</span></div>
+        <div class="field"><label>Crane used for this lift</label><select id="certCraneSel" onchange="certPickCrane(this.value)"></select></div>
+        <div id="certCraneStatus" style="margin-top:6px"></div>
+        <div class="status-line info" style="margin-top:8px;font-size:11.5px;">An expired crane certificate fails the Safety Checker; ≤30 days gives a warning.</div>
+      </div>
       <div class="btn-row">
         <button class="btn secondary" type="button" id="btnLiftDrawing" onclick="switchView('drawing')">📐 Lift Drawing</button>
         <button class="btn" id="nextBtn_crane" onclick="goNext('crane','rigging')" data-i18n="btn.nextRig">Next: Rigging &amp; Slings →</button>
@@ -721,6 +769,11 @@ details.adv[open]>summary{color:var(--accent);}
           <canvas id="rigSketch" width="640" height="360" style="width:100%;max-width:640px;height:auto;background:#0D1319;border:1px solid var(--border);border-radius:6px;margin-top:10px;touch-action:none;"></canvas>
           <div class="status-line info" style="margin-top:8px;font-size:11.5px;">Sketch is saved with the plan and included in the PDF report.</div>
         </div>
+      </div>
+      <div class="panel" id="certGearPanel" style="display:none">
+        <div class="panel-title">Rigging gear from Certificate Register <span class="tag ok" style="margin-left:6px">PRO</span></div>
+        <div id="certGearList"></div>
+        <div class="status-line info" style="margin-top:8px;font-size:11.5px;">Tick the slings, shackles, hooks and beams used in this lift. Expired gear fails the Safety Checker and is highlighted in the PDF.</div>
       </div>
       <div class="btn-row">
         <button class="btn" id="nextBtn_rigging" onclick="goNext('rigging','offshore')" data-i18n="btn.nextOff" id="nextBtnOffLabel">Next: Ground Bearing →</button>
@@ -887,6 +940,7 @@ details.adv[open]>summary{color:var(--accent);}
 
     <!-- EQUIPMENT -->
     <div class="view" id="view-equipment">
+      <div class="panel" id="certEqPanel"></div>
       <div class="panel">
         <div class="panel-title" data-i18n="eq.title">Rigging Equipment Register (this plan)</div>
         <div id="eqRows"></div>
@@ -919,6 +973,62 @@ details.adv[open]>summary{color:var(--accent);}
     </div>
 
     <!-- INCIDENTS -->
+    <!-- CERTIFICATE REGISTER (Pro) -->
+    <div class="view" id="view-certs">
+      <div id="certLocked" class="panel cert-lock" style="display:none">
+        <h3>🔒 Certificate Register — Pro</h3>
+        <p>Keep every crane and rigging-gear certificate in one place: cert number, thorough-examination and expiry dates, the certificate photo or PDF, and colour-coded VALID / DUE / EXPIRED badges.</p>
+        <p>Pro also adds a dashboard alert when anything is due or expired, lets you pick register gear in a lift plan, fails the Safety Checker on expired gear and prints the gear and its status in the PDF.</p>
+        <button class="btn" onclick="openUpgrade('certs')">Unlock with Pro</button>
+      </div>
+      <div id="certBody">
+        <div class="panel">
+          <div class="panel-title">Certificate Register <span class="tag ok" style="margin-left:6px">PRO</span></div>
+          <div id="certChips" class="cert-chips"></div>
+          <div class="grid" style="margin-top:10px">
+            <div class="field"><label>Search</label><input id="certSearch" placeholder="Tag, cert no., description…" oninput="certSetQuery(this.value)"></div>
+            <div class="field"><label>Filter</label><select id="certFilterSel" onchange="certSetFilter(this.value)">
+              <option value="all">All items</option><option value="attention">Needs attention (expired + due ≤30 d)</option>
+              <option value="EXPIRED">Expired</option><option value="DUE7">Due ≤7 days</option><option value="DUE30">Due ≤30 days</option><option value="VALID">Valid</option><option value="NODATE">No expiry date</option>
+              <option value="type:crane">Type: Crane</option><option value="type:wire">Type: Wire rope sling</option><option value="type:web">Type: Webbing / round sling</option><option value="type:chain">Type: Chain sling</option><option value="type:shackle">Type: Shackle</option><option value="type:master">Type: Master link</option><option value="type:hook">Type: Hook</option><option value="type:spreader">Type: Spreader / beam</option><option value="type:bag">Type: Lifting bag / other</option>
+            </select></div>
+            <div class="field"><label>Sort by</label><select id="certSortSel" onchange="certSetSort(this.value)">
+              <option value="status">Status (worst first)</option><option value="expiry">Expiry date</option><option value="tag">Tag</option><option value="type">Type</option></select></div>
+          </div>
+          <div class="btn-row" style="margin-top:10px"><button class="btn" id="certAddBtn" onclick="openCertEditor()">+ Add item</button><span id="certCount" style="color:var(--muted);font-size:12px"></span></div>
+        </div>
+        <div class="panel" id="certEditor" style="display:none">
+          <div class="panel-title" id="certEdTitle">New item</div>
+          <div class="grid">
+            <div class="field"><label>Type *</label><select id="ce_type"></select></div>
+            <div class="field"><label>ID / tag *</label><input id="ce_tag" placeholder="e.g. WS-014" oninput="this.classList.remove('err')"></div>
+            <div class="field"><label>Description</label><input id="ce_desc" placeholder="e.g. 4-leg wire rope sling 16mm x 3m"></div>
+            <div class="field"><label>SWL / WLL</label><div style="display:flex;gap:6px"><input id="ce_swl" type="number" min="0" step="0.01" style="flex:1"><select id="ce_unit" style="width:80px"><option>t</option><option>kg</option><option>kN</option></select></div></div>
+            <div class="field"><label>Manufacturer</label><input id="ce_maker"></div>
+            <div class="field"><label>Certificate no.</label><input id="ce_certNo"></div>
+            <div class="field"><label>Issuing body / inspector</label><input id="ce_body" placeholder="e.g. competent person / company"></div>
+            <div class="field"><label>Thorough examination date (LOLER / periodic)</label><input id="ce_exam" type="date"></div>
+            <div class="field"><label>Expiry / next due date</label><input id="ce_expiry" type="date" oninput="certEdStatusPreview()" onchange="certEdStatusPreview()"><div id="certEdStatus" style="margin-top:6px"></div></div>
+            <div class="field" style="grid-column:1/-1"><label>Status notes</label><textarea id="ce_notes" rows="2" placeholder="Defects, restrictions, location…"></textarea></div>
+          </div>
+          <div class="panel-title" style="margin-top:14px;font-size:13px">Certificate photo / PDF</div>
+          <div id="certFiles" class="att-list"></div>
+          <input type="file" id="ce_file" accept="image/jpeg,image/png,application/pdf,.pdf,.jpg,.jpeg,.png" multiple style="display:none" onchange="certUploadFiles(this.files); this.value=''">
+          <div class="btn-row" style="margin-top:8px"><button class="btn secondary" id="certAddFileBtn" onclick="document.getElementById('ce_file').click()">📎 Add photo / PDF</button></div>
+          <div class="status-line info" style="margin-top:6px;font-size:11.5px;">JPG, PNG or PDF · up to 10 MB each · max 3 files per item · stored on this device only.</div>
+          <div class="btn-row" style="margin-top:14px"><button class="btn" onclick="certSaveEditor()">Save item</button><button class="btn secondary" onclick="certCloseEditor()">Close</button><button class="btn secondary" id="certEdDelete" style="display:none;color:var(--danger)" onclick="certDeleteItem()">Delete item</button></div>
+        </div>
+        <div id="certList"></div>
+        <div class="panel">
+          <div class="panel-title">Backup &amp; restore</div>
+          <p style="color:var(--muted);font-size:12.5px;margin:0 0 10px">Register items and their certificate files are kept on this device only. Export a backup file to keep a copy or move to another device.</p>
+          <div class="btn-row"><button class="btn secondary" onclick="certExportBackup()">⬇ Export register backup</button>
+            <label class="btn secondary" style="cursor:pointer;display:inline-block;">⬆ Restore backup<input type="file" id="certImport" accept="application/json,.json" style="display:none" onchange="certImportBackup(event)"></label></div>
+          <div class="status-line info" style="margin-top:8px;font-size:11.5px;">Alerts are in-app only (shown when the app opens). Push notifications are not available on the web version; an Android-app version may add them later.</div>
+        </div>
+      </div>
+    </div>
+
     <div class="view" id="view-incidents">
       <div class="panel">
         <div class="panel-title" data-i18n="inc.title">Lifting Incident &amp; Near-Miss Library</div>
@@ -1156,7 +1266,7 @@ const LIFTPRO = {
   displayPriceSub: '₹1,999 / year in India. Billed yearly by Google Play in the Android app. Cancel any time in Google Play.',
   offlineGraceDays: 14                            // offshore: keep Pro this long without a Play check
 };
-const PRO_GATES = { unlimitedPlans: true, dynamicLift: false, cleanPdf: true, rams: true, attachFree: 2, attachPro: 20 };  // dynamicLift false = offshore DAF is free for everyone
+const PRO_GATES = { unlimitedPlans: true, dynamicLift: false, cleanPdf: true, rams: true, certRegister: true, attachFree: 2, attachPro: 20 };  // dynamicLift false = offshore DAF is free for everyone
 const STORAGE_KEY_ENT = 'jmr_lp_ent_v1';
 
 function loadEnt(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY_ENT)||'null'); }catch(e){ return null; } }
@@ -1193,6 +1303,7 @@ const UP_REASONS = {
   limit: 'Free plan allows <b>3 lift plans</b>. Pro gives unlimited plans.',
   dynamic: '<b>Dynamic lift (offshore)</b> — sea state, API Spec 2C DAF and dynamic sling checks — is a Pro feature. Static (onshore) lifts stay free.',
   rams: '<b>Method Statement / RAMS generator</b> — a full, editable RAMS built from your lift plan, exported as its own PDF and inside the report — is a Pro feature. The risk assessment stays free.',
+  certs: '<b>Certificate Register</b> — crane and rigging-gear certificates with expiry badges, certificate photo/PDF storage, dashboard alerts and expired-gear checks in the Safety Checker and PDF — is a Pro feature.',
   attach: 'Free plan allows <b>2 photos/drawings per plan</b>. Pro allows 20 per plan.',
   pdf: 'Free PDFs carry a "FREE PLAN" watermark. Pro gives clean PDFs for your client and AP.',
   default: 'Free plan allows <b>3 lift plans</b>, including static and dynamic (offshore) lifts. Pro gives unlimited plans and clean PDFs.'
@@ -1207,6 +1318,7 @@ function closeUpgrade(){ document.getElementById('upgradeModal').style.display =
 function afterTierChange(){
   updateUserUI();
   if(typeof renderDashboard === 'function') renderDashboard();
+  if(typeof renderCertView === 'function'){ renderCertView(); renderCertBanner(); renderCertPickers(); }
 }
 
 const LiftProBilling = {
@@ -1493,6 +1605,8 @@ function switchView(name){
   if(typeof applyFlowLabels==='function') applyFlowLabels();
   if(name==='dashboard') renderDashboard();
   if(name==='equipment') renderEqRows();
+  if(name==='certs') renderCertView();
+  if(name==='crane' || name==='rigging') renderCertPickers();
   if(name==='incidents') renderIncRows();
   if(name==='checker') runChecker();
   if(name==='report') renderReport();
@@ -1541,6 +1655,7 @@ function loadFormFromPlan(){
     else plan.dynMethod = ((plan.hoistSpeed>0)||(plan.craneK>0)) ? 'API2C' : 'HsChart';
   }
   plan.capBasis = 'Static';
+  if(!plan.certGear) plan.certGear = []; if(!plan.certSnap) plan.certSnap = {}; if(plan.certCrane===undefined) plan.certCrane = '';
   const dflt = {legShare:'3', offLift:'Offboard', craneBase:'Fixed', capBasis:'Static', dafValidation:'NotVerified'};
   Object.keys(dflt).forEach(k=>{ if(!plan[k]) plan[k]=dflt[k]; });
   ids.forEach(k=>{ const el = document.getElementById('f_'+k); if(el) el.value = plan[k] ?? ''; });
@@ -1664,6 +1779,7 @@ function viewTitleFor(name){
     incidents: tFlow('nav.incidents','Incident Library'),
     report: tFlow('nav.report','Report / PDF'),
     rams: 'Method Statement / RAMS',
+    certs: 'Certificate Register',
     drawing: 'Lift Drawing',
     account: tFlow('nav.account','Account / Plan')
   };
@@ -3179,13 +3295,396 @@ async function attReportHtml(){
 }
 async function fillReportAttachments(){ const el = document.getElementById('rpAttachments'); if(el) el.innerHTML = await attReportHtml(); }
 
+/* ===================== CERTIFICATE REGISTER (Pro) =====================
+   Cranes + rigging gear with certificate no., thorough-examination and expiry dates,
+   certificate photo/PDF (IndexedDB, same DB/store as plan attachments), expiry badges,
+   dashboard alerts, plan selection, Safety Checker + PDF. Data stays on this device.
+   In-app alerts only (shown when the app opens) — there are no push notifications. */
+var CERT_KEY = 'jmr_lp_certs_v1';
+var CERT_TYPES = [['crane','Crane'],['wire','Wire rope sling'],['web','Webbing / round sling'],['chain','Chain sling'],['shackle','Shackle'],['master','Master link'],['hook','Hook'],['spreader','Spreader / lifting beam'],['bag','Lifting bag / other']];
+var CERT_MAX_FILES = 3, CERT_MAX_BYTES = 10*1024*1024;
+var certUi = {filter:'all', sort:'status', q:''};
+var certEd = null;           // item being edited (working copy) or null
+function certAllowed(){ return !PRO_GATES.certRegister || isPro(); }
+function certTypeLabel(t){ const x = CERT_TYPES.find(a=>a[0]===t); return x ? x[1] : 'Other'; }
+function certLoad(){ try{ const v = JSON.parse(localStorage.getItem(CERT_KEY)||'[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
+function certSave(list){ localStorage.setItem(CERT_KEY, JSON.stringify(list)); }
+function certGet(id){ return certLoad().find(i=>i.id===id) || null; }
+function certToday(){ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function certParse(s){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||'')); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
+function certDays(expiry, today){ const e = certParse(expiry); if(!e) return null; return Math.round((e - (today||certToday()))/86400000); }
+/* VALID > 30 days · DUE ≤30 · DUE ≤7 · EXPIRED on and after the expiry date · NO DATE if none entered */
+function certStatus(expiry, today){
+  const d = certDays(expiry, today);
+  if(d===null) return {code:'NODATE', label:'NO DATE', cls:'nodate', days:null, rank:3, text:'No expiry date entered'};
+  if(d<=0) return {code:'EXPIRED', label:'EXPIRED', cls:'expired', days:d, rank:0, text: d===0 ? 'expires today — EXPIRED' : 'expired '+(-d)+' day'+(d===-1?'':'s')+' ago'};
+  if(d<=7) return {code:'DUE7', label:'DUE ≤7 DAYS', cls:'due7', days:d, rank:1, text:'expires in '+d+' day'+(d===1?'':'s')};
+  if(d<=30) return {code:'DUE30', label:'DUE ≤30 DAYS', cls:'due30', days:d, rank:2, text:'expires in '+d+' days'};
+  return {code:'VALID', label:'VALID', cls:'valid', days:d, rank:4, text:'expires in '+d+' days'};
+}
+function certBadge(st){ return '<span class="cert-badge cb-'+st.cls+'">'+htmlEsc(st.label)+'</span>'; }
+function certSwlText(i){ return (i.swl>0) ? (+i.swl)+' '+(i.unit||'t') : '—'; }
+function certAlerts(){ // register items that need attention now
+  const items = certLoad().map(i=>({i, st:certStatus(i.expiry)}));
+  return {
+    expired: items.filter(x=>x.st.code==='EXPIRED'),
+    due7: items.filter(x=>x.st.code==='DUE7'),
+    due30: items.filter(x=>x.st.code==='DUE30'),
+    nodate: items.filter(x=>x.st.code==='NODATE'),
+    all: items.filter(x=>x.st.rank<=2).sort((a,b)=>a.st.rank-b.st.rank || (a.st.days-b.st.days))
+  };
+}
+function certIso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function certIdNew(){ return 'cert_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+
+/* ---------- plan selection ---------- */
+function certPlanSel(){ // resolved selected crane + gear for the current plan (live register first, snapshot if removed)
+  const out = [];
+  const ids = [];
+  if(plan.certCrane) ids.push(plan.certCrane);
+  (plan.certGear||[]).forEach(x=>{ if(ids.indexOf(x)<0) ids.push(x); });
+  ids.forEach(id=>{
+    const live = certGet(id), snap = (plan.certSnap||{})[id];
+    const it = live || snap; if(!it) return;
+    out.push({item: it, removed: !live, role: id===plan.certCrane ? 'Crane' : 'Gear', st: certStatus(it.expiry)});
+  });
+  return out;
+}
+function certSnapshot(i){ return {id:i.id,type:i.type,tag:i.tag,desc:i.desc,swl:i.swl,unit:i.unit,maker:i.maker,certNo:i.certNo,body:i.body,exam:i.exam,expiry:i.expiry}; }
+function certRefreshSnap(){
+  if(!plan.certSnap) plan.certSnap = {};
+  const ids = (plan.certGear||[]).concat(plan.certCrane?[plan.certCrane]:[]);
+  Object.keys(plan.certSnap).forEach(k=>{ if(ids.indexOf(k)<0) delete plan.certSnap[k]; });
+  ids.forEach(id=>{ const live = certGet(id); if(live) plan.certSnap[id] = certSnapshot(live); });
+}
+function certPickCrane(id){ plan.certCrane = id||''; certRefreshSnap(); scheduleAutoSave(); renderCertPickers(); }
+function certToggleGear(id, on){
+  if(!plan.certGear) plan.certGear = [];
+  const k = plan.certGear.indexOf(id);
+  if(on && k<0) plan.certGear.push(id); if(!on && k>=0) plan.certGear.splice(k,1);
+  certRefreshSnap(); scheduleAutoSave(); renderCertPickers();
+}
+function certOptionText(i){ const st = certStatus(i.expiry); return (i.tag||'—')+' — '+(i.desc||certTypeLabel(i.type))+' · '+st.label; }
+function renderCertPickers(){
+  const allowed = certAllowed();
+  const cp = document.getElementById('certCranePanel'), gp = document.getElementById('certGearPanel');
+  if(cp) cp.style.display = allowed ? 'block' : 'none';
+  if(gp) gp.style.display = allowed ? 'block' : 'none';
+  if(!allowed){ renderCertEqPanel(); return; }
+  const items = certLoad();
+  const cranes = items.filter(i=>i.type==='crane'), gear = items.filter(i=>i.type!=='crane');
+  const sel = document.getElementById('certCraneSel');
+  if(sel){
+    sel.innerHTML = '<option value="">— none selected —</option>' + cranes.map(i=>'<option value="'+htmlEsc(i.id)+'"'+(plan.certCrane===i.id?' selected':'')+'>'+htmlEsc(certOptionText(i))+'</option>').join('')
+      + ((plan.certCrane && !cranes.some(i=>i.id===plan.certCrane)) ? '<option value="'+htmlEsc(plan.certCrane)+'" selected>(removed from register) '+htmlEsc(((plan.certSnap||{})[plan.certCrane]||{}).tag||plan.certCrane)+'</option>' : '');
+  }
+  const cs = document.getElementById('certCraneStatus');
+  if(cs){ const r = certPlanSel().find(x=>x.role==='Crane'); cs.innerHTML = r ? certBadge(r.st)+' <span style="color:var(--muted);font-size:12px">'+htmlEsc(r.item.tag||'')+' · cert '+htmlEsc(r.item.certNo||'—')+' · '+htmlEsc(r.st.text)+'</span>' : (cranes.length ? '' : '<span style="color:var(--muted);font-size:12px">No crane in the Certificate Register yet.</span>'); }
+  const gl = document.getElementById('certGearList');
+  if(gl){
+    gl.innerHTML = gear.length ? gear.map(i=>{ const st = certStatus(i.expiry), on = (plan.certGear||[]).indexOf(i.id)>=0;
+      return '<label class="cert-pick"><input type="checkbox" data-cert-id="'+htmlEsc(i.id)+'"'+(on?' checked':'')+' onchange="certToggleGear(\''+i.id+'\', this.checked)"><span class="cp-main"><b>'+htmlEsc(i.tag||'—')+'</b> '+htmlEsc(i.desc||certTypeLabel(i.type))+'<small>'+htmlEsc(certTypeLabel(i.type))+' · '+htmlEsc(certSwlText(i))+' · cert '+htmlEsc(i.certNo||'—')+' · '+htmlEsc(st.text)+'</small></span>'+certBadge(st)+'</label>'; }).join('')
+      : '<p style="color:var(--muted);font-size:13px;margin:0">No rigging gear in the Certificate Register yet.</p>';
+    const gone = (plan.certGear||[]).filter(id=>!gear.some(i=>i.id===id));
+    if(gone.length) gl.innerHTML += gone.map(id=>{ const s=(plan.certSnap||{})[id]||{}; return '<label class="cert-pick"><input type="checkbox" checked onchange="certToggleGear(\''+id+'\', this.checked)"><span class="cp-main"><b>'+htmlEsc(s.tag||id)+'</b> (removed from register)<small>last known expiry '+htmlEsc(s.expiry||'—')+'</small></span>'+certBadge(certStatus(s.expiry))+'</label>'; }).join('');
+  }
+  renderCertEqPanel();
+}
+function renderCertEqPanel(){
+  const box = document.getElementById('certEqPanel'); if(!box) return;
+  if(!certAllowed()){
+    box.innerHTML = '<div class="cert-lock-mini">🔒 <b>Certificate Register — Pro.</b> Track crane and gear certificates, get expiry alerts and attach the gear to this lift plan. <button class="btn small" onclick="openUpgrade(\'certs\')">Unlock with Pro</button></div>';
+    return;
+  }
+  const sel = certPlanSel();
+  box.innerHTML = '<div class="panel-title" style="margin-bottom:8px;">Certificate Register — gear for this lift</div>'
+    + (sel.length ? sel.map(r=>'<div class="cert-sel-row">'+certBadge(r.st)+'<span><b>'+htmlEsc(r.item.tag||'—')+'</b> '+htmlEsc(r.role)+' · '+htmlEsc(certTypeLabel(r.item.type))+' · cert '+htmlEsc(r.item.certNo||'—')+' · '+htmlEsc(r.st.text)+(r.removed?' (removed from register)':'')+'</span></div>').join('')
+      : '<p style="color:var(--muted);font-size:13px;margin:0 0 8px">No register gear selected. Pick the crane in <a href="#" onclick="switchView(\'crane\');return false;">Crane Capacity</a> and the gear in <a href="#" onclick="switchView(\'rigging\');return false;">Rigging &amp; Slings</a>.</p>')
+    + '<div class="btn-row" style="margin-top:10px"><button class="btn secondary" onclick="switchView(\'certs\')">Open Certificate Register</button></div>';
+}
+
+/* ---------- register view ---------- */
+function certFilterMatch(i, st){
+  const f = certUi.filter;
+  if(f==='all') return true;
+  if(f==='attention') return st.rank<=2;
+  if(f==='EXPIRED'||f==='DUE7'||f==='DUE30'||f==='VALID'||f==='NODATE') return st.code===f;
+  if(f.indexOf('type:')===0) return i.type===f.slice(5);
+  return true;
+}
+function certSetFilter(f){ certUi.filter = f; renderCertView(); }
+function certChipHtml(code, label, n, cls){ return '<button class="cert-chip cb-'+cls+(certUi.filter===code?' on':'')+'" data-filter="'+code+'" onclick="certSetFilter(\''+(certUi.filter===code?'all':code)+'\')"><b>'+n+'</b>'+label+'</button>'; }
+function renderCertView(){
+  const lock = document.getElementById('certLocked'), body = document.getElementById('certBody');
+  if(!lock || !body) return;
+  const allowed = certAllowed();
+  lock.style.display = allowed ? 'none' : 'block';
+  body.style.display = allowed ? 'block' : 'none';
+  const nl = document.getElementById('navCertLock'); if(nl) nl.style.display = allowed ? 'none' : 'inline';
+  if(!allowed) return;
+  const items = certLoad();
+  const a = certAlerts();
+  const cnt = {EXPIRED:a.expired.length, DUE7:a.due7.length, DUE30:a.due30.length, NODATE:a.nodate.length, VALID: items.length - a.expired.length - a.due7.length - a.due30.length - a.nodate.length};
+  document.getElementById('certChips').innerHTML = certChipHtml('EXPIRED','Expired',cnt.EXPIRED,'expired') + certChipHtml('DUE7','Due ≤7 d',cnt.DUE7,'due7') + certChipHtml('DUE30','Due ≤30 d',cnt.DUE30,'due30') + certChipHtml('VALID','Valid',cnt.VALID,'valid') + (cnt.NODATE?certChipHtml('NODATE','No date',cnt.NODATE,'nodate'):'');
+  const q = (certUi.q||'').toLowerCase();
+  let rows = items.map(i=>({i, st:certStatus(i.expiry)})).filter(x=>certFilterMatch(x.i,x.st) && (!q || [x.i.tag,x.i.desc,x.i.certNo,x.i.maker,x.i.body,certTypeLabel(x.i.type)].join(' ').toLowerCase().includes(q)));
+  const s = certUi.sort;
+  rows.sort((x,y)=>{
+    if(s==='expiry') return (x.i.expiry||'9999-99-99').localeCompare(y.i.expiry||'9999-99-99');
+    if(s==='tag') return String(x.i.tag||'').localeCompare(String(y.i.tag||''), undefined, {numeric:true});
+    if(s==='type') return certTypeLabel(x.i.type).localeCompare(certTypeLabel(y.i.type)) || String(x.i.tag||'').localeCompare(String(y.i.tag||''));
+    return x.st.rank - y.st.rank || ((x.st.days===null?1e9:x.st.days) - (y.st.days===null?1e9:y.st.days));
+  });
+  const list = document.getElementById('certList');
+  list.innerHTML = rows.length ? rows.map(({i,st})=>`<div class="cert-card cc-${st.cls}" data-cert-id="${htmlEsc(i.id)}">
+      <div class="cert-top"><b class="cert-tag">${htmlEsc(i.tag||'—')}</b>${certBadge(st)}</div>
+      <div class="cert-desc">${htmlEsc(i.desc||'—')} <small>· ${htmlEsc(certTypeLabel(i.type))}</small></div>
+      <div class="cert-meta"><span>SWL/WLL <b>${htmlEsc(certSwlText(i))}</b></span><span>Cert <b>${htmlEsc(i.certNo||'—')}</b></span><span>Expiry <b>${htmlEsc(i.expiry||'—')}</b> <em>${htmlEsc(st.text)}</em></span>${i.exam?`<span>Examined <b>${htmlEsc(i.exam)}</b></span>`:''}<span>📎 ${(i.files||[]).length}</span></div>
+      <div class="cert-act"><button class="btn secondary small" onclick="openCertEditor('${i.id}')">Open / Edit</button></div></div>`).join('')
+    : '<div class="empty-state">'+(items.length ? 'No items match this filter.' : 'No items yet. Tap “+ Add item” to register a crane or rigging gear.')+'</div>';
+  document.getElementById('certCount').textContent = rows.length + ' of ' + items.length + ' item' + (items.length===1?'':'s');
+  const fs = document.getElementById('certFilterSel'); if(fs) fs.value = certUi.filter;
+  const so = document.getElementById('certSortSel'); if(so) so.value = certUi.sort;
+}
+function certSetQuery(v){ certUi.q = v; renderCertView(); }
+function certSetSort(v){ certUi.sort = v; renderCertView(); }
+
+/* ---------- editor ---------- */
+function certEdField(id){ return document.getElementById(id); }
+function openCertEditor(id){
+  if(!certAllowed()){ openUpgrade('certs'); return; }
+  if(id){ const it = certGet(id); if(!it) return; certEd = JSON.parse(JSON.stringify(it)); certEd._new = false; }
+  else certEd = {id:certIdNew(), type:'wire', tag:'', desc:'', swl:0, unit:'t', maker:'', certNo:'', body:'', exam:'', expiry:'', notes:'', files:[], _new:true};
+  const ed = document.getElementById('certEditor'); ed.style.display = 'block';
+  const typeSel = certEdField('ce_type'); if(!typeSel.options.length) typeSel.innerHTML = CERT_TYPES.map(t=>'<option value="'+t[0]+'">'+t[1]+'</option>').join('');
+  ['type','tag','desc','swl','unit','maker','certNo','body','exam','expiry','notes'].forEach(k=>{ const el = certEdField('ce_'+k); el.value = certEd[k] ?? ''; });
+  if(!(certEd.swl>0)) certEdField('ce_swl').value = '';
+  document.getElementById('certEdTitle').textContent = certEd._new ? 'New item' : 'Edit item — '+(certEd.tag||'');
+  document.getElementById('certEdDelete').style.display = certEd._new ? 'none' : 'inline-block';
+  certEdStatusPreview(); renderCertFiles();
+  if(document.getElementById('view-certs').classList.contains('active')) ed.scrollIntoView({block:'start'}); else switchView('certs');
+  ed.scrollIntoView({block:'start'});
+}
+function certEdStatusPreview(){
+  const el = document.getElementById('certEdStatus'); if(!el) return;
+  const st = certStatus(certEdField('ce_expiry').value);
+  el.innerHTML = certBadge(st)+' <span style="color:var(--muted);font-size:12px">'+htmlEsc(st.text)+'</span>';
+}
+function certReadEditor(){
+  const g = k=>certEdField('ce_'+k).value;
+  return {id:certEd.id, type:g('type'), tag:g('tag').trim(), desc:g('desc').trim(), swl:parseFloat(g('swl'))||0, unit:g('unit')||'t', maker:g('maker').trim(), certNo:g('certNo').trim(), body:g('body').trim(), exam:g('exam'), expiry:g('expiry'), notes:g('notes').trim(), files:certEd.files||[]};
+}
+function certSaveEditor(){
+  if(!certEd) return;
+  const it = certReadEditor();
+  const tagEl = certEdField('ce_tag');
+  if(!it.tag){ tagEl.classList.add('err'); showToast('Enter the ID / tag','bad'); return; }
+  tagEl.classList.remove('err');
+  const list = certLoad();
+  const dup = list.find(x=>x.id!==it.id && String(x.tag).toLowerCase()===it.tag.toLowerCase());
+  const now = new Date().toISOString();
+  const k = list.findIndex(x=>x.id===it.id);
+  if(k>=0){ it.createdAt = list[k].createdAt; it.updatedAt = now; list[k] = it; } else { it.createdAt = now; it.updatedAt = now; list.push(it); }
+  certSave(list);
+  const wasNew = certEd._new; certEd = JSON.parse(JSON.stringify(it)); certEd._new = false;
+  document.getElementById('certEdTitle').textContent = 'Edit item — '+it.tag;
+  document.getElementById('certEdDelete').style.display = 'inline-block';
+  // keep any lift plan that already selected this item in step
+  const plans = loadAllPlans(); let touched = false;
+  plans.forEach(p=>{ if(p.certSnap && p.certSnap[it.id]){ p.certSnap[it.id] = certSnapshot(it); touched = true; } });
+  if(touched) saveAllPlans(plans);
+  if(plan.certSnap && plan.certSnap[it.id]) plan.certSnap[it.id] = certSnapshot(it);
+  showToast((dup?'Saved — note: another item has the same tag. ':'Saved. ')+(wasNew?'You can now attach the certificate photo / PDF.':''), dup?'warn':'ok');
+  renderCertView(); renderCertBanner(); renderCertPickers(); certEdStatusPreview(); renderCertFiles();
+}
+function certCloseEditor(){ certEd = null; document.getElementById('certEditor').style.display = 'none'; }
+async function certDeleteItem(){
+  if(!certEd || certEd._new) return;
+  if(!(await customConfirm('Delete this register item and its certificate files from this device?','Delete item'))) return;
+  const it = certGet(certEd.id);
+  for(const f of ((it&&it.files)||[])){ try{ await attTx('readwrite', s=>s.delete(f.id)); }catch(e){} }
+  certSave(certLoad().filter(x=>x.id!==certEd.id));
+  certCloseEditor(); renderCertView(); renderCertBanner(); renderCertPickers(); renderDashboard();
+  showToast('Item deleted','ok');
+}
+
+/* ---------- certificate files (IndexedDB, same store as plan attachments) ---------- */
+function certFileInfo(f){ return Math.max(1,Math.round((f.size||0)/1024))+' KB'; }
+async function certUploadFiles(fileList){
+  if(!certEd || certEd._new){ showToast('Save the item first, then attach the certificate','warn'); return; }
+  const files = Array.from(fileList||[]); if(!files.length) return;
+  const item = certGet(certEd.id); if(!item){ showToast('Save the item first','warn'); return; }
+  item.files = item.files || [];
+  for(const f of files){
+    if(item.files.length >= CERT_MAX_FILES){ showToast('Maximum '+CERT_MAX_FILES+' certificate files per item','warn'); break; }
+    const isPdf = f.type==='application/pdf' || /\.pdf$/i.test(f.name);
+    const isImg = /^image\/(jpeg|png|webp)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name);
+    if(!isPdf && !isImg){ showToast(f.name+': only JPG, PNG or PDF','warn'); continue; }
+    if(f.size > CERT_MAX_BYTES){ showToast(f.name+': larger than 10 MB','warn'); continue; }
+    try{
+      const rec = {id:'f_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), planId:'cert_'+item.id, certItem:item.id, name:f.name||'certificate', addedAt:new Date().toISOString()};
+      if(isImg){ const im = await attLoadImage(f); rec.type='image'; rec.data = attScale(im, ATT_IMG_MAX, 0.82); rec.thumb = attScale(im, ATT_THUMB, 0.7); rec.size = Math.round(rec.data.length*0.75); }
+      else { rec.type='pdf'; rec.blob=f; rec.size=f.size; const fp = await attPdfFirstPage(f); rec.firstPage = fp.firstPage; rec.pages = fp.pages; rec.thumb = fp.firstPage ? await attLoadImage(await (await fetch(fp.firstPage)).blob()).then(im=>attScale(im, ATT_THUMB, 0.7)) : ''; }
+      await attTx('readwrite', s=>s.put(rec));
+      item.files.push({id:rec.id, name:rec.name, type:rec.type, size:rec.size, pages:rec.pages||0, addedAt:rec.addedAt});
+    }catch(e){ showToast(f.name+': could not be added ('+e.message+')','warn'); }
+  }
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  item.updatedAt = new Date().toISOString();
+  const list = certLoad(); const k = list.findIndex(x=>x.id===item.id); if(k>=0){ list[k] = item; certSave(list); }
+  certEd.files = item.files;
+  renderCertFiles(); renderCertView();
+}
+async function certFileGet(id){ const db = await attDb(); return new Promise((res,rej)=>{ const q = db.transaction(ATT_STORE).objectStore(ATT_STORE).get(id); q.onsuccess=()=>res(q.result||null); q.onerror=()=>rej(q.error); }); }
+async function certFileUrl(r){ if(r.type==='pdf') return URL.createObjectURL(r.blob); return r.data; }
+async function certFileOpen(id){
+  const r = await certFileGet(id); if(!r) return;
+  const url = await certFileUrl(r);
+  const w = window.open();
+  if(w){ if(r.type==='pdf') w.location = url; else w.document.write('<title>'+htmlEsc(r.name)+'</title><img src="'+url+'" style="max-width:100%">'); }
+}
+async function certFileDownload(id){
+  const r = await certFileGet(id); if(!r) return;
+  const url = await certFileUrl(r);
+  const a = document.createElement('a'); a.href = url; a.download = r.name || (r.type==='pdf'?'certificate.pdf':'certificate.jpg');
+  if(r.type==='image' && !/\.(jpe?g|png)$/i.test(a.download)) a.download += '.jpg';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function certFileRemove(id){
+  if(!certEd) return;
+  if(!(await customConfirm('Delete this certificate file from this device?','Delete file'))) return;
+  try{ await attTx('readwrite', s=>s.delete(id)); }catch(e){}
+  const item = certGet(certEd.id);
+  if(item){ item.files = (item.files||[]).filter(f=>f.id!==id); item.updatedAt = new Date().toISOString(); const list = certLoad(); const k = list.findIndex(x=>x.id===item.id); if(k>=0){ list[k]=item; certSave(list); } certEd.files = item.files; }
+  renderCertFiles(); renderCertView();
+}
+async function renderCertFiles(){
+  const box = document.getElementById('certFiles'); if(!box || !certEd) return;
+  const add = document.getElementById('certAddFileBtn');
+  if(certEd._new){ box.innerHTML = '<p style="color:var(--muted);font-size:12.5px;margin:0">Save the item first, then attach the certificate photo or PDF.</p>'; if(add) add.style.display='none'; return; }
+  const files = certEd.files||[];
+  if(add) add.style.display = files.length >= CERT_MAX_FILES ? 'none' : 'inline-block';
+  const rows = [];
+  for(const f of files){
+    let thumb = ''; try{ const r = await certFileGet(f.id); thumb = (r && r.thumb) || ''; }catch(e){}
+    rows.push(`<div class="att-item" data-cert-file="${htmlEsc(f.id)}"><button class="att-thumb" onclick="certFileOpen('${f.id}')" aria-label="View ${htmlEsc(f.name)}">${thumb?`<img src="${thumb}" alt="">`:'<span>PDF</span>'}</button>
+      <div class="att-name">${htmlEsc(f.name)}<small>${f.type==='pdf'?'PDF'+(f.pages?' · '+f.pages+' p':''):'Photo'} · ${certFileInfo(f)}</small><span class="cert-fbtns"><a href="#" onclick="certFileOpen('${f.id}');return false;">View</a> · <a href="#" onclick="certFileDownload('${f.id}');return false;">Download</a></span></div>
+      <button class="icon-btn" aria-label="Delete file" onclick="certFileRemove('${f.id}')">✕</button></div>`);
+  }
+  box.innerHTML = rows.length ? rows.join('') : '<p style="color:var(--muted);font-size:12.5px;margin:0">No certificate file attached yet (JPG, PNG or PDF, up to 10 MB, max '+CERT_MAX_FILES+' files).</p>';
+}
+
+/* ---------- dashboard + banner ---------- */
+function renderCertDashboard(){
+  const allowed = certAllowed();
+  const box = document.getElementById('statCertBox'), panel = document.getElementById('certDashPanel');
+  if(box) box.style.display = allowed ? 'block' : 'none';
+  if(!allowed){ if(panel) panel.style.display = 'none'; return; }
+  const a = certAlerts();
+  const el = document.getElementById('statCertDue'); if(el) el.textContent = a.due7.length + a.due30.length;
+  if(!panel) return;
+  if(!a.all.length){ panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  document.getElementById('certDashList').innerHTML = a.all.slice(0,8).map(({i,st})=>`<div class="cert-dash-row" data-cert-id="${htmlEsc(i.id)}" onclick="openCertItem('${i.id}')">${certBadge(st)}<span><b>${htmlEsc(i.tag||'—')}</b> ${htmlEsc(i.desc||certTypeLabel(i.type))}<small>${htmlEsc(certTypeLabel(i.type))} · cert ${htmlEsc(i.certNo||'—')} · ${htmlEsc(i.expiry||'')} · ${htmlEsc(st.text)}</small></span></div>`).join('')
+    + (a.all.length>8 ? '<div class="cert-dash-more" onclick="certOpenAttention()">+ '+(a.all.length-8)+' more — open the register</div>' : '');
+}
+function openCertItem(id){ switchView('certs'); openCertEditor(id); }
+function certOpenAttention(){ certUi.filter = 'attention'; switchView('certs'); }
+function renderCertBanner(){
+  const el = document.getElementById('certBanner'); if(!el) return;
+  let show = false;
+  if(certAllowed() && !sessionStorage.getItem('jmr_cert_banner_off')){
+    const a = certAlerts(); const nExp = a.expired.length, nDue = a.due7.length + a.due30.length;
+    if(nExp || nDue){
+      show = true;
+      el.className = 'cert-banner no-print' + (nExp ? ' cbn-bad' : ' cbn-warn');
+      el.innerHTML = '<div class="cbn-text"><b>⚠ Certificates:</b> '+(nExp?'<span class="cbn-n">'+nExp+' EXPIRED</span>':'')+(nExp&&nDue?' · ':'')+(nDue?'<span class="cbn-n">'+nDue+' due within 30 days</span>':'')+'<small>In-app alert shown when the app opens — no push notifications.</small></div><div class="cbn-btns"><button class="btn small" onclick="certOpenAttention()">Open register</button><button class="btn secondary small" onclick="certDismissBanner()">Dismiss</button></div>';
+    }
+  }
+  el.style.display = show ? 'flex' : 'none';
+  const nb = document.getElementById('navCertBadge');
+  if(nb){ const a = certAllowed() ? certAlerts() : null; const n = a ? a.expired.length + a.due7.length + a.due30.length : 0; nb.textContent = n ? String(n) : ''; nb.style.display = n ? 'inline-block' : 'none'; }
+}
+function certDismissBanner(){ sessionStorage.setItem('jmr_cert_banner_off','1'); renderCertBanner(); }
+
+/* ---------- Safety Checker + PDF ---------- */
+function certCheckerFlags(addFlag){
+  if(!certAllowed()) return;
+  certPlanSel().forEach(r=>{
+    const i = r.item, st = r.st, who = r.role+' '+(i.tag||'—')+' ('+certTypeLabel(i.type)+(i.certNo?', cert '+i.certNo:'')+')';
+    if(st.code==='EXPIRED') addFlag('Equipment Register','blocking','Certificate EXPIRED — '+who+' expired on '+i.expiry+' ('+(st.days===0?'today':(-st.days)+' day'+(st.days===-1?'':'s')+' ago')+'). Do not use for this lift; replace or re-examine.');
+    else if(st.code==='DUE7') addFlag('Equipment Register','warning','Certificate due in '+st.days+' day'+(st.days===1?'':'s')+' (≤7 days) — '+who+', expiry '+i.expiry+'. Re-examination must be booked now.');
+    else if(st.code==='DUE30') addFlag('Equipment Register','warning','Certificate due within 30 days — '+who+', expiry '+i.expiry+' ('+st.days+' days).');
+    else if(st.code==='NODATE') addFlag('Equipment Register','warning','No expiry date recorded for '+who+' — certificate validity cannot be confirmed.');
+    if(r.removed) addFlag('Equipment Register','warning',who+' is no longer in the Certificate Register — status is from the last saved copy.');
+  });
+}
+function certReportHtml(){
+  if(!certAllowed()) return '';
+  const sel = certPlanSel(); if(!sel.length) return '';
+  const e = htmlEsc;
+  const rows = sel.map(r=>{ const i = r.item, st = r.st;
+    const cls = st.code==='EXPIRED' ? ' class="rp-exp"' : (st.code==='DUE7'||st.code==='DUE30'||st.code==='NODATE' ? ' class="rp-due"' : '');
+    return '<tr'+cls+'><td>'+e(i.tag||'—')+'</td><td>'+e(r.role)+' — '+e(i.desc||certTypeLabel(i.type))+'<br><small>'+e(certTypeLabel(i.type))+(i.maker?' · '+e(i.maker):'')+'</small></td><td>'+e(certSwlText(i))+'</td><td>'+e(i.certNo||'—')+'<br><small>'+e(i.body||'')+'</small></td><td>'+e(i.exam||'—')+'</td><td>'+e(i.expiry||'—')+'</td><td><b>'+e(st.label)+'</b><br><small>'+e(st.text)+'</small></td></tr>'; }).join('');
+  const bad = sel.filter(r=>r.st.code==='EXPIRED').length;
+  return '<div class="rp-subh">Certified gear selected from the Certificate Register</div>'
+    + '<table class="rp-table rp-cert"><thead><tr><th>Tag</th><th>Item</th><th>SWL / WLL</th><th>Cert no. / issuer</th><th>Examined</th><th>Expiry</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    + '<p class="rp-note">Status as at '+e(certIso(certToday()))+'. '+(bad ? '<b style="color:#9b1c1c">'+bad+' item(s) have an EXPIRED certificate — do not use them for this lift.</b> ' : '')+'Certificates are held on the planner\'s device; the AP must see the originals.</p>';
+}
+
+/* ---------- backup / restore (register + certificate files) ---------- */
+function certBlobToDataUrl(b){ return new Promise((res,rej)=>{ const r = new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(b); }); }
+async function certBuildBackup(){
+  const items = certLoad(); const files = [];
+  for(const it of items) for(const f of (it.files||[])){
+    try{ const r = await certFileGet(f.id); if(!r) continue; const o = Object.assign({}, r); if(r.type==='pdf' && r.blob){ o.blobData = await certBlobToDataUrl(r.blob); delete o.blob; } files.push(o); }catch(e){}
+  }
+  return {app:'JMR LiftPlan Pro', kind:'certificate-register', version:1, exportedAt:new Date().toISOString(), items, files};
+}
+async function certExportBackup(){
+  if(!certAllowed()){ openUpgrade('certs'); return; }
+  const data = await certBuildBackup();
+  const blob = new Blob([JSON.stringify(data)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'jmr-certificate-register-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  showToast('Backup saved: '+data.items.length+' item(s), '+data.files.length+' certificate file(s)','ok');
+}
+async function certRestoreBackup(data){
+  if(!data || data.kind!=='certificate-register' || !Array.isArray(data.items)) throw new Error('Not a Certificate Register backup');
+  const list = certLoad(); let added = 0, updated = 0, nfiles = 0;
+  for(const it of data.items){
+    if(!it || !it.id) continue;
+    const k = list.findIndex(x=>x.id===it.id);
+    if(k<0){ list.push(it); added++; } else if(String(it.updatedAt||'') >= String(list[k].updatedAt||'')){ list[k] = it; updated++; }
+  }
+  for(const f of (data.files||[])){
+    try{
+      const o = Object.assign({}, f);
+      if(o.blobData){ o.blob = await (await fetch(o.blobData)).blob(); delete o.blobData; }
+      await attTx('readwrite', s=>s.put(o)); nfiles++;
+    }catch(e){}
+  }
+  certSave(list);
+  return {added, updated, files:nfiles};
+}
+async function certImportBackup(ev){
+  const f = ev.target.files && ev.target.files[0]; ev.target.value = '';
+  if(!f) return;
+  if(!certAllowed()){ openUpgrade('certs'); return; }
+  try{
+    const r = await certRestoreBackup(JSON.parse(await f.text()));
+    showToast('Restored: '+r.added+' new, '+r.updated+' updated item(s), '+r.files+' file(s)','ok');
+    renderCertView(); renderCertBanner(); renderDashboard();
+  }catch(e){ showToast('Could not restore: '+e.message,'bad'); }
+}
+
 /* ===================== EQUIPMENT (per plan) ===================== */
 function eqStatus(certExpiry){
-  if(!certExpiry) return {label:'No Cert', cls:'expired'};
-  const today = new Date(); const exp = new Date(certExpiry);
-  const daysLeft = (exp - today) / (1000*60*60*24);
-  if(daysLeft < 0) return {label:'Expired', cls:'expired'};
-  if(daysLeft <= 30) return {label:'Expiring Soon', cls:'expiring'};
+  const d = certDays(certExpiry);       // local-date based: expired on and after the expiry date
+  if(d===null) return {label:'No Cert', cls:'expired'};
+  if(d<=0) return {label:'Expired', cls:'expired'};
+  if(d<=30) return {label:'Expiring Soon', cls:'expiring'};
   return {label:'Valid', cls:'ok'};
 }
 function addEqRow(type='Sling', size='', wll=0, certNo='', certExpiry=''){
@@ -3222,6 +3721,7 @@ function renderEqRows(){
   });
   if(plan.equipment.length===0) addEqRow('Sling','2T x 4m',5,'CERT-001','');
   validateEquipment();
+  renderCertEqPanel();
 }
 
 /* ===================== INCIDENTS ===================== */
@@ -3363,11 +3863,12 @@ function runChecker(){
 
   ensureCat('Equipment Register');
   const eq = plan.equipment || [];
-  const expired = eq.filter(e=>e.certExpiry && new Date(e.certExpiry) < new Date());
-  const expiringSoon = eq.filter(e=>{ if(!e.certExpiry) return false; const d=(new Date(e.certExpiry)-new Date())/(1000*60*60*24); return d>=0 && d<=30; });
-  if(eq.length===0) addFlag('Equipment Register','blocking','No equipment logged.');
+  const expired = eq.filter(e=>{ const d = certDays(e.certExpiry); return d!==null && d<=0; });
+  const expiringSoon = eq.filter(e=>{ const d = certDays(e.certExpiry); return d!==null && d>0 && d<=30; });
+  if(eq.length===0 && !(certAllowed() && certPlanSel().length)) addFlag('Equipment Register','blocking','No equipment logged.');
   if(expired.length) addFlag('Equipment Register','blocking',expired.length+' item(s) have EXPIRED certificate.');
   if(expiringSoon.length) addFlag('Equipment Register','warning',expiringSoon.length+' item(s) expiring within 30 days.');
+  certCheckerFlags(addFlag);   // Pro: crane/gear picked from the Certificate Register
 
   const allFlags = [];
   Object.keys(cats).forEach(c=>cats[c].items.forEach(it=>allFlags.push({cat:c, sev:it.sev, text:it.text})));
@@ -3463,8 +3964,10 @@ function renderDashboard(){
   document.getElementById('statPending').textContent = loadAllPlans().filter(p=>p.status==='pending').length;
   document.getElementById('statRejected').textContent = loadAllPlans().filter(p=>p.status==='rejected').length;
   let expiredCount = 0;
-  loadAllPlans().forEach(p => (p.equipment||[]).forEach(e => { if(e.certExpiry && new Date(e.certExpiry) < new Date()) expiredCount++; }));
+  loadAllPlans().forEach(p => (p.equipment||[]).forEach(e => { const d = certDays(e.certExpiry); if(d!==null && d<=0) expiredCount++; }));
+  if(certAllowed()) expiredCount += certAlerts().expired.length;   // + expired Certificate Register items (Pro)
   document.getElementById('statEquipExpired').textContent = expiredCount;
+  renderCertDashboard();
 
   document.getElementById('emptyState').style.display = list.length ? 'none':'block';
   document.getElementById('planTable').style.display = list.length ? 'table':'none';
@@ -3846,6 +4349,7 @@ function renderReport(){
         <thead><tr><th>Type</th><th>Size</th><th>WLL</th><th>Cert No.</th><th>Expiry</th><th>Status</th></tr></thead>
         <tbody>${eqHtml}</tbody>
       </table>
+      ${certReportHtml()}
     </div>
 
     <div class="rp-sec">
@@ -4050,6 +4554,7 @@ function afterAuth(){
   setLang(savedLang);
   loadFormFromPlan();
   renderDashboard();
+  renderCertView(); renderCertBanner(); renderCertPickers();   // in-app expiry alert on app open (Pro)
   showToast('Welcome, ' + (currentUser?.name || 'User'), 'ok');
 }
 
