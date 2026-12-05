@@ -250,6 +250,14 @@ details.adv[open]>summary{color:var(--accent);}
 .cert-pick{display:flex;align-items:center;gap:10px;background:var(--panel-2);border-radius:6px;padding:8px 10px;margin-bottom:6px;cursor:pointer;}
 .cert-pick input{width:20px;height:20px;flex:none;}.cp-main{flex:1;font-size:13px;}.cp-main small{display:block;color:var(--muted);font-size:11.5px;}
 .cert-sel-row{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;margin-bottom:6px;}
+.cert-swl-line{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.45;}
+.cert-swl-line span{color:var(--text);}
+.cert-swl-line small{display:block;margin-top:2px;font-size:11.5px;color:var(--muted);}
+.cert-carry{margin-top:6px;font-size:12px;color:var(--muted);}
+.cert-carry select{margin-left:6px;max-width:100%;}
+.rp-table tr.rp-swl-fail td{background:#FDE3E3 !important;color:#8f1c1c;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.rp-cert td:nth-child(1),.rp-cert td:nth-child(3),.rp-cert td:nth-child(4),.rp-cert td:nth-child(5),.rp-cert td:nth-child(7),.rp-cert td:nth-child(8){white-space:nowrap;}
+.rp-table tr.rp-swl-rev td{background:#FFF3CF !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 .cert-fbtns a{color:var(--accent);}
 .cert-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:8px;margin:0 0 14px;font-size:13px;}
 .cert-banner.cbn-bad{background:var(--danger-dim);border:1px solid var(--danger);color:#FFD6D6;}
@@ -432,7 +440,7 @@ details.adv[open]>summary{color:var(--accent);}
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v2.7</div>
+          <div class="brand-sub">Pro • v2.8</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -1003,7 +1011,7 @@ details.adv[open]>summary{color:var(--accent);}
             <div class="field"><label>Type *</label><select id="ce_type"></select></div>
             <div class="field"><label>ID / tag *</label><input id="ce_tag" placeholder="e.g. WS-014" oninput="this.classList.remove('err')"></div>
             <div class="field"><label>Description</label><input id="ce_desc" placeholder="e.g. 4-leg wire rope sling 16mm x 3m"></div>
-            <div class="field"><label>SWL / WLL</label><div style="display:flex;gap:6px"><input id="ce_swl" type="number" min="0" step="0.01" style="flex:1"><select id="ce_unit" style="width:80px"><option>t</option><option>kg</option><option>kN</option></select></div></div>
+            <div class="field"><label>SWL / WLL</label><div style="display:flex;gap:6px"><input id="ce_swl" type="number" min="0" step="0.01" style="flex:1"><select id="ce_unit" style="width:80px"><option>t</option><option>kg</option><option>kN</option><option>lbs</option></select></div></div>
             <div class="field"><label>Manufacturer</label><input id="ce_maker"></div>
             <div class="field"><label>Certificate no.</label><input id="ce_certNo"></div>
             <div class="field"><label>Issuing body / inspector</label><input id="ce_body" placeholder="e.g. competent person / company"></div>
@@ -1655,7 +1663,7 @@ function loadFormFromPlan(){
     else plan.dynMethod = ((plan.hoistSpeed>0)||(plan.craneK>0)) ? 'API2C' : 'HsChart';
   }
   plan.capBasis = 'Static';
-  if(!plan.certGear) plan.certGear = []; if(!plan.certSnap) plan.certSnap = {}; if(plan.certCrane===undefined) plan.certCrane = '';
+  if(!plan.certGear) plan.certGear = []; if(!plan.certSnap) plan.certSnap = {}; if(plan.certCrane===undefined) plan.certCrane = ''; if(!plan.certCarry) plan.certCarry = {};
   const dflt = {legShare:'3', offLift:'Offboard', craneBase:'Fixed', capBasis:'Static', dafValidation:'NotVerified'};
   Object.keys(dflt).forEach(k=>{ if(!plan[k]) plan[k]=dflt[k]; });
   ids.forEach(k=>{ const el = document.getElementById('f_'+k); if(el) el.value = plan[k] ?? ''; });
@@ -2692,6 +2700,7 @@ function calcSling(){
     angleStatus.textContent = (L>0 && D>=L) ? 'Sling Length must be greater than horizontal distance.' : 'Enter values to calculate.';
   }
   validateRigging();
+  if(typeof certRefreshSwlUi==="function") certRefreshSwlUi();
 }
 function calcOffshore(){
   sync();
@@ -3379,14 +3388,25 @@ function renderCertPickers(){
       + ((plan.certCrane && !cranes.some(i=>i.id===plan.certCrane)) ? '<option value="'+htmlEsc(plan.certCrane)+'" selected>(removed from register) '+htmlEsc(((plan.certSnap||{})[plan.certCrane]||{}).tag||plan.certCrane)+'</option>' : '');
   }
   const cs = document.getElementById('certCraneStatus');
-  if(cs){ const r = certPlanSel().find(x=>x.role==='Crane'); cs.innerHTML = r ? certBadge(r.st)+' <span style="color:var(--muted);font-size:12px">'+htmlEsc(r.item.tag||'')+' · cert '+htmlEsc(r.item.certNo||'—')+' · '+htmlEsc(r.st.text)+'</span>' : (cranes.length ? '' : '<span style="color:var(--muted);font-size:12px">No crane in the Certificate Register yet.</span>'); }
+  if(cs){
+    const r = certPlanSel().find(x=>x.role==='Crane');
+    if(!r) cs.innerHTML = cranes.length ? '' : '<span style="color:var(--muted);font-size:12px">No crane in the Certificate Register yet.</span>';
+    else {
+      const sw = certSwlCheck(r.item,'Crane');
+      cs.innerHTML = certBadge(r.st)+' <span style="color:var(--muted);font-size:12px">'+htmlEsc(r.item.tag||'')+' · cert '+htmlEsc(r.item.certNo||'—')+' · '+htmlEsc(r.st.text)+'</span>'+certSwlLineHtml(sw);
+    }
+  }
   const gl = document.getElementById('certGearList');
   if(gl){
-    gl.innerHTML = gear.length ? gear.map(i=>{ const st = certStatus(i.expiry), on = (plan.certGear||[]).indexOf(i.id)>=0;
-      return '<label class="cert-pick"><input type="checkbox" data-cert-id="'+htmlEsc(i.id)+'"'+(on?' checked':'')+' onchange="certToggleGear(\''+i.id+'\', this.checked)"><span class="cp-main"><b>'+htmlEsc(i.tag||'—')+'</b> '+htmlEsc(i.desc||certTypeLabel(i.type))+'<small>'+htmlEsc(certTypeLabel(i.type))+' · '+htmlEsc(certSwlText(i))+' · cert '+htmlEsc(i.certNo||'—')+' · '+htmlEsc(st.text)+'</small></span>'+certBadge(st)+'</label>'; }).join('')
-      : '<p style="color:var(--muted);font-size:13px;margin:0">No rigging gear in the Certificate Register yet.</p>';
+    gl.innerHTML = gear.length ? gear.map(i=>{
+      const st = certStatus(i.expiry), on = (plan.certGear||[]).indexOf(i.id)>=0;
+      const sw = on ? certSwlLineHtml(certSwlCheck(i,'Gear')) : '';
+      const carry = on ? certCarrySelectHtml(i) : '';
+      return '<label class="cert-pick"><input type="checkbox" data-cert-id="'+htmlEsc(i.id)+'"'+(on?' checked':'')+' onchange="certToggleGear(\''+i.id+'\', this.checked)"><span class="cp-main"><b>'+htmlEsc(i.tag||'—')+'</b> '+htmlEsc(i.desc||certTypeLabel(i.type))+'<small>'+htmlEsc(certTypeLabel(i.type))+' · '+htmlEsc(certSwlText(i))+' · cert '+htmlEsc(i.certNo||'—')+' · '+htmlEsc(st.text)+'</small>'+carry+sw+'</span>'+certBadge(st)+'</label>';
+    }).join('') : '<p style="color:var(--muted);font-size:13px;margin:0">No rigging gear in the Certificate Register yet.</p>';
     const gone = (plan.certGear||[]).filter(id=>!gear.some(i=>i.id===id));
-    if(gone.length) gl.innerHTML += gone.map(id=>{ const s=(plan.certSnap||{})[id]||{}; return '<label class="cert-pick"><input type="checkbox" checked onchange="certToggleGear(\''+id+'\', this.checked)"><span class="cp-main"><b>'+htmlEsc(s.tag||id)+'</b> (removed from register)<small>last known expiry '+htmlEsc(s.expiry||'—')+'</small></span>'+certBadge(certStatus(s.expiry))+'</label>'; }).join('');
+    if(gone.length) gl.innerHTML += gone.map(id=>{ const s=(plan.certSnap||{})[id]||{}; const it=Object.assign({id:id},s);
+      return '<label class="cert-pick"><input type="checkbox" checked onchange="certToggleGear(\''+id+'\', this.checked)"><span class="cp-main"><b>'+htmlEsc(s.tag||id)+'</b> (removed from register)<small>last known expiry '+htmlEsc(s.expiry||'—')+'</small>'+certCarrySelectHtml(it)+certSwlLineHtml(certSwlCheck(it,'Gear'))+'</span>'+certBadge(certStatus(s.expiry))+'</label>'; }).join('');
   }
   renderCertEqPanel();
 }
@@ -3396,14 +3416,12 @@ function renderCertEqPanel(){
     box.innerHTML = '<div class="cert-lock-mini">🔒 <b>Certificate Register — Pro.</b> Track crane and gear certificates, get expiry alerts and attach the gear to this lift plan. <button class="btn small" onclick="openUpgrade(\'certs\')">Unlock with Pro</button></div>';
     return;
   }
-  const sel = certPlanSel();
+  const sel = certSwlAll();
   box.innerHTML = '<div class="panel-title" style="margin-bottom:8px;">Certificate Register — gear for this lift</div>'
-    + (sel.length ? sel.map(r=>'<div class="cert-sel-row">'+certBadge(r.st)+'<span><b>'+htmlEsc(r.item.tag||'—')+'</b> '+htmlEsc(r.role)+' · '+htmlEsc(certTypeLabel(r.item.type))+' · cert '+htmlEsc(r.item.certNo||'—')+' · '+htmlEsc(r.st.text)+(r.removed?' (removed from register)':'')+'</span></div>').join('')
+    + (sel.length ? sel.map(r=>'<div class="cert-sel-row">'+certBadge(r.st)+'<span><b>'+htmlEsc(r.item.tag||'—')+'</b> '+htmlEsc(r.role)+' · '+htmlEsc(certTypeLabel(r.item.type))+' · cert '+htmlEsc(r.item.certNo||'—')+' · '+htmlEsc(r.st.text)+(r.removed?' (removed from register)':'')+certSwlLineHtml(r)+'</span></div>').join('')
       : '<p style="color:var(--muted);font-size:13px;margin:0 0 8px">No register gear selected. Pick the crane in <a href="#" onclick="switchView(\'crane\');return false;">Crane Capacity</a> and the gear in <a href="#" onclick="switchView(\'rigging\');return false;">Rigging &amp; Slings</a>.</p>')
     + '<div class="btn-row" style="margin-top:10px"><button class="btn secondary" onclick="switchView(\'certs\')">Open Certificate Register</button></div>';
 }
-
-/* ---------- register view ---------- */
 function certFilterMatch(i, st){
   const f = certUi.filter;
   if(f==='all') return true;
@@ -3608,6 +3626,230 @@ function renderCertBanner(){
 function certDismissBanner(){ sessionStorage.setItem('jmr_cert_banner_off','1'); renderCertBanner(); }
 
 /* ---------- Safety Checker + PDF ---------- */
+/* ===================== CERTIFICATE REGISTER — SWL vs required WLL (Pro) =====================
+   For each register item selected on the lift plan, compare its certified SWL/WLL
+   with the required load from the same rigging maths as calcSling / resolveRiggingDaf.
+   Rules:
+     • Sling (wire/web/chain): per-leg tension = (load ÷ effective legs) ÷ sin(angle).
+     • Shackle / hook / master link / bag: user picks "one sling leg" or "total hook load"
+       when the position is ambiguous (defaults: shackle & hook = leg; master & bag = total).
+       Master-link "total" uses the existing rule: max(load, per-leg tension).
+     • Spreader / lifting beam: total hook load (load + rigging + hook block).
+     • Crane: do not duplicate the Crane Capacity check. If the certificate SWL matches the
+       capacity used in the plan, the check is skipped; if the certificate is lower, FAIL.
+     • Units: t (metric tonne, as used in the plan), kg, kN, lbs.
+     • DAF (resolveRiggingDaf): static lift — no DAF. Offshore — max(1.33, chart dynamic
+       factor) or a verified API 2C DAF. An unverified DAF (including the 1.33 minimum)
+       is REVIEW REQUIRED — never an automatic OK or FAIL on the dynamic figure.
+       A load that already exceeds SWL with no DAF (static required) is still a hard FAIL.
+     • Missing SWL → warning "SWL not entered". Utilisation > 90% → warning. Required > SWL → FAIL. */
+var CERT_SWL_WARN = 90;           // utilisation warning threshold (%)
+var CERT_SWL_G = 9.80665;         // kN per tonne-force
+var CERT_SWL_LB = 2204.62262185;  // pounds in a metric tonne
+function certToTonnes(swl, unit){
+  const n = parseFloat(swl);
+  if(!(n>0) || !isFinite(n)) return 0;
+  const u = String(unit==null||unit===''?'t':unit).trim().toLowerCase();
+  if(u==='t'||u==='te'||u==='tonne'||u==='tonnes'||u==='mt') return n;
+  if(u==='kg') return n/1000;
+  if(u==='kn') return n/CERT_SWL_G;
+  if(u==='lb'||u==='lbs'||u==='lbf') return n/CERT_SWL_LB;
+  return null;   // unknown unit
+}
+function certUnitKnown(unit){
+  const u = String(unit==null||unit===''?'t':unit).trim().toLowerCase();
+  return /^(t|te|tonne|tonnes|mt|kg|kn|lb|lbs|lbf)$/.test(u);
+}
+function certCarryDefault(type){
+  if(type==='wire'||type==='web'||type==='chain') return 'leg';
+  if(type==='spreader'||type==='bag'||type==='master') return 'total';
+  if(type==='shackle'||type==='hook') return 'leg';
+  if(type==='crane') return 'crane';
+  return 'total';
+}
+function certCarryAmbiguous(type){ return type==='shackle'||type==='hook'||type==='master'||type==='bag'; }
+function certCarryOf(item){
+  if(!item) return 'total';
+  if(item.type==='crane') return 'crane';
+  if(item.type==='spreader') return 'total';
+  if(item.type==='wire'||item.type==='web'||item.type==='chain') return 'leg';
+  const saved = (plan.certCarry||{})[item.id];
+  if(saved==='leg'||saved==='total') return saved;
+  return certCarryDefault(item.type);
+}
+function certSetCarry(id, mode){
+  if(!plan.certCarry) plan.certCarry = {};
+  plan.certCarry[id] = (mode==='leg'?'leg':'total');
+  certRefreshSnap(); scheduleAutoSave(); renderCertPickers();
+}
+function certHookLoadT(){
+  if(plan.totalLiftWeight>0) return plan.totalLiftWeight;
+  return (plan.loadWeight||0)+(plan.rigWeight||0)+(plan.hookWeight||0);
+}
+/* Rigging DAF is "verified" (so SWL may auto OK/FAIL) only for a static lift, a verified
+   API 2C DAF, or an Hs-rated chart that is itself verified and states a dynamic factor.
+   The 1.33 minimum / an unverified API 2C estimate is not a verified DAF. */
+function certRigDafVerified(){
+  if((plan.liftEnv||'Onshore')!=='Offshore') return true;
+  const hook = certHookLoadT() || (plan.loadWeight||0) || 1;
+  const res = (typeof resolveDaf==='function') ? resolveDaf(hook) : {verified:!!plan.dafIsVerified};
+  const method = plan.dynMethod || 'HsChart';
+  if(method==='API2C') return !!res.verified;
+  const cf = parseFloat(plan.chartDynFactor);
+  return method==='HsChart' && isFinite(cf) && cf>0 && !!res.verified;
+}
+function certLoads(){
+  const off = (plan.liftEnv||'Onshore')==='Offshore';
+  const rDaf = resolveRiggingDaf();
+  const daf = off ? rDaf.daf : 1;
+  const load = plan.loadWeight||0;
+  const hook = certHookLoadT();
+  const rule = legRule(plan.legs||2, plan.legShare||'3');
+  const L = plan.slingLength||0, D = plan.horiz||0;
+  const angOk = L>0 && D>=0 && L>D;
+  const ang = angOk ? Math.acos(D/L) : null;
+  const tStat = (ang!==null && rule.eff>0) ? (load/rule.eff)/Math.sin(ang) : null;
+  const tDyn  = tStat!==null ? tStat*daf : null;
+  const masterStat = (tStat!==null) ? Math.max(load, tStat) : (load>0 ? load : null);
+  const masterDyn  = (tStat!==null) ? Math.max(load*daf, tDyn) : (load>0 ? load*daf : null);
+  return {
+    off, daf, rDaf, dafVerified: certRigDafVerified(), isMin:!!rDaf.isMin,
+    load, hook, hookDyn: hook*daf, rule,
+    angleDeg: ang!==null ? ang*180/Math.PI : null,
+    tStat, tDyn, govT: off?tDyn:tStat,
+    masterStat, masterDyn, govMaster: off?masterDyn:masterStat
+  };
+}
+function certSwlFmtT(t){ return (t==null||!isFinite(t)) ? '—' : ((Math.abs(t-Math.round(t*100)/100)<1e-9?t.toFixed(2):t.toFixed(2))+' t'); }
+function certSwlCheck(item, role){
+  const loads = certLoads();
+  const type = item.type, carry = certCarryOf(item);
+  const out = {item, role: role||'Gear', type, carry, swlT:null, required:null, requiredStat:null, requiredDyn:null,
+    requiredText:'—', util:null, utilText:'—', basis:'', code:'OK', label:'OK', cls:'valid', text:''};
+  if(!certUnitKnown(item.unit)){
+    out.code='NOSWL'; out.label='NO SWL'; out.cls='nodate';
+    out.text='Unknown SWL unit — enter t, kg, kN or lbs.';
+    return out;
+  }
+  const swlT = certToTonnes(item.swl, item.unit);
+  out.swlT = swlT;
+  if(!(swlT>0)){
+    out.code='NOSWL'; out.label='NO SWL'; out.cls='nodate';
+    out.text='SWL not entered';
+    return out;
+  }
+  if(type==='crane' || role==='Crane') return certCraneSwlCheck(item, swlT, loads, out);
+
+  let reqStat=null, reqDyn=null, basis='';
+  if(carry==='leg'){
+    if(loads.tStat==null){
+      if((Math.round(plan.legs)||2)===1 && loadOr(loads)){
+        reqStat = loads.load; reqDyn = loads.load*loads.daf; basis='single-leg vertical load';
+      } else {
+        out.code='INCOMPLETE'; out.label='INCOMPLETE'; out.cls='due30';
+        out.text='Sling angle not calculated — cannot check per-leg SWL. Enter sling length and centre distance.';
+        return out;
+      }
+    } else {
+      reqStat = loads.tStat; reqDyn = loads.tDyn;
+      basis = 'per-leg tension ('+loads.rule.eff+' of '+loads.rule.n+' legs'+(loads.angleDeg!=null?', angle '+loads.angleDeg.toFixed(1)+'°':'')+')';
+    }
+  } else if(type==='master'){
+    reqStat = loads.masterStat; reqDyn = loads.masterDyn;
+    basis = 'master-link load (greater of total load and per-leg tension)';
+    if(reqStat==null){ out.code='INCOMPLETE'; out.label='INCOMPLETE'; out.cls='due30'; out.text='Load weight not entered — cannot check SWL.'; return out; }
+  } else {
+    reqStat = loads.hook; reqDyn = loads.hookDyn;
+    basis = 'total hook load (load + rigging + hook block)';
+    if(!(reqStat>0)){ out.code='INCOMPLETE'; out.label='INCOMPLETE'; out.cls='due30'; out.text='Load weight not entered — cannot check SWL.'; return out; }
+  }
+  const req = loads.off ? reqDyn : reqStat;
+  out.required = req; out.requiredStat = reqStat; out.requiredDyn = reqDyn; out.basis = basis;
+  out.requiredText = certSwlFmtT(req)+(loads.off ? ' ('+loads.rDaf.label+')' : '');
+  out.util = (swlT>0 && req!=null) ? (req/swlT)*100 : null;
+  out.utilText = out.util==null ? '—' : out.util.toFixed(1)+'%';
+
+  if(reqStat!=null && reqStat > swlT+1e-9){
+    out.code='FAIL'; out.label='FAIL'; out.cls='expired';
+    const u = (reqStat/swlT)*100;
+    out.text = 'Required '+(loads.off?'static ':'')+certSwlFmtT(reqStat)+' exceeds SWL '+certSwlFmtT(swlT)+' ('+u.toFixed(1)+'%) — '+basis+'.'+(loads.off?' Dynamic required '+certSwlFmtT(reqDyn)+'.':'');
+    return out;
+  }
+  if(loads.off && !loads.dafVerified){
+    out.code='REVIEW'; out.label='REVIEW REQUIRED'; out.cls='due7';
+    out.utilText = out.utilText+' (assumed DAF)';
+    out.text = 'REVIEW REQUIRED — DAF not verified; required '+certSwlFmtT(req)+' is based on assumed / unverified DAF '+loads.daf.toFixed(2)+(loads.isMin?' (minimum 1.33)':'')+'. SWL '+certSwlFmtT(swlT)+' ('+out.util.toFixed(1)+'%) — '+basis+'. Not an automatic pass or fail.';
+    return out;
+  }
+  if(req > swlT+1e-9){
+    out.code='FAIL'; out.label='FAIL'; out.cls='expired';
+    out.text = 'Required '+certSwlFmtT(req)+' exceeds SWL '+certSwlFmtT(swlT)+' ('+out.utilText+') — '+basis+'.';
+    return out;
+  }
+  if(out.util > CERT_SWL_WARN){
+    out.code='WARN'; out.label='WARNING'; out.cls='due30';
+    out.text = 'Utilisation '+out.utilText+' (over 90%) — required '+certSwlFmtT(req)+' vs SWL '+certSwlFmtT(swlT)+' — '+basis+'.';
+    return out;
+  }
+  out.code='OK'; out.label='OK'; out.cls='valid';
+  out.text = 'Required '+certSwlFmtT(req)+' ≤ SWL '+certSwlFmtT(swlT)+' ('+out.utilText+') — '+basis+'.';
+  return out;
+}
+function loadOr(loads){ return (loads.load||0)>0; }
+function certCraneSwlCheck(item, swlT, loads, out){
+  const method = plan.dynMethod || 'HsChart';
+  const useChart = (plan.liftEnv==='Offshore' && method==='HsChart' && (parseFloat(plan.chartSwl)||0)>0);
+  const capUsed = useChart ? parseFloat(plan.chartSwl) : (plan.craneCap||0);
+  const capLabel = useChart ? 'OEM Hs-chart SWL' : 'crane capacity';
+  out.carry = 'crane'; out.basis = 'consistency with '+capLabel+' (Crane Capacity already checks hook load)';
+  if(!(capUsed>0)){
+    out.code='INCOMPLETE'; out.label='INCOMPLETE'; out.cls='due30';
+    out.text='Crane capacity not entered — cannot compare the certificate SWL.';
+    return out;
+  }
+  const abs = Math.abs(swlT-capUsed);
+  if(abs<=0.01 || abs/Math.max(swlT,capUsed)<=0.005){
+    out.code='SKIP'; out.label='OK'; out.cls='valid';
+    out.required=null; out.requiredText='n/a (see Crane Capacity)'; out.util=null; out.utilText='—';
+    out.text='Certificate SWL '+certSwlFmtT(swlT)+' is consistent with the '+capLabel+' '+certSwlFmtT(capUsed)+' already checked under Crane Capacity.';
+    return out;
+  }
+  out.required = capUsed;
+  out.requiredText = certSwlFmtT(capUsed)+' ('+capLabel+' used in this plan)';
+  out.util = (capUsed/swlT)*100;
+  out.utilText = out.util.toFixed(1)+'%';
+  if(swlT+1e-9 < capUsed){
+    out.code='FAIL'; out.label='FAIL'; out.cls='expired';
+    out.text='Certificate SWL '+certSwlFmtT(swlT)+' is lower than the '+capLabel+' '+certSwlFmtT(capUsed)+' used in this plan. The plan is using a higher capacity than the certified SWL.';
+    return out;
+  }
+  out.code='WARN'; out.label='WARNING'; out.cls='due30';
+  out.text='Certificate SWL '+certSwlFmtT(swlT)+' differs from the '+capLabel+' '+certSwlFmtT(capUsed)+' used in this plan (the plan figure is lower). Confirm the correct rating.';
+  return out;
+}
+function certSwlAll(){
+  if(!certAllowed()) return [];
+  return certPlanSel().map(r=>{ const c=certSwlCheck(r.item, r.role); c.st=r.st; c.removed=r.removed; return c; });
+}
+function certSwlBadge(c){ return '<span class="cert-badge cb-'+c.cls+'">'+htmlEsc(c.label)+'</span>'; }
+function certSwlLineHtml(c){
+  if(!c) return '';
+  const bits = [];
+  if(c.requiredText && c.requiredText!=='—') bits.push('Required <b>'+htmlEsc(c.requiredText)+'</b>');
+  if(c.utilText && c.utilText!=='—') bits.push('Util <b>'+htmlEsc(c.utilText)+'</b>');
+  return '<div class="cert-swl-line">'+certSwlBadge(c)+(bits.length?' <span>'+bits.join(' · ')+'</span>':'')+'<small>'+htmlEsc(c.text)+'</small></div>';
+}
+function certCarrySelectHtml(item){
+  if(!certCarryAmbiguous(item.type)) return '';
+  const cur = certCarryOf(item);
+  return '<div class="cert-carry" onclick="event.preventDefault(); event.stopPropagation();"><label>This item carries <select data-cert-carry="'+htmlEsc(item.id)+'" onchange="certSetCarry(\''+item.id+'\', this.value)"><option value="leg"'+(cur==='leg'?' selected':'')+'>one sling leg (tension + angle)</option><option value="total"'+(cur==='total'?' selected':'')+'>total hook load</option></select></label></div>';
+}
+function certRefreshSwlUi(){
+  if(typeof renderCertPickers!=='function') return;
+  const v = document.querySelector('.view.active');
+  if(v && (v.id==='view-rigging'||v.id==='view-crane'||v.id==='view-equipment')) renderCertPickers();
+}
+
 function certCheckerFlags(addFlag){
   if(!certAllowed()) return;
   certPlanSel().forEach(r=>{
@@ -3617,22 +3859,40 @@ function certCheckerFlags(addFlag){
     else if(st.code==='DUE30') addFlag('Equipment Register','warning','Certificate due within 30 days — '+who+', expiry '+i.expiry+' ('+st.days+' days).');
     else if(st.code==='NODATE') addFlag('Equipment Register','warning','No expiry date recorded for '+who+' — certificate validity cannot be confirmed.');
     if(r.removed) addFlag('Equipment Register','warning',who+' is no longer in the Certificate Register — status is from the last saved copy.');
+    const c = certSwlCheck(i, r.role);
+    const head = 'SWL check — '+who+': ';
+    if(c.code==='FAIL') addFlag('Equipment Register','blocking',head+c.text);
+    else if(c.code==='REVIEW') addFlag('Equipment Register','review',head+c.text);
+    else if(c.code==='WARN') addFlag('Equipment Register','warning',head+c.text);
+    else if(c.code==='NOSWL') addFlag('Equipment Register','warning',head+'SWL not entered.');
+    else if(c.code==='INCOMPLETE') addFlag('Equipment Register','incomplete',head+c.text);
+    else if(c.code==='SKIP'||c.code==='OK') addFlag('Equipment Register','info',head+c.text);
   });
 }
 function certReportHtml(){
   if(!certAllowed()) return '';
-  const sel = certPlanSel(); if(!sel.length) return '';
+  const sel = certSwlAll(); if(!sel.length) return '';
   const e = htmlEsc;
-  const rows = sel.map(r=>{ const i = r.item, st = r.st;
-    const cls = st.code==='EXPIRED' ? ' class="rp-exp"' : (st.code==='DUE7'||st.code==='DUE30'||st.code==='NODATE' ? ' class="rp-due"' : '');
-    return '<tr'+cls+'><td>'+e(i.tag||'—')+'</td><td>'+e(r.role)+' — '+e(i.desc||certTypeLabel(i.type))+'<br><small>'+e(certTypeLabel(i.type))+(i.maker?' · '+e(i.maker):'')+'</small></td><td>'+e(certSwlText(i))+'</td><td>'+e(i.certNo||'—')+'<br><small>'+e(i.body||'')+'</small></td><td>'+e(i.exam||'—')+'</td><td>'+e(i.expiry||'—')+'</td><td><b>'+e(st.label)+'</b><br><small>'+e(st.text)+'</small></td></tr>'; }).join('');
+  const rows = sel.map(c=>{
+    const i = c.item, st = c.st;
+    let cls = '';
+    if(c.code==='FAIL' || st.code==='EXPIRED') cls = ' class="rp-exp rp-swl-fail"';
+    else if(c.code==='REVIEW' || c.code==='WARN' || st.code==='DUE7' || st.code==='DUE30' || st.code==='NODATE') cls = ' class="rp-due rp-swl-rev"';
+    const reqCell = c.code==='SKIP' ? 'n/a' : (c.required!=null ? certSwlFmtT(c.required) : '—');
+    const utilCell = c.util==null ? '—' : (c.util.toFixed(1)+'%'+(c.code==='REVIEW'?'*':''));
+    return '<tr'+cls+'><td>'+e(i.tag||'—')+'</td><td>'+e(c.role)+' — '+e(i.desc||certTypeLabel(i.type))+'<br><small>'+e(certTypeLabel(i.type))+(i.maker?' · '+e(i.maker):'')+'</small></td><td>'+e(certSwlText(i))+'</td><td>'+e(reqCell)+'</td><td>'+e(utilCell)+'</td><td><span style="white-space:nowrap">'+e(i.certNo||'—')+'</span><br><small>'+e(i.body||'')+'</small></td><td>'+e(i.exam||'—')+'</td><td>'+e(i.expiry||'—')+'</td><td><b>'+e(st.label)+'</b><br><small>'+e(st.text)+'</small></td><td><b>'+e(c.label)+'</b></td></tr>';
+  }).join('');
   const bad = sel.filter(r=>r.st.code==='EXPIRED').length;
+  const fail = sel.filter(r=>r.code==='FAIL').length;
+  const rev = sel.filter(r=>r.code==='REVIEW').length;
+  const noteBits = [];
+  if(bad) noteBits.push('<b style="color:#9b1c1c">'+bad+' item(s) have an EXPIRED certificate — do not use them for this lift.</b>');
+  if(fail) noteBits.push('<b style="color:#9b1c1c">'+fail+' item(s) fail the SWL / required-WLL check.</b>');
+  if(rev) noteBits.push('<b>REVIEW REQUIRED — '+rev+' item(s) use an unverified DAF; the required load is not an automatic pass or fail.</b>');
   return '<div class="rp-subh">Certified gear selected from the Certificate Register</div>'
-    + '<table class="rp-table rp-cert"><thead><tr><th>Tag</th><th>Item</th><th>SWL / WLL</th><th>Cert no. / issuer</th><th>Examined</th><th>Expiry</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table>'
-    + '<p class="rp-note">Status as at '+e(certIso(certToday()))+'. '+(bad ? '<b style="color:#9b1c1c">'+bad+' item(s) have an EXPIRED certificate — do not use them for this lift.</b> ' : '')+'Certificates are held on the planner\'s device; the AP must see the originals.</p>';
+    + '<table class="rp-table rp-cert"><thead><tr><th>Tag</th><th>Item</th><th>SWL / WLL</th><th>Required</th><th>Util%</th><th>Cert no. / issuer</th><th>Examined</th><th>Expiry</th><th>Cert status</th><th>SWL check</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    + '<p class="rp-note">Status as at '+e(certIso(certToday()))+'. Required loads use the plan\'s rigging calculation (leg tension, angle, load-share and, for offshore, the rigging DAF). '+(rev?'* Utilisation marked with an asterisk is based on an assumed / unverified DAF and is not an automatic pass or fail. ':'')+(noteBits.join(' ')||'')+' Certificates are held on the planner\'s device; the AP must see the originals.</p>';
 }
-
-/* ---------- backup / restore (register + certificate files) ---------- */
 function certBlobToDataUrl(b){ return new Promise((res,rej)=>{ const r = new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(b); }); }
 async function certBuildBackup(){
   const items = certLoad(); const files = [];

@@ -1,6 +1,6 @@
 /* JMR LiftPlan service worker: network-first for the app page (always get the
    latest fixes when online), cached copy when offline (offshore). */
-const CACHE = 'jmr-liftplan-v2.7';
+const CACHE = 'jmr-liftplan-v2.8';
 const CORE = ['./', './index.html', './manifest.json', './favicon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
