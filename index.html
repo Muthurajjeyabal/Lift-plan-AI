@@ -314,7 +314,7 @@ tr:hover td{background:var(--panel-2);}
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v2.2</div>
+          <div class="brand-sub">Pro • v2.3</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -333,7 +333,7 @@ tr:hover td{background:var(--panel-2);}
     <div class="nav-item" data-view="newplan"><span class="num">01</span><span class="label" data-i18n="nav.newplan">General Information</span></div>
     <div class="nav-item" data-view="crane"><span class="num">02</span><span class="label" data-i18n="nav.crane">Crane Capacity</span></div>
     <div class="nav-item" data-view="rigging"><span class="num">03</span><span class="label" data-i18n="nav.rigging">Rigging &amp; Slings</span></div>
-    <div class="nav-item" data-view="offshore"><span class="num">04</span><span class="label" data-i18n="nav.offshore">Offshore / Ground</span></div>
+    <div class="nav-item" data-view="offshore"><span class="num">04</span><span class="label" id="navOffshoreLabel" data-i18n="nav.offshore">Ground Bearing</span></div>
     <div class="nav-item" data-view="risk"><span class="num">05</span><span class="label" data-i18n="nav.risk">Risk Assessment</span></div>
     <div class="nav-item" data-view="equipment"><span class="num">06</span><span class="label" data-i18n="nav.equipment">Equipment Register</span></div>
     <div class="nav-item" data-view="checker"><span class="num">07</span><span class="label" data-i18n="nav.checker">Safety Checker</span></div>
@@ -410,10 +410,10 @@ tr:hover td{background:var(--panel-2);}
       <div class="panel">
         <div class="panel-title" data-i18n="gi.title">General Information</div>
         <div class="grid">
-          <div class="field"><label data-i18n="gi.env">Lift Environment *</label>
+          <div class="field"><label data-i18n="gi.env">Lift Type *</label>
             <select id="f_liftEnv" onchange="onEnvChange()">
-              <option value="Onshore">Onshore / Land / Shipyard</option>
-              <option value="Offshore">Offshore (Platform / Vessel)</option>
+              <option value="Onshore" data-i18n="gi.envStatic">Static lift (onshore)</option>
+              <option value="Offshore" data-i18n="gi.envDynamic">Dynamic lift (offshore)</option>
             </select>
           </div>
           <div class="field"><label data-i18n="gi.planNo">Lift Plan Number *</label><input id="f_planNo" oninput="sync(); validateNewplan(); scheduleAutoSave();"><div class="field-error" id="err_planNo">Required</div></div>
@@ -427,7 +427,7 @@ tr:hover td{background:var(--panel-2);}
           <textarea id="f_workDescription" rows="2" placeholder='e.g. "Install 40T Separator on Production Deck."' oninput="sync(); validateNewplan(); scheduleAutoSave();"></textarea>
           <div class="field-error" id="err_workDescription">Required — feeds JSA / Method Statement</div>
         </div>
-        <div class="status-line info" style="margin-top:12px;" id="envNote" data-i18n="gi.envNote">Onshore selected — Crane Type auto-set to Mobile Crane.</div>
+        <div class="status-line info" style="margin-top:12px;" id="envNote" data-i18n="gi.envNoteStatic">Static lift (onshore) — no DAF. Section 04 is Ground Bearing.</div>
       </div>
 
       <div class="panel">
@@ -479,7 +479,7 @@ tr:hover td{background:var(--panel-2);}
       <div class="panel">
         <div class="panel-title" data-i18n="cr.title">Crane Selection</div>
         <div class="grid">
-          <div class="field"><label data-i18n="cr.type">Crane Type (auto by Environment)</label>
+          <div class="field"><label data-i18n="cr.type">Crane Type (auto by Lift Type)</label>
             <select id="f_craneType" disabled></select>
           </div>
           <div class="field"><label data-i18n="cr.model">Crane Make &amp; Model</label><input id="f_craneModel" oninput="sync(); scheduleAutoSave();"></div>
@@ -504,7 +504,7 @@ tr:hover td{background:var(--panel-2);}
             <div class="row"><span>Capacity at Radius</span><span id="roCap">0.00 t</span></div>
             <div class="row" id="rowOnshorePct"><span>Utilisation %</span><span id="roPct">0%</span></div>
             <div class="row" id="rowOnshoreCat"><span>Result</span><span id="roCategory">—</span></div>
-            <div class="row daf-row" style="display:none;"><span>Static Utilization</span><span id="roStaticPct">—</span></div>
+            <div class="row daf-row" id="rowStaticUtil" style="display:none;"><span>Static Utilization</span><span id="roStaticPct">—</span></div>
             <div class="row daf-row" style="display:none;"><span id="lblAssumedDaf">Assumed DAF</span><span id="roAssumedDaf">—</span></div>
             <div class="row daf-row" style="display:none;"><span>Dynamic Utilization</span><span id="roDynPct">—</span></div>
             <div class="row daf-row" style="display:none;"><span>Dynamic Status</span><span id="roDynStatus">—</span></div>
@@ -593,7 +593,7 @@ tr:hover td{background:var(--panel-2);}
         </div>
       </div>
       <div class="btn-row">
-        <button class="btn" id="nextBtn_rigging" onclick="goNext('rigging','offshore')" data-i18n="btn.nextOff">Next: Offshore / Ground →</button>
+        <button class="btn" id="nextBtn_rigging" onclick="goNext('rigging','offshore')" data-i18n="btn.nextOff" id="nextBtnOffLabel">Next: Ground Bearing →</button>
         <span class="next-error" id="nextErr_rigging"></span>
       </div>
     </div>
@@ -637,16 +637,16 @@ tr:hover td{background:var(--panel-2);}
             <div class="field"><label>Source / reference *</label><input id="f_dafSource" placeholder="e.g. crane OEM dynamic chart / engineer calc ref" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
             <div class="field"><label>Verified by (name) *</label><input id="f_dafVerifiedBy" placeholder="Engineer / Appointed Person name" oninput="sync(); calcOffshore(); scheduleAutoSave();"></div>
           </div>
-          <div class="status-line info" style="margin-top:10px;font-size:11.5px;">A DAF is an <b>estimate</b> until an engineer or Appointed Person verifies it against the crane OEM dynamic chart or a project calculation. An unverified DAF is never used for automatic PASS/FAIL.</div>
+          <div class="status-line info" style="margin-top:10px;font-size:11.5px;">A DAF is an <b>estimate</b> until an engineer or Appointed Person verifies it against the crane OEM dynamic chart or a project calculation. An unverified DAF does not produce an automatic PASS — the result is REVIEW REQUIRED until an engineer/AP verifies the DAF.</div>
         </div>
         <div class="panel">
           <div class="panel-title" data-i18n="of.dyn">Dynamic Lift Load &amp; Weather Window</div>
           <div class="readout-list">
             <div class="row"><span>Relative velocity Vr</span><span id="roVr">—</span></div>
             <div class="row"><span>Dynamic coefficient Cv (DAF)</span><span id="roDAF">—</span></div>
-            <div class="row"><span>Total hook load (static)</span><span id="roStaticLoad">—</span></div>
+            <div class="row"><span>Total hook load (load + rigging + hook)</span><span id="roStaticLoad">—</span></div>
             <div class="row"><span><b>Dynamic Lift Load</b></span><span id="roDynLoad"><b>—</b></span></div>
-            <div class="row"><span>Static Utilization</span><span id="roOffStatic">—</span></div>
+            <div class="row" id="rowOffStaticUtil" style="display:none;"><span>Static Utilization</span><span id="roOffStatic">—</span></div>
             <div class="row"><span id="lblOffAssumedDaf">Assumed DAF</span><span id="roOffAssumedDaf">—</span></div>
             <div class="row"><span>Dynamic Utilization</span><span id="roOffDyn">—</span></div>
             <div class="row"><span>Dynamic Status</span><span id="roOffDynStatus">—</span></div>
@@ -1087,13 +1087,8 @@ function switchView(name){
   document.getElementById('view-'+name).classList.add('active');
   const navItem = document.querySelector('.nav-item[data-view="'+name+'"]');
   if(navItem) navItem.classList.add('active');
-  const titles = {
-    dashboard:'Dashboard', newplan:'General Information', crane:'Crane Capacity',
-    rigging:'Rigging & Slings', offshore:'Offshore / Ground Conditions', risk:'Risk Assessment',
-    equipment:'Equipment Register', checker:'Safety Checker', incidents:'Incident Library',
-    report:'Report / PDF', account:'Account / Plan'
-  };
-  document.getElementById('viewTitle').textContent = titles[name] || name;
+  document.getElementById('viewTitle').textContent = viewTitleFor(name);
+  if(typeof applyFlowLabels==='function') applyFlowLabels();
   if(name==='dashboard') renderDashboard();
   if(name==='equipment') renderEqRows();
   if(name==='incidents') renderIncRows();
@@ -1101,7 +1096,7 @@ function switchView(name){
   if(name==='report') renderReport();
   if(name==='account') updateUserUI();
   if(name==='rigging') setTimeout(initSketch, 50);
-  if(name==='offshore') setTimeout(calcGBP, 50);
+  if(name==='offshore' && !isDynamic()) setTimeout(calcGBP, 50);
 }
 document.querySelectorAll('.nav-item').forEach(n=>n.addEventListener('click',()=>switchView(n.dataset.view)));
 
@@ -1162,9 +1157,9 @@ function loadFormFromPlan(){
   setVal('f_dafVerifiedBy', plan.dafVerifiedBy||'');
   if(typeof toggleDafVerifiedFields==='function') toggleDafVerifiedFields();
   ['slingWLL','shackleWLL','masterLinkWLL'].forEach(k=>setVal('f_'+k, plan[k]||''));
-  onEnvChange();
+  commitLiftType(plan.liftEnv||'Onshore', false);
   renderRiskRows(); renderEqRows();
-  calcCrane(); calcSling(); calcOffshore(); calcCOG(); calcGBP();
+  calcCrane(); calcSling(); calcOffshore(); calcCOG(); if(isStatic()) calcGBP();
   setTimeout(()=>{ initSketch(); }, 100);
   validateNewplan(); validateCrane(); validateRigging(); validateOffshore(); validateRisk(); validateEquipment();
 }
@@ -1233,30 +1228,115 @@ function duplicatePlan(id){
 /* ===================== ENVIRONMENT ===================== */
 const CRANE_TYPES_OFFSHORE = ['Offshore Pedestal Crane'];
 const CRANE_TYPES_ONSHORE = ['Mobile Crane','Crawler Crane','Tower Crane','Gantry / Overhead Crane'];
-function onEnvChange(){
-  const env = document.getElementById('f_liftEnv').value;
-  plan.liftEnv = env;
+function isDynamic(){ return (plan.liftEnv||'Onshore') === 'Offshore'; }
+function isStatic(){ return !isDynamic(); }
+function tFlow(key, fallback){
+  const code = (typeof currentLang==='function' && currentLang()) || 'en';
+  if(typeof i18n!=='undefined' && i18n[code] && i18n[code][key]) return i18n[code][key];
+  if(typeof i18n!=='undefined' && i18n.en && i18n.en[key]) return i18n.en[key];
+  return fallback || key;
+}
+function viewTitleFor(name){
+  const titles = {
+    dashboard: tFlow('nav.dashboard','Dashboard'),
+    newplan: tFlow('nav.newplan','General Information'),
+    crane: tFlow('nav.crane','Crane Capacity'),
+    rigging: tFlow('nav.rigging','Rigging & Slings'),
+    offshore: isDynamic() ? tFlow('nav.offshore','Sea State & DAF') : tFlow('nav.ground','Ground Bearing'),
+    risk: tFlow('nav.risk','Risk Assessment'),
+    equipment: tFlow('nav.equipment','Equipment Register'),
+    checker: tFlow('nav.checker','Safety Checker'),
+    incidents: tFlow('nav.incidents','Incident Library'),
+    report: tFlow('nav.report','Report / PDF'),
+    account: tFlow('nav.account','Account / Plan')
+  };
+  return titles[name] || name;
+}
+function applyFlowLabels(){
+  const dyn = isDynamic();
+  const nav = document.getElementById('navOffshoreLabel');
+  if(nav) nav.textContent = dyn ? tFlow('nav.offshore','Sea State & DAF') : tFlow('nav.ground','Ground Bearing');
+  const next = document.getElementById('nextBtn_rigging') || document.getElementById('nextBtnOffLabel');
+  if(next) next.textContent = dyn ? tFlow('btn.nextOff','Next: Sea State & DAF →') : tFlow('btn.nextGround','Next: Ground Bearing →');
+  const optS = document.querySelector('#f_liftEnv option[value="Onshore"]');
+  const optD = document.querySelector('#f_liftEnv option[value="Offshore"]');
+  if(optS) optS.textContent = tFlow('gi.envStatic','Static lift (onshore)');
+  if(optD) optD.textContent = tFlow('gi.envDynamic','Dynamic lift (offshore)');
+  const note = document.getElementById('envNote');
+  if(note){
+    note.className = 'status-line info';
+    note.textContent = dyn ? tFlow('gi.envNoteDynamic','Dynamic lift (offshore) — sea state and DAF. No ground bearing.')
+                           : tFlow('gi.envNoteStatic','Static lift (onshore) — no DAF. Section 04 is Ground Bearing.');
+  }
+  const cap = document.querySelector('.gauge-caption');
+  if(cap) cap.textContent = dyn ? 'Dynamic util.' : 'Utilisation';
+  const vt = document.getElementById('viewTitle');
+  if(vt){
+    const active = document.querySelector('.view.active');
+    const name = active && active.id ? active.id.replace(/^view-/,'') : '';
+    if(name) vt.textContent = viewTitleFor(name);
+  }
+}
+function applyFlowVisibility(){
+  const dyn = isDynamic();
   const off = document.getElementById('offshoreFields');
   const on = document.getElementById('onshoreFields');
-  const note = document.getElementById('envNote');
-  const craneSel = document.getElementById('f_craneType');
-  craneSel.innerHTML = '';
-  if(env === 'Offshore'){
-    off.style.display = 'block'; on.style.display = 'none';
-    CRANE_TYPES_OFFSHORE.forEach(t=>{ const o=document.createElement('option'); o.textContent=t; craneSel.appendChild(o); });
-    plan.craneType = 'Offshore Pedestal Crane';
-    note.className = 'status-line info';
-    note.textContent = 'Offshore selected — Crane Type set to Offshore Pedestal Crane. Section 04 shows sea state / wave / wind / DAF.';
-  } else {
-    off.style.display = 'none'; on.style.display = 'block';
-    CRANE_TYPES_ONSHORE.forEach(t=>{ const o=document.createElement('option'); o.textContent=t; craneSel.appendChild(o); });
-    plan.craneType = 'Mobile Crane';
-    note.className = 'status-line info';
-    note.textContent = 'Onshore selected — Crane Type set to Mobile Crane. Section 04 shows ground / utilities / overhead lines.';
-  }
-  craneSel.value = plan.craneType;
-  calcOffshore(); calcOnshoreCheck(); validateOffshore();
+  if(off) off.style.display = dyn ? 'block' : 'none';
+  if(on) on.style.display = dyn ? 'none' : 'block';
+  ['rowOnshorePct','rowOnshoreCat'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display = dyn ? 'none' : 'flex'; });
+  document.querySelectorAll('.daf-row').forEach(el=>{ el.style.display = dyn ? 'flex' : 'none'; });
+  const hideStaticUtil = document.getElementById('rowStaticUtil');
+  if(hideStaticUtil) hideStaticUtil.style.display = 'none';
+  const hideOffStatic = document.getElementById('rowOffStaticUtil');
+  if(hideOffStatic) hideOffStatic.style.display = 'none';
+  const showDynSling = (id)=>{ const el=document.getElementById(id); if(el) el.style.display = dyn ? 'flex' : 'none'; };
+  showDynSling('rowTensionDyn'); showDynSling('rowReqWLLDyn');
+  applyFlowLabels();
 }
+function fillCraneTypeList(keepCurrent){
+  const craneSel = document.getElementById('f_craneType');
+  if(!craneSel) return;
+  const list = isDynamic() ? CRANE_TYPES_OFFSHORE : CRANE_TYPES_ONSHORE;
+  const prev = keepCurrent ? (plan.craneType || craneSel.value) : (isDynamic() ? 'Offshore Pedestal Crane' : 'Mobile Crane');
+  craneSel.innerHTML = '';
+  list.forEach(t=>{ const o=document.createElement('option'); o.textContent=t; craneSel.appendChild(o); });
+  craneSel.value = list.includes(prev) ? prev : list[0];
+  plan.craneType = craneSel.value;
+}
+let _applyingEnv = false;
+function onEnvChange(){
+  if(_applyingEnv) return;
+  const wanted = document.getElementById('f_liftEnv').value;
+  if(wanted === (plan.liftEnv||'Onshore')){ applyFlowVisibility(); return; }
+  const from = plan.liftEnv||'Onshore';
+  const nz = (v)=> Number(v)>0;
+  const dirty = !!(nz(plan.loadWeight)||nz(plan.craneCap)||nz(plan.hoistSpeed)||nz(plan.craneK)||nz(plan.waveHeight)||nz(plan.padL)||nz(plan.outriggerLoad)||nz(plan.soilCap)||nz(plan.windLimit)||(plan.dafSource||'').trim()||(plan.dafVerifiedBy||'').trim());
+  const go = ()=>{
+    _applyingEnv = true;
+    document.getElementById('f_liftEnv').value = wanted;
+    commitLiftType(wanted, true);
+    _applyingEnv = false;
+  };
+  if(dirty){
+    document.getElementById('f_liftEnv').value = from;
+    const msg = wanted==='Offshore'
+      ? 'Switch to Dynamic lift (offshore)? Ground bearing will be hidden (values are kept). Sea state and DAF will be used instead. Static and dynamic results are not mixed.'
+      : 'Switch to Static lift (onshore)? Sea state and DAF will be hidden (values are kept). Ground bearing will be used instead. Static and dynamic results are not mixed.';
+    customConfirm(msg, 'Change lift type').then(ok=>{ if(ok) go(); });
+    return;
+  }
+  go();
+}
+function commitLiftType(env, resetCrane){
+  plan.liftEnv = env || 'Onshore';
+  fillCraneTypeList(!resetCrane);
+  applyFlowVisibility();
+  if(typeof calcOffshore==='function') calcOffshore();
+  if(typeof calcOnshoreCheck==='function') calcOnshoreCheck();
+  if(typeof validateOffshore==='function') validateOffshore();
+  if(typeof scheduleAutoSave==='function') scheduleAutoSave();
+}
+
 
 /* ===================== CALCULATIONS ===================== */
 /* ----- Offshore dynamic coefficient: API Spec 2C (Offshore Pedestal-mounted Cranes), Eq. 4.1 + Table 2 -----
@@ -1297,10 +1377,10 @@ function utilBand(pct){
 }
 function currentLang(){ return (document.getElementById('langSelect')&&document.getElementById('langSelect').value) || 'en'; }
 const I18N_DAF = {
-  en:{ notVer:'Not Verified (estimate)', ver:'Verified', review:'REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift.', assumed:'Assumed DAF', verified:'Verified DAF', autoNV:'Automatic result (static — DAF not verified)', autoV:'Automatic result (dynamic — DAF verified)', staticFail:'Static utilisation exceeds rated capacity. FAIL — do not lift.' },
-  ta:{ notVer:'சரிபார்க்கப்படவில்லை (மதிப்பீடு)', ver:'சரிபார்க்கப்பட்டது', review:'மதிப்பாய்வு தேவை — DAF சரிபார்க்கப்படவில்லை; லிப்ட்டுக்கு முன் பொறியாளர் / AP உறுதி செய்ய வேண்டும்.', assumed:'கருதப்பட்ட DAF', verified:'சரிபார்க்கப்பட்ட DAF', autoNV:'தானியங்கி முடிவு (நிலை — DAF சரிபார்க்கப்படவில்லை)', autoV:'தானியங்கி முடிவு (மாறும் — DAF சரிபார்க்கப்பட்டது)', staticFail:'நிலைப் பயன்பாடு கொள்ளளவை மீறுகிறது. FAIL — தூக்க வேண்டாம்.' },
-  pt:{ notVer:'Não verificado (estimativa)', ver:'Verificado', review:'REVISÃO NECESSÁRIA — DAF não verificado; engenheiro/AP deve confirmar antes do içamento.', assumed:'DAF assumido', verified:'DAF verificado', autoNV:'Resultado automático (estático — DAF não verificado)', autoV:'Resultado automático (dinâmico — DAF verificado)', staticFail:'A utilização estática excede a capacidade. FAIL — não içar.' },
-  hi:{ notVer:'सत्यापित नहीं (अनुमान)', ver:'सत्यापित', review:'समीक्षा आवश्यक — DAF सत्यापित नहीं; लिफ्ट से पहले अभियंता/AP पुष्टि करें।', assumed:'अनुमानित DAF', verified:'सत्यापित DAF', autoNV:'स्वतः परिणाम (स्थिर — DAF सत्यापित नहीं)', autoV:'स्वतः परिणाम (गतिशील — DAF सत्यापित)', staticFail:'स्थिर उपयोग क्षमता से अधिक है। FAIL — लिफ्ट न करें.' }
+  en:{ notVer:'Not Verified (estimate)', ver:'Verified', review:'REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift.', assumed:'Assumed DAF', verified:'Verified DAF', autoNV:'Automatic result (DAF not verified)', autoV:'Automatic result (DAF verified)', staticFail:'Hook load (load + rigging + hook block) exceeds rated capacity. FAIL — do not lift.' },
+  ta:{ notVer:'சரிபார்க்கப்படவில்லை (மதிப்பீடு)', ver:'சரிபார்க்கப்பட்டது', review:'மதிப்பாய்வு தேவை — DAF சரிபார்க்கப்படவில்லை; லிப்ட்டுக்கு முன் பொறியாளர் / AP உறுதி செய்ய வேண்டும்.', assumed:'கருதப்பட்ட DAF', verified:'சரிபார்க்கப்பட்ட DAF', autoNV:'தானியங்கி முடிவு (DAF சரிபார்க்கப்படவில்லை)', autoV:'தானியங்கி முடிவு (DAF சரிபார்க்கப்பட்டது)', staticFail:'ஹூக் சுமை (சுமை + ரிக்கிங் + ஹூக்) கொள்ளளவை மீறுகிறது. FAIL — தூக்க வேண்டாம்.' },
+  pt:{ notVer:'Não verificado (estimativa)', ver:'Verificado', review:'REVISÃO NECESSÁRIA — DAF não verificado; engenheiro/AP deve confirmar antes do içamento.', assumed:'DAF assumido', verified:'DAF verificado', autoNV:'Resultado automático (DAF não verificado)', autoV:'Resultado automático (DAF verificado)', staticFail:'A carga no gancho (carga + acessórios + moitão) excede a capacidade. FAIL — não içar.' },
+  hi:{ notVer:'सत्यापित नहीं (अनुमान)', ver:'सत्यापित', review:'समीक्षा आवश्यक — DAF सत्यापित नहीं; लिफ्ट से पहले अभियंता/AP पुष्टि करें।', assumed:'अनुमानित DAF', verified:'सत्यापित DAF', autoNV:'स्वतः परिणाम (DAF सत्यापित नहीं)', autoV:'स्वतः परिणाम (DAF सत्यापित)', staticFail:'हुक भार (लोड + रिगिंग + हुक) क्षमता से अधिक है। FAIL — लिफ्ट न करें.' }
 };
 function txDaf(k){ const pack=I18N_DAF[currentLang()]||I18N_DAF.en; return pack[k]||I18N_DAF.en[k]; }
 function toggleDafVerifiedFields(){
@@ -1358,29 +1438,36 @@ function calcCrane(){
   const pctDyn = cap>0 ? ((total * daf)/cap)*100 : 0;
   const staticBand = cap>0 ? utilBand(pctStatic) : utilBand(0);
   const dynBand = cap>0 ? utilBand(res.dafApplies ? pctDyn : pctStatic) : utilBand(0);
-  // Automatic PASS/FAIL uses STATIC unless DAF is Verified (then dynamic governs).
-  // Static >100% is always a hard FAIL. Incomplete 1.33 case is Not Verified.
-  const review = !!(res.off && res.dafApplies && !res.verified && cap>0 && dynBand.rank > staticBand.rank && staticBand.auto!=='FAIL');
-  let autoPct, autoBand, cat, statusClass, statusText;
+  // Static flow: no DAF. Dynamic flow: main figure is dynamic utilisation.
+  // Hook load (load+rigging+hook) > capacity is always a hard FAIL.
+  // Unverified DAF (including the 1.33 minimum) → REVIEW REQUIRED, never automatic PASS.
+  let autoPct, autoBand, cat, statusClass, statusText, review=false;
   if(cap===0){ autoPct=0; autoBand=utilBand(0); cat='—'; statusClass='warn'; statusText='Crane Capacity required.'; }
-  else if(staticBand.auto==='FAIL'){
-    autoPct=pctStatic; autoBand=staticBand; cat='FAIL'; statusClass='bad'; statusText=txDaf('staticFail')+' ('+pctStatic.toFixed(1)+'%).';
-  } else if(res.off && res.dafApplies && res.verified){
-    autoPct=pctDyn; autoBand=dynBand; cat=dynBand.auto; statusClass=dynBand.cls; statusText=dynBand.text+' (Dynamic: '+total.toFixed(2)+' t × verified DAF '+daf.toFixed(2)+' = '+(total*daf).toFixed(2)+' t.)';
-  } else {
+  else if(!res.off){
     autoPct=pctStatic; autoBand=staticBand; cat=staticBand.auto; statusClass=staticBand.cls; statusText=staticBand.text;
-    if(review){ cat='REVIEW REQUIRED'; statusClass='warn'; statusText=txDaf('review')+' Static '+pctStatic.toFixed(1)+'% ('+staticBand.auto+'). Dynamic '+pctDyn.toFixed(1)+'% ('+dynBand.code+') with '+(res.complete?'assumed':'minimum')+' DAF '+daf.toFixed(2)+'.'; }
+  } else if(staticBand.auto==='FAIL'){
+    autoPct=pctStatic; autoBand=staticBand; cat='FAIL'; statusClass='bad';
+    statusText=txDaf('staticFail')+' Hook load '+total.toFixed(2)+' t > capacity '+cap.toFixed(2)+' t ('+pctStatic.toFixed(1)+'%).';
+  } else if(!res.dafApplies){
+    autoPct=pctStatic; autoBand=staticBand; cat=staticBand.auto; statusClass=staticBand.cls;
+    statusText=staticBand.text+' Capacity is already an offshore dynamic chart value — DAF is not applied again.';
+  } else if(res.verified){
+    autoPct=pctDyn; autoBand=dynBand; cat=dynBand.auto; statusClass=dynBand.cls;
+    statusText=dynBand.text+' (Dynamic: '+total.toFixed(2)+' t × verified DAF '+daf.toFixed(2)+' = '+(total*daf).toFixed(2)+' t.)';
+  } else {
+    autoPct=pctDyn; autoBand=dynBand; cat='REVIEW REQUIRED'; statusClass='warn'; review=true;
+    statusText=txDaf('review')+' Dynamic utilisation '+pctDyn.toFixed(1)+'% ('+dynBand.code+') with '+(res.complete?'assumed':'minimum')+' DAF '+daf.toFixed(2)+'. Hook load '+total.toFixed(2)+' t is within capacity ('+pctStatic.toFixed(1)+'%).';
   }
   plan.totalLiftWeight = total;
-  plan.daf = daf; plan.dafAssumed = assumed; plan.dafInfo = info;
-  plan.dafComplete = res.complete; plan.dafIsVerified = res.verified;
+  plan.daf = res.off ? daf : 1; plan.dafAssumed = res.off ? assumed : 1; plan.dafInfo = res.off ? info : null;
+  plan.dafComplete = res.off ? res.complete : true; plan.dafIsVerified = !!(res.off && res.verified);
   plan.dafReviewRequired = review;
-  plan.dynamicLoad = total * daf;
+  plan.dynamicLoad = res.off ? total * daf : total;
   plan.utilStatic = pctStatic; plan.utilDynamic = res.off ? pctDyn : pctStatic;
   plan.dynStatus = res.off ? dynBand.code : '';
   plan.utilization = autoPct;
   plan.category = cat;
-  plan.remainingCapacity = cap>0 ? (cap - (res.verified && res.dafApplies ? total*daf : total)) : 0;
+  plan.remainingCapacity = cap>0 ? (cap - (res.off && res.verified && res.dafApplies ? total*daf : total)) : 0;
 
   document.getElementById('roLoadW').textContent = load.toFixed(2)+' t';
   document.getElementById('roRigW').textContent = rig.toFixed(2)+' t';
@@ -1395,9 +1482,9 @@ function calcCrane(){
   document.getElementById('gaugeNeedle').style.transform = 'translateX(-50%) rotate('+(-90 + gaugePct/100*180)+'deg)';
   const st = document.getElementById('craneStatus'); st.className='status-line '+statusClass; st.textContent=statusText;
 
-  const onshoreRows = ['rowOnshorePct','rowOnshoreCat'];
-  onshoreRows.forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display = res.off ? 'none' : 'flex'; });
-  document.querySelectorAll('.daf-row').forEach(el=>{ el.style.display = res.off ? 'flex' : 'none'; });
+  if(typeof applyFlowVisibility==='function') applyFlowVisibility();
+  const roOnPct = document.getElementById('roPct');
+  if(roOnPct) roOnPct.textContent = autoPct.toFixed(1)+'%';
 
   if(res.off){
     const dafLabel = res.verified ? txDaf('verified') : txDaf('assumed');
@@ -1430,18 +1517,18 @@ function calcCrane(){
         ds.textContent='DAF verified at '+daf.toFixed(3)+(res.entered>1?' (entered, overrides API 2C '+assumed.toFixed(3)+')':' (API 2C Cv accepted)')+' — source: '+(res.src||'—')+', by '+(res.by||'—')+'. Dynamic utilisation governs the automatic result.';
       } else if(!res.complete){
         ds.className='status-line warn';
-        ds.textContent='DAF not verified. API 2C inputs incomplete — enter '+info.missing.join(', ')+'. Only the minimum 1.33 is shown as an assumed DAF; it does not drive automatic PASS/FAIL.';
+        ds.textContent='DAF not verified. API 2C inputs incomplete — enter '+info.missing.join(', ')+'. Only the minimum 1.33 is shown as an assumed DAF. Automatic result is REVIEW REQUIRED, not PASS.';
       } else if(wantIncompleteVerifiedHint(res)){
         ds.className='status-line warn';
         ds.textContent='Verified cannot be set until source, verified-by name, and (if API 2C is incomplete) a verified DAF value are entered. Treated as Not Verified.';
       } else {
         ds.className='status-line warn';
-        ds.textContent='Assumed DAF (API 2C estimate) Cv = 1 + '+info.vr.toFixed(2)+' × √('+info.K.toFixed(0)+' / (9.81 × '+info.W.toFixed(1)+')) = '+info.raw.toFixed(3)+' → '+daf.toFixed(3)+(info.floored?' (floor 1.33)':'')+'. Not verified — automatic result uses static utilisation only.';
+        ds.textContent='Assumed DAF (API 2C estimate) Cv = 1 + '+info.vr.toFixed(2)+' × √('+info.K.toFixed(0)+' / (9.81 × '+info.W.toFixed(1)+')) = '+info.raw.toFixed(3)+' → '+daf.toFixed(3)+(info.floored?' (floor 1.33)':'')+'. Not verified — automatic result is REVIEW REQUIRED until an engineer/AP verifies the DAF.';
       }
     }
   }
   validateCrane();
-  if(typeof calcGBP==='function') calcGBP();
+  if(typeof calcGBP==='function' && isStatic()) calcGBP();
   if(typeof calcSling==='function' && document.getElementById('f_legs')) calcSling();
 }
 function wantIncompleteVerifiedHint(res){
@@ -1584,16 +1671,16 @@ function calcSling(){
     const slingType = document.getElementById('f_slingType')?.value || plan.slingType || 'Wire Rope';
     plan.slingType = slingType;
     setTxt('roTakeSlingType', slingType);
-    setTxt('roTakeTension', 'static '+tStat.toFixed(2)+' t'+(off?' · dynamic '+tDyn.toFixed(2)+' t':''));
+    setTxt('roTakeTension', (off ? ('hook-load '+tStat.toFixed(2)+' t · dynamic '+tDyn.toFixed(2)+' t') : (tStat.toFixed(2)+' t')));
     const roStd = document.getElementById('roStdRatings');
     if(roStd) roStd.innerHTML = '<b>Suggested next standard ratings (reference only — check your actual stock):</b> Sling '+plan.stdSlingWLL+'t · Shackle '+plan.stdShackleWLL+'t · Master Link '+plan.stdMasterWLL+'t';
 
     const banner = document.getElementById('reqWLLBanner');
     if(banner){
-      if(plan._wllFail){ banner.className='status-line bad'; banner.textContent='FAIL — at least one entered WLL is below the '+(dafVerified?'verified dynamic':'static')+' required value. Use heavier rated gear.'; }
-      else if(plan._wllReview){ banner.className='status-line warn'; banner.textContent='REVIEW — static WLL is adequate, but the assumed (unverified) DAF '+dafR.toFixed(2)+' would take a required WLL above the gear you entered. Engineer/AP must confirm the DAF before the lift.'; }
+      if(plan._wllFail){ banner.className='status-line bad'; banner.textContent='FAIL — at least one entered WLL is below the '+(dafVerified?'verified dynamic':'required')+' value. Use heavier rated gear.'; }
+      else if(plan._wllReview){ banner.className='status-line warn'; banner.textContent='REVIEW — entered WLL is adequate for the hook load, but the assumed (unverified) DAF '+dafR.toFixed(2)+' would take a required WLL above the gear you entered. Engineer/AP must confirm the DAF before the lift.'; }
       else if(plan._wllMissing){ banner.className='status-line warn'; banner.textContent='INCOMPLETE — enter the actual WLL of your sling, shackle and master link below to check them.'; }
-      else { banner.className='status-line ok'; banner.textContent='PASS — entered WLLs meet the '+(dafVerified?'verified dynamic':'static')+' required values.'+(off && !dafVerified?' Dynamic required WLL is shown for review only.':''); }
+      else { banner.className='status-line ok'; banner.textContent='PASS — entered WLLs meet the '+(dafVerified?'verified dynamic':'required')+' values.'+(off && !dafVerified?' Dynamic required WLL is shown for review only.':''); }
     }
     const note = document.getElementById('takeAwayNote');
     if(note){
@@ -1970,25 +2057,26 @@ function runChecker(){
   const stU = plan.utilStatic||0, dyU = plan.utilDynamic||0, dafNow = plan.daf||1;
   const autoU = plan.utilization||0;
   if(!(plan.craneCap>0)) addFlag('Crane Capacity','blocking','Crane Capacity is zero.');
-  else {
-    // Automatic check uses static unless DAF is verified. Static >100% is always a hard FAIL.
-    if(stU>100) addFlag('Crane Capacity','blocking','Static utilisation '+stU.toFixed(1)+'% exceeds capacity (FAIL).');
+  else if(!offs){
+    if(stU>100) addFlag('Crane Capacity','blocking','Utilisation '+stU.toFixed(1)+'% exceeds capacity (FAIL).');
+    else if(stU>90) addFlag('Crane Capacity','blocking','Utilisation '+stU.toFixed(1)+'% — Critical range.');
+    else if(stU>75) addFlag('Crane Capacity','warning','Utilisation '+stU.toFixed(1)+'% — Warning range.');
+  } else {
+    if(stU>100) addFlag('Crane Capacity','blocking','Hook load exceeds capacity (FAIL) — '+(plan.totalLiftWeight||0).toFixed(2)+' t vs '+(plan.craneCap||0).toFixed(2)+' t ('+stU.toFixed(1)+'%).');
     else if(plan.dafIsVerified){
-      if(autoU>100) addFlag('Crane Capacity','blocking','Verified dynamic utilisation '+autoU.toFixed(1)+'% (static '+stU.toFixed(1)+'% × DAF '+dafNow.toFixed(2)+') exceeds capacity (FAIL).');
+      if(autoU>100) addFlag('Crane Capacity','blocking','Verified dynamic utilisation '+autoU.toFixed(1)+'% (hook load '+(plan.totalLiftWeight||0).toFixed(2)+' t × DAF '+dafNow.toFixed(2)+') exceeds capacity (FAIL).');
       else if(autoU>90) addFlag('Crane Capacity','blocking','Verified dynamic utilisation '+autoU.toFixed(1)+'% — Critical range.');
       else if(autoU>75) addFlag('Crane Capacity','warning','Verified dynamic utilisation '+autoU.toFixed(1)+'% — Warning range.');
-    } else {
-      if(stU>90) addFlag('Crane Capacity','blocking','Static utilisation '+stU.toFixed(1)+'% — Critical range.');
-      else if(stU>75) addFlag('Crane Capacity','warning','Static utilisation '+stU.toFixed(1)+'% — Warning range.');
-      if(plan.dafReviewRequired) addFlag('Crane Capacity','review','REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift. Assumed DAF '+dafNow.toFixed(2)+' gives dynamic utilisation '+dyU.toFixed(1)+'% (Dynamic Status '+(plan.dynStatus||'—')+'). Automatic result uses static utilisation '+stU.toFixed(1)+'% only.');
+    } else if(plan.dafReviewRequired || !plan.dafIsVerified){
+      addFlag('Crane Capacity','review','REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift. Assumed DAF '+dafNow.toFixed(2)+' gives dynamic utilisation '+dyU.toFixed(1)+'% (Dynamic Status '+(plan.dynStatus||'—')+'). Hook load is within capacity, but the automatic result is not PASS.');
     }
+    if(!plan.dafIsVerified && !plan.dafComplete) addFlag('Crane Capacity','incomplete','DAF not verified and API 2C inputs incomplete — enter '+((plan.dafInfo&&plan.dafInfo.missing)||[]).join(', ')+'. The 1.33 minimum is shown as an assumed DAF only. Automatic result is REVIEW REQUIRED, not PASS.');
   }
-  if(offs && !plan.dafIsVerified && !plan.dafComplete) addFlag('Crane Capacity','incomplete','Offshore DAF not verified and API 2C inputs incomplete — enter '+((plan.dafInfo&&plan.dafInfo.missing)||[]).join(', ')+'. The 1.33 minimum is shown as an assumed DAF only; it does not drive automatic PASS/FAIL.');
 
   ensureCat('Rigging');
   if(plan.angleDeg===undefined) addFlag('Rigging','warning','Sling angle not calculated — enter sling length and centre distance.');
   else if(plan.angleDeg<45) addFlag('Rigging','blocking','Sling angle '+plan.angleDeg.toFixed(1)+'° below 45° minimum.');
-  else if(plan.requiredWLL>0) addFlag('Rigging','info','Required WLL (static) ≥ '+(plan.reqWLLStatic||plan.requiredWLL).toFixed(2)+' t per leg'+(offs?' · dynamic ≥ '+(plan.reqWLLDynamic||0).toFixed(2)+' t (DAF '+(plan.daf||1).toFixed(2)+(plan.dafIsVerified?' verified':' not verified')+')':'')+' ('+(plan.legsEffective||plan.legs)+' of '+plan.legs+' legs carry load).');
+  else if(plan.requiredWLL>0) addFlag('Rigging','info','Required WLL ≥ '+(plan.reqWLLStatic||plan.requiredWLL).toFixed(2)+' t per leg'+(offs?' · dynamic ≥ '+(plan.reqWLLDynamic||0).toFixed(2)+' t (DAF '+(plan.daf||1).toFixed(2)+(plan.dafIsVerified?' verified':' not verified')+')':'')+' ('+(plan.legsEffective||plan.legs)+' of '+plan.legs+' legs carry load).');
   if(plan.angleDeg!==undefined && plan.wllStatus){
     const w = plan.wllStatus, bad=[], rev=[];
     if(w.sling==='FAIL') bad.push('sling '+plan.slingWLL+' t < '+plan.requiredWLL.toFixed(2)+' t');
@@ -1997,28 +2085,29 @@ function runChecker(){
     if(w.sling==='REVIEW') rev.push('sling');
     if(w.shackle==='REVIEW') rev.push('shackle');
     if(w.master==='REVIEW') rev.push('master link');
-    if(bad.length) addFlag('Rigging','blocking','Entered WLL below '+(plan.dafIsVerified?'verified dynamic':'static')+' required: '+bad.join('; ')+'.');
-    else if(rev.length) addFlag('Rigging','review','REVIEW — static WLL is adequate for '+rev.join(', ')+', but the assumed (unverified) DAF '+(plan.daf||1).toFixed(2)+' would raise required WLL above the entered gear. Engineer/AP must confirm the DAF before the lift.');
+    if(bad.length) addFlag('Rigging','blocking','Entered WLL below '+(offs && plan.dafIsVerified?'verified dynamic':'required')+': '+bad.join('; ')+'.');
+    else if(rev.length && offs) addFlag('Rigging','review','REVIEW — entered WLL is adequate for the hook load on '+rev.join(', ')+', but the assumed (unverified) DAF '+(plan.daf||1).toFixed(2)+' would raise required WLL above the entered gear. Engineer/AP must confirm the DAF before the lift.');
     else if(plan._wllMissing) addFlag('Rigging','incomplete','Actual WLL of sling / shackle / master link not (fully) entered — rigging capacity not confirmed.');
-    else addFlag('Rigging','info','Entered WLLs meet the '+(plan.dafIsVerified?'verified dynamic':'static')+' required values.');
+    else addFlag('Rigging','info','Entered WLLs meet the '+(offs && plan.dafIsVerified?'verified dynamic':'required')+' values.');
   }
   if(plan.legs==3) addFlag('Rigging','warning','3-leg sling assumes equal leg geometry and load share; treat as 2 legs on a rigid load.');
 
-  ensureCat('Offshore / Ground Conditions');
-  if(plan.liftEnv === 'Offshore'){
-    if(plan._weatherNoGo) addFlag('Offshore / Ground Conditions','blocking','Wind exceeds operating limit — NO GO.');
-    else if(plan.weatherResult==='WARNING') addFlag('Offshore / Ground Conditions','warning','Wind within 15% of limit.');
-    else if(!plan.windLimit) addFlag('Offshore / Ground Conditions','warning','Wind limit not entered.');
+  const envCat = offs ? 'Sea State & DAF' : 'Ground Bearing';
+  ensureCat(envCat);
+  if(offs){
+    if(plan._weatherNoGo) addFlag(envCat,'blocking','Wind exceeds operating limit — NO GO.');
+    else if(plan.weatherResult==='WARNING') addFlag(envCat,'warning','Wind within 15% of limit.');
+    else if(!plan.windLimit) addFlag(envCat,'warning','Wind limit not entered.');
   } else {
-    if(plan.groundBearingOk === 'No') addFlag('Offshore / Ground Conditions','blocking','Ground bearing not confirmed.');
-    else if(!plan.groundBearingOk) addFlag('Offshore / Ground Conditions','warning','Ground bearing not yet confirmed.');
-    if(plan.undergroundChecked === 'No / Not Applicable') addFlag('Offshore / Ground Conditions','warning','Underground utilities not confirmed.');
-    if(plan.overheadLines === 'Yes') addFlag('Offshore / Ground Conditions','warning','Overhead power lines nearby.');
-    if(plan.gbpOk === false) addFlag('Offshore / Ground Conditions','blocking','Ground bearing pressure exceeds soil capacity ('+(plan.gbp||0).toFixed(2)+' > '+(plan.soilCap||0).toFixed(2)+' t/m²).');
+    if(plan.groundBearingOk === 'No') addFlag(envCat,'blocking','Ground bearing not confirmed.');
+    else if(!plan.groundBearingOk) addFlag(envCat,'warning','Ground bearing not yet confirmed.');
+    if(plan.undergroundChecked === 'No / Not Applicable') addFlag(envCat,'warning','Underground utilities not confirmed.');
+    if(plan.overheadLines === 'Yes') addFlag(envCat,'warning','Overhead power lines nearby.');
+    if(plan.gbpOk === false) addFlag(envCat,'blocking','Ground bearing pressure exceeds soil capacity ('+(plan.gbp||0).toFixed(2)+' > '+(plan.soilCap||0).toFixed(2)+' t/m²).');
     else if(plan.gbpStatus === 'INCOMPLETE'){
-      if(plan.craneType !== 'Gantry / Overhead Crane') addFlag('Offshore / Ground Conditions','incomplete','Ground bearing check INCOMPLETE — enter '+((plan.gbpMissing||[]).join(', ')||'pad size, outrigger reaction and soil capacity')+' (outrigger reaction from crane LMI / manufacturer outrigger calculator).');
+      if(plan.craneType !== 'Gantry / Overhead Crane') addFlag(envCat,'incomplete','Ground bearing check INCOMPLETE — enter '+((plan.gbpMissing||[]).join(', ')||'pad size, outrigger reaction and soil capacity')+' (outrigger reaction from crane LMI / manufacturer outrigger calculator).');
     }
-    else if(plan.gbpStatus === 'OK' || plan.gbpStatus === 'WARNING') addFlag('Offshore / Ground Conditions','info','GBP check '+plan.gbpStatus+': '+(plan.gbp||0).toFixed(2)+' t/m² vs '+(plan.soilCap||0).toFixed(2)+' t/m² soil (for the reaction entered).');
+    else if(plan.gbpStatus === 'OK' || plan.gbpStatus === 'WARNING') addFlag(envCat,'info','GBP check '+plan.gbpStatus+': '+(plan.gbp||0).toFixed(2)+' t/m² vs '+(plan.soilCap||0).toFixed(2)+' t/m² soil (for the reaction entered).');
   }
 
   ensureCat('Risk Assessment');
@@ -2271,10 +2360,10 @@ function renderReport(){
     <table class="rp-table">
       <tr><th>Sea State</th><td>${esc(plan.seaState||'—')}</td><th>Wave Height</th><td>${n(plan.waveHeight,1)} m</td></tr>
       <tr><th>Wind Speed</th><td>${n(plan.windSpeed,1)} kn</td><th>Wind Limit</th><td>${n(plan.windLimit,1)} kn</td></tr>
-      <tr><th>Static Utilization</th><td>${n(utilStatic,1)}%</td><th>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</th><td>${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C min 1.33 — incomplete)':''}</td></tr>
+      <tr><th>Hook load</th><td>${n(totalHook,2)} t</td><th>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</th><td>${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C min 1.33 — incomplete)':''}</td></tr>
       <tr><th>Dynamic Utilization</th><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%</td><th>Dynamic Status</th><td><b>${esc(plan.dynStatus||'—')}</b></td></tr>
       <tr><th>DAF Validation</th><td colspan="3"><b>${plan.dafIsVerified?'Verified': 'Not Verified (estimate)'}</b>${plan.dafIsVerified? ' — '+esc(plan.dafSource||'')+(plan.dafVerifiedBy?' — by '+esc(plan.dafVerifiedBy):'') : ''}${plan.dafReviewAck? ' · AP acknowledgement recorded'+(plan.dafReviewAckBy?' by '+esc(plan.dafReviewAckBy):'') : ''}</td></tr>
-      <tr><th>Automatic result</th><td colspan="3"><b>${esc(plan.category||'—')}</b> (uses ${plan.dafIsVerified?'verified dynamic':'static'} utilisation). Dynamic lift load ${n(dynLoad,2)} t.</td></tr>
+      <tr><th>Automatic result</th><td colspan="3"><b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?' — REVIEW REQUIRED (DAF not verified)': (plan.dafIsVerified?' — verified DAF governs.':'')}. Dynamic lift load ${n(dynLoad,2)} t.</td></tr>
       <tr><th>Weather Result</th><td colspan="3"><b>${esc(plan.weatherResult||'—')}</b></td></tr>
     </table>
   ` : `
@@ -2329,7 +2418,7 @@ function renderReport(){
       <tr><th>Prepared By</th><td>${esc(apName)}${apName!=='—'?', LEEA Certified Appointed Person':''}</td></tr>
       <tr><th>Reviewed By</th><td>JMR Lifting Engineering</td></tr>
       <tr><th>Standards</th><td>BS 7121 · LOLER 1998 · ASME B30</td></tr>
-      <tr><th>Environment</th><td>${esc(plan.liftEnv||'—')} · Category: ${esc(plan.category||'—')} · Check: ${esc(plan.overallResult||'Not run')}</td></tr>
+      <tr><th>Lift Type</th><td>${esc(plan.liftEnv==='Offshore'?'Dynamic lift (offshore)':'Static lift (onshore)')} · Category: ${esc(plan.category||'—')} · Check: ${esc(plan.overallResult||'Not run')}</td></tr>
     </table>
   </div>
 
@@ -2388,13 +2477,16 @@ function renderReport(){
         <tr><td>Capacity at working radius</td><td><b>${n(cap,1)} t</b></td></tr>
       </table>
       <div class="rp-subh">Utilization Calculation</div>
-      <div class="rp-formula">Check Result<br>
-      Static Utilization ${n(utilStatic,1)}%<br>
-      ${plan.dafIsVerified?'Verified DAF':'Assumed DAF'} ${n(daf,2)}${plan.liftEnv==='Offshore' && !plan.dafIsVerified && plan.dafComplete===false?' (API 2C minimum 1.33 — incomplete)':''}<br>
+      <div class="rp-formula">${plan.liftEnv==='Offshore' ? `Check Result — Dynamic lift<br>
+      Hook load ${n(totalHook,2)} t (load + rigging + hook)<br>
+      ${plan.dafIsVerified?'Verified DAF':'Assumed DAF'} ${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C minimum 1.33 — incomplete)':''}<br>
       Dynamic Utilization ${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%<br>
       Dynamic Status ${esc(plan.dynStatus||'—')}<br>
       DAF Validation ${plan.dafIsVerified?'Verified'+(plan.dafSource? ' — '+esc(plan.dafSource):'')+(plan.dafVerifiedBy? ' — by '+esc(plan.dafVerifiedBy):'') : 'Not Verified'}<br>
-      Automatic result: <b>${esc(plan.category||'—')}</b> — uses ${plan.dafIsVerified?'verified dynamic':'static'} utilisation${plan.dafReviewRequired?'. REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift.':''}.</div>
+      Automatic result: <b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?'. REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift.': (plan.dafIsVerified?' — verified DAF governs.':'')}</div>`
+      : `Check Result — Static lift<br>
+      Utilization ${n(utilStatic,1)}%<br>
+      Automatic result: <b>${esc(plan.category||'—')}</b>.</div>`}
       <p class="rp-note">Bands: &lt;75% routine · 75–90% warning (AP review) · 90–100% critical (engineering review) · &gt;100% FAIL.</p>
     </div>
 
@@ -2406,16 +2498,19 @@ function renderReport(){
         <tr><td>Capacity at radius</td><td>${n(cap,1)} t</td></tr>
         <tr><td>Load weight</td><td>${n(load,2)} t</td></tr>
         <tr><td>Total hook load (load + rigging + hook block)</td><td>${n(totalHook,2)} t</td></tr>
-        <tr><td>Static Utilization</td><td>${n(utilStatic,1)}%</td></tr>
-        <tr><td>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</td><td>${n(daf,2)}${plan.liftEnv==='Offshore' ? (plan.dafIsVerified?' (verified)':' (API Spec 2C Eq. 4.1 estimate)') : ' (onshore — none)'}</td></tr>
+        ${plan.liftEnv==='Offshore' ? `
+        <tr><td>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</td><td>${n(daf,2)}${plan.dafIsVerified?' (verified)':' (API Spec 2C Eq. 4.1 estimate)'}</td></tr>
         <tr><td>Dynamic Utilization</td><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%</td></tr>
         <tr><td>Dynamic Status</td><td><b>${esc(plan.dynStatus||'—')}</b></td></tr>
         <tr><td>DAF Validation</td><td><b>${plan.dafIsVerified?'Verified':'Not Verified (estimate)'}</b>${plan.dafIsVerified? ' — '+esc(plan.dafSource||'')+(plan.dafVerifiedBy?' — by '+esc(plan.dafVerifiedBy):'') : ''}</td></tr>
-        <tr><td>Automatic result</td><td><b>${esc(plan.category||'—')}</b> (uses ${plan.dafIsVerified?'verified dynamic':'static'} utilisation)</td></tr>
-        <tr><td>Dynamic / design lift load</td><td>${n(dynLoad,2)} t</td></tr>
+        <tr><td>Automatic result</td><td><b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?' — REVIEW REQUIRED (DAF not verified)': (plan.dafIsVerified?' — verified DAF governs.':'')}</td></tr>
+        <tr><td>Dynamic / design lift load</td><td>${n(dynLoad,2)} t</td></tr>`
+        : `
+        <tr><td>Utilization</td><td>${n(utilStatic,1)}%</td></tr>
+        <tr><td>Automatic result</td><td><b>${esc(plan.category||'—')}</b></td></tr>`}
       </table>
       ${plan.liftEnv==='Offshore'?`<div class="rp-formula">Cv = 1 + Vr·√(K ÷ (g·W)), min 1.33 — API Spec 2C Eq. 4.1<br>${dinf ? `Vr = ${n(dinf.vr,2)} m/s (Vh ${n(dinf.vh,2)}, Vd ${n(dinf.vd,2)}, Vc ${n(dinf.vc,2)}) · K = ${n(dinf.K,0)} kN/m · W = ${n(dinf.W,1)} kN → Cv estimate = ${n(dinf.raw,3)}` : ''}<br>DAF used = ${n(daf,3)} (${plan.dafIsVerified?'verified':'assumed / not verified'}). Dynamic load = ${n(totalHook,2)} × ${n(daf,3)} = ${n(dynLoad,2)} t</div>
-      <p class="rp-note">The API Spec 2C coefficient is an <b>estimate</b> until verified against the crane OEM dynamic chart or a project engineering calculation. An unverified DAF does not drive automatic PASS/FAIL — static utilisation does. Marine operations should also be assessed to DNV-ST-N001 / DNV-RP-N103 by the marine warranty surveyor.${plan.dafComplete===false && !plan.dafIsVerified?' <b>API 2C inputs are incomplete — only the 1.33 minimum is shown as an assumed DAF.</b>':''}${plan.dafReviewAck?' AP acknowledgement recorded'+(plan.dafReviewAckBy?' by '+esc(plan.dafReviewAckBy):'')+'.':''}</p>`:''}
+      <p class="rp-note">The API Spec 2C coefficient is an <b>estimate</b> until verified against the crane OEM dynamic chart or a project engineering calculation. An unverified DAF does not produce an automatic PASS — the result is REVIEW REQUIRED until an engineer/AP verifies the DAF. A verified DAF then governs. Marine operations should also be assessed to DNV-ST-N001 / DNV-RP-N103 by the marine warranty surveyor.${plan.dafComplete===false && !plan.dafIsVerified?' <b>API 2C inputs are incomplete — only the 1.33 minimum is shown as an assumed DAF.</b>':''}${plan.dafReviewAck?' AP acknowledgement recorded'+(plan.dafReviewAckBy?' by '+esc(plan.dafReviewAckBy):'')+'.':''}</p>`:''}
     </div>
 
     <div class="rp-sec">
@@ -2425,9 +2520,9 @@ function renderReport(){
         <tr><td>Sling type</td><td>${esc(plan.slingType||'—')}</td></tr>
         <tr><td>Sling angle</td><td>${angle!==undefined?n(angle,1)+'°':'—'}</td></tr>
         <tr><td>Number of legs / design basis</td><td>${plan.legs||'—'} legs · load designed on <b>${effLegs}</b> — ${esc(plan.legRule||'')}</td></tr>
-        <tr><td>Required sling WLL per leg (static)</td><td>${n(plan.reqWLLStatic!=null?plan.reqWLLStatic:reqWLL,2)} t</td></tr>
+        <tr><td>Required sling WLL per leg${plan.liftEnv==='Offshore'?' (hook-load basis)':''}</td><td>${n(plan.reqWLLStatic!=null?plan.reqWLLStatic:reqWLL,2)} t</td></tr>
         ${plan.liftEnv==='Offshore'?`<tr><td>Required sling WLL per leg (dynamic, DAF ${n(daf,2)}${plan.dafIsVerified?' verified':' not verified'})</td><td>${n(plan.reqWLLDynamic||0,2)} t</td></tr>`:''}
-        <tr><td>Actual sling WLL (entered)</td><td><b>${actS>0?n(actS,2)+' t':'—'}</b> — ${wtxt(wst.sling)} (automatic check uses ${plan.dafIsVerified?'verified dynamic':'static'} required WLL)</td></tr>
+        <tr><td>Actual sling WLL (entered)</td><td><b>${actS>0?n(actS,2)+' t':'—'}</b> — ${wtxt(wst.sling)} (automatic check uses ${plan.liftEnv==='Offshore' && plan.dafIsVerified?'verified dynamic':'required'} WLL)</td></tr>
         <tr><td>Actual shackle WLL (entered)</td><td><b>${actH>0?n(actH,2)+' t':'—'}</b> — ${wtxt(wst.shackle)}</td></tr>
         <tr><td>Actual master link WLL (entered) vs static ≥ ${n(plan.reqMasterStatic!=null?plan.reqMasterStatic:plan.reqMasterWLL||0,2)} t${plan.liftEnv==='Offshore'?' / dynamic ≥ '+n(plan.reqMasterDynamic||0,2)+' t':''}</td><td><b>${actM>0?n(actM,2)+' t':'—'}</b> — ${wtxt(wst.master)}</td></tr>
         <tr><td>Suggested next standard ratings (reference)</td><td>Sling ${n(stdS,2)} t · Shackle ${n(stdH,2)} t · Master link ${n(stdM,2)} t</td></tr>
@@ -2448,11 +2543,11 @@ function renderReport(){
     <div class="rp-sec">
       <div class="rp-sec-title"><span>06</span> Rigging Load Calculations</div>
       <div class="rp-subh">Individual Sling Load</div>
-      <div class="rp-formula">Sling load = (Load [× DAF]) ÷ (n<sub>design</sub> × sin θ)<br>
+      <div class="rp-formula">Sling load = (Load${plan.liftEnv==='Offshore'?' [× DAF]':''}) ÷ (n<sub>design</sub> × sin θ)<br>
       ${angle!==undefined
-        ? `Static: ${n(load,2)} ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionStatic!=null?plan.tensionStatic:tension,2)} t</b> per leg`
+        ? `${plan.liftEnv==='Offshore'?'Hook-load basis':'Sling load'}: ${n(load,2)} ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionStatic!=null?plan.tensionStatic:tension,2)} t</b> per leg`
           +(plan.liftEnv==='Offshore' ? `<br>Dynamic: (${n(load,2)} × ${n(daf,2)}) ÷ (${effLegs} × sin ${n(angle,1)}°) = <b>${n(plan.tensionDynamic||0,2)} t</b> per leg — DAF ${plan.dafIsVerified?'verified':'not verified'}` : '')
-          +` (${plan.legs||2} legs fitted, ${effLegs} carry the load). Automatic WLL check uses the ${plan.dafIsVerified?'dynamic':'static'} value.`
+          +` (${plan.legs||2} legs fitted, ${effLegs} carry the load). Automatic WLL check uses the ${plan.liftEnv==='Offshore' && plan.dafIsVerified?'dynamic':'required'} value.`
         : 'Enter sling length and centre distance to calculate.'}</div>
       <table class="rp-table">
         <tr><th>Parameter</th><th>Value</th></tr>
@@ -2466,9 +2561,11 @@ function renderReport(){
     </div>
 
     <div class="rp-sec">
-      <div class="rp-sec-title"><span>07</span> Ground Bearing &amp; Site Layout</div>
+      <div class="rp-sec-title"><span>07</span> ${plan.liftEnv==='Offshore'?'Sea State, Wind &amp; DAF':'Ground Bearing &amp; Site Layout'}</div>
       ${envBlock}
-      <p class="rp-note">Ground bearing pressure uses pad area and outrigger reaction from the plan. Verify against site geotechnical data before lift authorization. Site layout schematic: use attached drawings / method statement exclusion zone.</p>
+      ${plan.liftEnv==='Offshore'
+        ? '<p class="rp-note">Sea state, wind limits and DAF are assessed here. Ground bearing is not used on a dynamic (offshore) lift.</p>'
+        : '<p class="rp-note">Ground bearing pressure uses pad area and outrigger reaction from the plan. Verify against site geotechnical data before lift authorization. Site layout schematic: use attached drawings / method statement exclusion zone.</p>'}
     </div>
 
     <div class="rp-sec">
@@ -2551,7 +2648,7 @@ function renderReport(){
 const i18n = {
   en: {
     'nav.dashboard':'Dashboard','nav.newplan':'General Information','nav.crane':'Crane Capacity','nav.rigging':'Rigging & Slings',
-    'nav.offshore':'Offshore / Ground','nav.risk':'Risk Assessment','nav.equipment':'Equipment Register','nav.checker':'Safety Checker',
+    'nav.offshore':'Sea State & DAF','nav.ground':'Ground Bearing','nav.risk':'Risk Assessment','nav.equipment':'Equipment Register','nav.checker':'Safety Checker',
     'nav.incidents':'Incident Library','nav.report':'Report / PDF','nav.account':'Account / Plan','nav.sep':'Independent',
     'disc.purpose':'Purpose:','disc.purposeText':'This professional tool is designed to accelerate lift plan preparation — crane utilisation checks, sling angle & WLL calculations, dynamic factors, risk assessment and a rule-based safety checker.',
     'disc.warning':'⚠️ Important: This application speeds up preparation only. All calculations and suggestions must still be independently reviewed and formally approved by a competent, suitably certified engineer before any lift is executed.',
@@ -2559,11 +2656,11 @@ const i18n = {
     'dash.plans':'Lift Plans','dash.approved':'Approved','dash.pending':'Pending','dash.rejected':'Rejected','dash.expired':'Equip. Expired',
     'dash.list':'Lift Plans','dash.empty':'No lift plans yet. Create your first plan below.','dash.new':'+ New Lift Plan',
     'dash.col.plan':'Plan No.','dash.col.client':'Client','dash.col.date':'Date','dash.col.cat':'Category','dash.col.status':'Status','dash.col.util':'Util%',
-    'gi.title':'General Information','gi.env':'Lift Environment *','gi.planNo':'Lift Plan Number *','gi.client':'Client Name','gi.project':'Project Name',
+    'gi.title':'General Information','gi.env':'Lift Type *','gi.planNo':'Lift Plan Number *','gi.client':'Client Name','gi.project':'Project Name',
     'gi.location':'Location','gi.date':'Date of Lift *','gi.prepared':'Prepared By','gi.work':'Work Description *','gi.load':'Load Details',
     'gi.loadDesc':'Load Description','gi.weight':'Load Weight (t) *','gi.dimUnit':'Dimension Unit','gi.points':'No. of Lifting Points *','gi.pointType':'Lifting Point Type',
     'gi.cog':'Center of Gravity (COG)','gi.cogManual':'Irregular load — manual COG override',
-    'cr.title':'Crane Selection','cr.type':'Crane Type (auto by Environment)','cr.model':'Crane Make & Model','cr.boom':'Boom Length (m)',
+    'cr.title':'Crane Selection','cr.type':'Crane Type (auto by Lift Type)','cr.model':'Crane Make & Model','cr.boom':'Boom Length (m)',
     'cr.radius':'Working Radius (m)','cr.cap':'Crane Capacity at Radius (t) *','cr.rig':'Rigging Weight (t)','cr.hook':'Hook Block Weight (t)','cr.util':'Crane Utilisation Check',
     'rg.angle':'Sling Angle Calculator','rg.legs':'Number of Sling Legs','rg.length':'Sling Length (per leg, m) *','rg.horiz':'Center to Lift Point (m)',
     'rg.select':'Sling, Shackle & Master Link','rg.slingType':'Sling Type','rg.slingWLL':'Sling WLL (t) *','rg.shackle':'Shackle Type & Size',
@@ -2572,13 +2669,13 @@ const i18n = {
     'rk.title':'Risk Assessment','rk.add':'+ Add Hazard','rk.method':'Method Statement Summary','rk.seq':'Sequence of Operations',
     'eq.title':'Rigging Equipment Register (this plan)','eq.add':'+ Add Equipment',
     'inc.title':'Lifting Incident & Near-Miss Library','inc.add':'+ Log Incident / Near Miss',
-    'btn.nextCrane':'Next: Crane Capacity →','btn.nextRig':'Next: Rigging & Slings →','btn.nextOff':'Next: Offshore / Ground →',
+    'btn.nextCrane':'Next: Crane Capacity →','btn.nextRig':'Next: Rigging & Slings →','btn.nextOff':'Next: Sea State & DAF →','btn.nextGround':'Next: Ground Bearing →',
     'btn.nextRisk':'Next: Risk Assessment →','btn.nextEq':'Next: Equipment Register →','btn.nextCheck':'Next: Run Safety Checker →','btn.nextReport':'Next: Generate Report →',
-    'rep.save':'💾 Save Lift Plan','rep.export':'🖨️ Export PDF','auth.name':'Name / Company','auth.email':'Email','auth.pass':'Password (optional for demo)','auth.cancel':'Cancel','up.activate':'Activate Pro (Demo)','up.later':'Later','up.upgrade':'Upgrade to Pro','gi.envNote':'Onshore selected — Crane Type auto-set to Mobile Crane.','gi.length':'Length (m)','gi.width':'Width (m)','gi.height':'Height (m)','gi.cogEnter':'Enter Length, Width, Height.','gi.cogX':'Manual COG X (m)','gi.cogY':'Manual COG Y (m)','gi.cogZ':'Manual COG Z (m)','cr.status':'Enter load weight and crane capacity.','rg.status':'Enter sling length and horizontal distance.','rg.note':'Note: Formula assumes equal load share and vertical lift. Real applications may apply additional mode/angle factors per company procedure or BS EN / ASME standards.','rg.checkSling':'Sling WLL Check','rg.checkShackle':'Shackle WLL Check','rg.checkMaster':'Master Link WLL Check','of.dyn':'Dynamic Lift Load & Weather Window','on.weather':'Weather (Onshore)','of.sea':'Sea State (Douglas Scale)','of.wave':'Significant Wave Height (m)','of.period':'Wave Period (s)','of.current':'Current Speed (kn)','of.wind':'Wind Speed (kn)','of.windLimit':'Crane / Vessel Wind Limit (kn) *','on.ground':'Ground Bearing Capacity Confirmed? *','on.util':'Underground Utilities Checked? *','on.access':'Access Route Condition','on.overhead':'Overhead Power Lines Nearby? *','on.windLimit':'Site Wind Limit (kn)','chk.title':'Lift Plan Safety Checker','chk.rerun':'↻ Re-run'
+    'rep.save':'💾 Save Lift Plan','rep.export':'🖨️ Export PDF','auth.name':'Name / Company','auth.email':'Email','auth.pass':'Password (optional for demo)','auth.cancel':'Cancel','up.activate':'Activate Pro (Demo)','up.later':'Later','up.upgrade':'Upgrade to Pro','gi.envNote':'Static lift (onshore) — no DAF. Section 04 is Ground Bearing.','gi.envNoteStatic':'Static lift (onshore) — no DAF. Section 04 is Ground Bearing. Crane type: Mobile Crane.','gi.envNoteDynamic':'Dynamic lift (offshore) — sea state and DAF. No ground bearing. Crane type: Offshore Pedestal Crane.','gi.envStatic':'Static lift (onshore)','gi.envDynamic':'Dynamic lift (offshore)','gi.length':'Length (m)','gi.width':'Width (m)','gi.height':'Height (m)','gi.cogEnter':'Enter Length, Width, Height.','gi.cogX':'Manual COG X (m)','gi.cogY':'Manual COG Y (m)','gi.cogZ':'Manual COG Z (m)','cr.status':'Enter load weight and crane capacity.','rg.status':'Enter sling length and horizontal distance.','rg.note':'Note: Formula assumes equal load share and vertical lift. Real applications may apply additional mode/angle factors per company procedure or BS EN / ASME standards.','rg.checkSling':'Sling WLL Check','rg.checkShackle':'Shackle WLL Check','rg.checkMaster':'Master Link WLL Check','of.dyn':'Dynamic Lift Load & Weather Window','on.weather':'Weather (Onshore)','of.sea':'Sea State (Douglas Scale)','of.wave':'Significant Wave Height (m)','of.period':'Wave Period (s)','of.current':'Current Speed (kn)','of.wind':'Wind Speed (kn)','of.windLimit':'Crane / Vessel Wind Limit (kn) *','on.ground':'Ground Bearing Capacity Confirmed? *','on.util':'Underground Utilities Checked? *','on.access':'Access Route Condition','on.overhead':'Overhead Power Lines Nearby? *','on.windLimit':'Site Wind Limit (kn)','chk.title':'Lift Plan Safety Checker','chk.rerun':'↻ Re-run'
   },
   ta: {
     'nav.dashboard':'டாஷ்போர்டு','nav.newplan':'பொது தகவல்','nav.crane':'கிரேன் திறன்','nav.rigging':'ரிக்கிங் & ஸ்லிங்',
-    'nav.offshore':'கடல் / நில நிலை','nav.risk':'ஆபத்து மதிப்பீடு','nav.equipment':'உபகரண பதிவேடு','nav.checker':'பாதுகாப்பு சரிபார்ப்பு',
+    'nav.offshore':'கடல் நிலை & DAF','nav.ground':'கிரவுண்ட் பேரிங்','nav.risk':'ஆபத்து மதிப்பீடு','nav.equipment':'உபகரண பதிவேடு','nav.checker':'பாதுகாப்பு சரிபார்ப்பு',
     'nav.incidents':'சம்பவ பதிவேடு','nav.report':'அறிக்கை / PDF','nav.account':'கணக்கு / திட்டம்','nav.sep':'தனி தொகுதி',
     'disc.purpose':'நோக்கம்:','disc.purposeText':'இந்த தொழில்முறை கருவி லிஃப்ட் பிளான் தயாரிப்பை விரைவுபடுத்த வடிவமைக்கப்பட்டுள்ளது — கிரேன் பயன்பாடு, ஸ்லிங் கோணம் & WLL கணக்கீடுகள், டைனமிக் காரணிகள், ஆபத்து மதிப்பீடு மற்றும் விதி அடிப்படையிலான பாதுகாப்பு சரிபார்ப்பு.',
     'disc.warning':'⚠️ முக்கியம்: இந்த செயலி தயாரிப்பை மட்டுமே விரைவுபடுத்துகிறது. எந்த லிஃப்ட்டுக்கும் முன் அனைத்து கணக்கீடுகளும் தகுதியான பொறியாளரால் சுயாதீனமாக மதிப்பாய்வு செய்யப்பட்டு அனுமதிக்கப்பட வேண்டும்.',
@@ -2586,7 +2683,7 @@ const i18n = {
     'dash.plans':'லிஃப்ட் பிளான்கள்','dash.approved':'அனுமதிக்கப்பட்டவை','dash.pending':'நிலுவையில்','dash.rejected':'நிராகரிக்கப்பட்டவை','dash.expired':'காலாவதியான உபகரணம்',
     'dash.list':'லிஃப்ட் பிளான்கள்','dash.empty':'இன்னும் லிஃப்ட் பிளான்கள் இல்லை. கீழே முதல் பிளானை உருவாக்கவும்.','dash.new':'+ புதிய லிஃப்ட் பிளான்',
     'dash.col.plan':'பிளான் எண்','dash.col.client':'வாடிக்கையாளர்','dash.col.date':'தேதி','dash.col.cat':'வகை','dash.col.status':'நிலை','dash.col.util':'பயன்பாடு%',
-    'gi.title':'பொது தகவல்','gi.env':'லிஃப்ட் சூழல் *','gi.planNo':'லிஃப்ட் பிளான் எண் *','gi.client':'வாடிக்கையாளர் பெயர்','gi.project':'திட்டப் பெயர்',
+    'gi.title':'பொது தகவல்','gi.env':'லிஃப்ட் வகை *','gi.planNo':'லிஃப்ட் பிளான் எண் *','gi.client':'வாடிக்கையாளர் பெயர்','gi.project':'திட்டப் பெயர்',
     'gi.location':'இடம்','gi.date':'லிஃப்ட் தேதி *','gi.prepared':'தயாரித்தவர்','gi.work':'வேலை விளக்கம் *','gi.load':'சுமை விவரங்கள்',
     'gi.loadDesc':'சுமை விளக்கம்','gi.weight':'சுமை எடை (t) *','gi.dimUnit':'அளவு அலகு','gi.points':'லிஃப்டிங் பாயிண்ட்கள் *','gi.pointType':'லிஃப்டிங் பாயிண்ட் வகை',
     'gi.cog':'ஈர்ப்பு மையம் (COG)','gi.cogManual':'ஒழுங்கற்ற சுமை — கைமுறை COG',
@@ -2599,13 +2696,13 @@ const i18n = {
     'rk.title':'ஆபத்து மதிப்பீடு','rk.add':'+ ஆபத்தை சேர்','rk.method':'முறை அறிக்கை சுருக்கம்','rk.seq':'செயல்பாட்டு வரிசை',
     'eq.title':'ரிக்கிங் உபகரண பதிவேடு (இந்த பிளான்)','eq.add':'+ உபகரணம் சேர்',
     'inc.title':'லிஃப்டிங் சம்பவ & நியர்-மிஸ் பதிவேடு','inc.add':'+ சம்பவம் / நியர் மிஸ் பதிவு',
-    'btn.nextCrane':'அடுத்து: கிரேன் திறன் →','btn.nextRig':'அடுத்து: ரிக்கிங் & ஸ்லிங் →','btn.nextOff':'அடுத்து: கடல் / நில →',
+    'btn.nextCrane':'அடுத்து: கிரேன் திறன் →','btn.nextRig':'அடுத்து: ரிக்கிங் & ஸ்லிங் →','btn.nextOff':'அடுத்து: கடல் நிலை & DAF →','btn.nextGround':'அடுத்து: கிரவுண்ட் பேரிங் →',
     'btn.nextRisk':'அடுத்து: ஆபத்து மதிப்பீடு →','btn.nextEq':'அடுத்து: உபகரண பதிவேடு →','btn.nextCheck':'அடுத்து: பாதுகாப்பு சரிபார்ப்பு →','btn.nextReport':'அடுத்து: அறிக்கை →',
-    'rep.save':'💾 பிளானை சேமி','rep.export':'🖨️ PDF ஏற்றுமதி','auth.name':'பெயர் / நிறுவனம்','auth.email':'மின்னஞ்சல்','auth.pass':'கடவுச்சொல் (டெமோவிற்கு விருப்பமானது)','auth.cancel':'ரத்து','up.activate':'Pro இயக்கு (டெமோ)','up.later':'பிறகு','up.upgrade':'Pro-க்கு மேம்படுத்து','gi.envNote':'நிலப்பகுதி தேர்வு — கிரேன் வகை மொபைல் கிரேன் என அமைக்கப்பட்டது.','gi.length':'நீளம் (m)','gi.width':'அகலம் (m)','gi.height':'உயரம் (m)','gi.cogEnter':'நீளம், அகலம், உயரம் உள்ளிடவும்.','gi.cogX':'கைமுறை COG X (m)','gi.cogY':'கைமுறை COG Y (m)','gi.cogZ':'கைமுறை COG Z (m)','cr.status':'சுமை எடை மற்றும் கிரேன் திறனை உள்ளிடவும்.','rg.status':'ஸ்லிங் நீளம் மற்றும் கிடைமட்ட தூரத்தை உள்ளிடவும்.','rg.note':'குறிப்பு: சம சுமை பகிர்வு மற்றும் செங்குத்து லிஃப்ட் என்று கருதப்படுகிறது. நிஜ பயன்பாட்டில் நிறுவன நடைமுறை அல்லது BS EN / ASME படி கூடுதல் காரணிகள் இருக்கலாம்.','rg.checkSling':'ஸ்லிங் WLL சரிபார்ப்பு','rg.checkShackle':'ஷாக்கிள் WLL சரிபார்ப்பு','rg.checkMaster':'மாஸ்டர் லிங்க் WLL சரிபார்ப்பு','of.dyn':'டைனமிக் லிஃப்ட் சுமை & வானிலை சாளரம்','on.weather':'வானிலை (நிலம்)','of.sea':'கடல் நிலை (Douglas Scale)','of.wave':'அலை உயரம் (m)','of.period':'அலை காலம் (s)','of.current':'நீரோட்ட வேகம் (kn)','of.wind':'காற்று வேகம் (kn)','of.windLimit':'கிரேன் / கப்பல் காற்று வரம்பு (kn) *','on.ground':'நில தாங்கும் திறன் உறுதிப்படுத்தப்பட்டதா? *','on.util':'நிலத்தடி பயன்பாடுகள் சரிபார்க்கப்பட்டதா? *','on.access':'அணுகல் பாதை நிலை','on.overhead':'மேல்மின் கம்பிகள் அருகில் உள்ளதா? *','on.windLimit':'தள காற்று வரம்பு (kn)','chk.title':'லிஃப்ட் பிளான் பாதுகாப்பு சரிபார்ப்பு','chk.rerun':'↻ மீண்டும் இயக்கு'
+    'rep.save':'💾 பிளானை சேமி','rep.export':'🖨️ PDF ஏற்றுமதி','auth.name':'பெயர் / நிறுவனம்','auth.email':'மின்னஞ்சல்','auth.pass':'கடவுச்சொல் (டெமோவிற்கு விருப்பமானது)','auth.cancel':'ரத்து','up.activate':'Pro இயக்கு (டெமோ)','up.later':'பிறகு','up.upgrade':'Pro-க்கு மேம்படுத்து','gi.envNote':'நிலை லிஃப்ட் (நிலம்) — DAF இல்லை. பிரிவு 04 கிரவுண்ட் பேரிங்.','gi.envNoteStatic':'நிலை லிஃப்ட் (நிலம்) — DAF இல்லை. பிரிவு 04 கிரவுண்ட் பேரிங். கிரேன் வகை: Mobile Crane.','gi.envNoteDynamic':'மாறும் லிஃப்ட் (கடல்) — கடல் நிலை மற்றும் DAF. கிரவுண்ட் பேரிங் இல்லை. கிரேன் வகை: Offshore Pedestal Crane.','gi.envStatic':'நிலை லிஃப்ட் (நிலம்)','gi.envDynamic':'மாறும் லிஃப்ட் (கடல்)','gi.length':'நீளம் (m)','gi.width':'அகலம் (m)','gi.height':'உயரம் (m)','gi.cogEnter':'நீளம், அகலம், உயரம் உள்ளிடவும்.','gi.cogX':'கைமுறை COG X (m)','gi.cogY':'கைமுறை COG Y (m)','gi.cogZ':'கைமுறை COG Z (m)','cr.status':'சுமை எடை மற்றும் கிரேன் திறனை உள்ளிடவும்.','rg.status':'ஸ்லிங் நீளம் மற்றும் கிடைமட்ட தூரத்தை உள்ளிடவும்.','rg.note':'குறிப்பு: சம சுமை பகிர்வு மற்றும் செங்குத்து லிஃப்ட் என்று கருதப்படுகிறது. நிஜ பயன்பாட்டில் நிறுவன நடைமுறை அல்லது BS EN / ASME படி கூடுதல் காரணிகள் இருக்கலாம்.','rg.checkSling':'ஸ்லிங் WLL சரிபார்ப்பு','rg.checkShackle':'ஷாக்கிள் WLL சரிபார்ப்பு','rg.checkMaster':'மாஸ்டர் லிங்க் WLL சரிபார்ப்பு','of.dyn':'டைனமிக் லிஃப்ட் சுமை & வானிலை சாளரம்','on.weather':'வானிலை (நிலம்)','of.sea':'கடல் நிலை (Douglas Scale)','of.wave':'அலை உயரம் (m)','of.period':'அலை காலம் (s)','of.current':'நீரோட்ட வேகம் (kn)','of.wind':'காற்று வேகம் (kn)','of.windLimit':'கிரேன் / கப்பல் காற்று வரம்பு (kn) *','on.ground':'நில தாங்கும் திறன் உறுதிப்படுத்தப்பட்டதா? *','on.util':'நிலத்தடி பயன்பாடுகள் சரிபார்க்கப்பட்டதா? *','on.access':'அணுகல் பாதை நிலை','on.overhead':'மேல்மின் கம்பிகள் அருகில் உள்ளதா? *','on.windLimit':'தள காற்று வரம்பு (kn)','chk.title':'லிஃப்ட் பிளான் பாதுகாப்பு சரிபார்ப்பு','chk.rerun':'↻ மீண்டும் இயக்கு'
   },
   pt: {
     'nav.dashboard':'Painel','nav.newplan':'Informação Geral','nav.crane':'Capacidade do Guindaste','nav.rigging':'Cintas e Lingas',
-    'nav.offshore':'Offshore / Solo','nav.risk':'Avaliação de Risco','nav.equipment':'Registo de Equipamento','nav.checker':'Verificador de Segurança',
+    'nav.offshore':'Estado do mar e DAF','nav.ground':'Capacidade do solo','nav.risk':'Avaliação de Risco','nav.equipment':'Registo de Equipamento','nav.checker':'Verificador de Segurança',
     'nav.incidents':'Biblioteca de Incidentes','nav.report':'Relatório / PDF','nav.account':'Conta / Plano','nav.sep':'Independente',
     'disc.purpose':'Finalidade:','disc.purposeText':'Esta ferramenta profissional acelera a preparação do plano de içamento — verificações de utilização do guindaste, ângulo de linga e WLL, fatores dinâmicos, avaliação de risco e verificador de segurança baseado em regras.',
     'disc.warning':'⚠️ Importante: Esta aplicação acelera apenas a preparação. Todos os cálculos devem ser revistos e formalmente aprovados por um engenheiro competente e devidamente certificado antes de qualquer içamento.',
@@ -2613,7 +2710,7 @@ const i18n = {
     'dash.plans':'Planos de Içamento','dash.approved':'Aprovados','dash.pending':'Pendentes','dash.rejected':'Rejeitados','dash.expired':'Equip. Expirado',
     'dash.list':'Planos de Içamento','dash.empty':'Ainda não há planos. Crie o primeiro abaixo.','dash.new':'+ Novo Plano de Içamento',
     'dash.col.plan':'Nº do Plano','dash.col.client':'Cliente','dash.col.date':'Data','dash.col.cat':'Categoria','dash.col.status':'Estado','dash.col.util':'Util%',
-    'gi.title':'Informação Geral','gi.env':'Ambiente de Içamento *','gi.planNo':'Número do Plano *','gi.client':'Nome do Cliente','gi.project':'Nome do Projeto',
+    'gi.title':'Informação Geral','gi.env':'Tipo de Içamento *','gi.planNo':'Número do Plano *','gi.client':'Nome do Cliente','gi.project':'Nome do Projeto',
     'gi.location':'Localização','gi.date':'Data do Içamento *','gi.prepared':'Preparado por','gi.work':'Descrição do Trabalho *','gi.load':'Detalhes da Carga',
     'gi.loadDesc':'Descrição da Carga','gi.weight':'Peso da Carga (t) *','gi.dimUnit':'Unidade de Dimensão','gi.points':'Nº de Pontos de Içamento *','gi.pointType':'Tipo de Ponto de Içamento',
     'gi.cog':'Centro de Gravidade (COG)','gi.cogManual':'Carga irregular — COG manual',
@@ -2626,13 +2723,13 @@ const i18n = {
     'rk.title':'Avaliação de Risco','rk.add':'+ Adicionar Perigo','rk.method':'Resumo do Método','rk.seq':'Sequência de Operações',
     'eq.title':'Registo de Equipamento (este plano)','eq.add':'+ Adicionar Equipamento',
     'inc.title':'Biblioteca de Incidentes e Quase Acidentes','inc.add':'+ Registar Incidente / Quase Acidente',
-    'btn.nextCrane':'Seguinte: Capacidade do Guindaste →','btn.nextRig':'Seguinte: Cintas e Lingas →','btn.nextOff':'Seguinte: Offshore / Solo →',
+    'btn.nextCrane':'Seguinte: Capacidade do Guindaste →','btn.nextRig':'Seguinte: Cintas e Lingas →','btn.nextOff':'Seguinte: Estado do mar e DAF →','btn.nextGround':'Seguinte: Capacidade do solo →',
     'btn.nextRisk':'Seguinte: Avaliação de Risco →','btn.nextEq':'Seguinte: Registo de Equipamento →','btn.nextCheck':'Seguinte: Verificador de Segurança →','btn.nextReport':'Seguinte: Gerar Relatório →',
-    'rep.save':'💾 Guardar Plano','rep.export':'🖨️ Exportar PDF','auth.name':'Nome / Empresa','auth.email':'Email','auth.pass':'Palavra-passe (opcional para demo)','auth.cancel':'Cancelar','up.activate':'Ativar Pro (Demo)','up.later':'Mais tarde','up.upgrade':'Atualizar para Pro','gi.envNote':'Onshore selecionado — Tipo de guindaste definido como Mobile Crane.','gi.length':'Comprimento (m)','gi.width':'Largura (m)','gi.height':'Altura (m)','gi.cogEnter':'Introduza Comprimento, Largura, Altura.','gi.cogX':'COG Manual X (m)','gi.cogY':'COG Manual Y (m)','gi.cogZ':'COG Manual Z (m)','cr.status':'Introduza o peso da carga e a capacidade do guindaste.','rg.status':'Introduza o comprimento da linga e a distância horizontal.','rg.note':'Nota: A fórmula assume partilha igual de carga e içamento vertical. Aplicações reais podem usar fatores adicionais conforme procedimento da empresa ou BS EN / ASME.','rg.checkSling':'Verificação WLL da Linga','rg.checkShackle':'Verificação WLL da Manilha','rg.checkMaster':'Verificação WLL do Elo Mestre','of.dyn':'Carga Dinâmica de Içamento e Janela Meteorológica','on.weather':'Meteorologia (Onshore)','of.sea':'Estado do Mar (Escala Douglas)','of.wave':'Altura Significativa da Onda (m)','of.period':'Período da Onda (s)','of.current':'Velocidade da Corrente (kn)','of.wind':'Velocidade do Vento (kn)','of.windLimit':'Limite de Vento do Guindaste / Navio (kn) *','on.ground':'Capacidade de Suporte do Solo Confirmada? *','on.util':'Utilidades Subterrâneas Verificadas? *','on.access':'Condição da Via de Acesso','on.overhead':'Linhas Elétricas Aéreas Próximas? *','on.windLimit':'Limite de Vento do Local (kn)','chk.title':'Verificador de Segurança do Plano de Içamento','chk.rerun':'↻ Executar novamente'
+    'rep.save':'💾 Guardar Plano','rep.export':'🖨️ Exportar PDF','auth.name':'Nome / Empresa','auth.email':'Email','auth.pass':'Palavra-passe (opcional para demo)','auth.cancel':'Cancelar','up.activate':'Ativar Pro (Demo)','up.later':'Mais tarde','up.upgrade':'Atualizar para Pro','gi.envNote':'Içamento estático (em terra) — sem DAF. A secção 04 é capacidade do solo.','gi.envNoteStatic':'Içamento estático (em terra) — sem DAF. A secção 04 é capacidade do solo. Tipo: Mobile Crane.','gi.envNoteDynamic':'Içamento dinâmico (offshore) — estado do mar e DAF. Sem cálculo de capacidade do solo. Tipo: Offshore Pedestal Crane.','gi.envStatic':'Içamento estático (em terra)','gi.envDynamic':'Içamento dinâmico (offshore)','gi.length':'Comprimento (m)','gi.width':'Largura (m)','gi.height':'Altura (m)','gi.cogEnter':'Introduza Comprimento, Largura, Altura.','gi.cogX':'COG Manual X (m)','gi.cogY':'COG Manual Y (m)','gi.cogZ':'COG Manual Z (m)','cr.status':'Introduza o peso da carga e a capacidade do guindaste.','rg.status':'Introduza o comprimento da linga e a distância horizontal.','rg.note':'Nota: A fórmula assume partilha igual de carga e içamento vertical. Aplicações reais podem usar fatores adicionais conforme procedimento da empresa ou BS EN / ASME.','rg.checkSling':'Verificação WLL da Linga','rg.checkShackle':'Verificação WLL da Manilha','rg.checkMaster':'Verificação WLL do Elo Mestre','of.dyn':'Carga Dinâmica de Içamento e Janela Meteorológica','on.weather':'Meteorologia (Onshore)','of.sea':'Estado do Mar (Escala Douglas)','of.wave':'Altura Significativa da Onda (m)','of.period':'Período da Onda (s)','of.current':'Velocidade da Corrente (kn)','of.wind':'Velocidade do Vento (kn)','of.windLimit':'Limite de Vento do Guindaste / Navio (kn) *','on.ground':'Capacidade de Suporte do Solo Confirmada? *','on.util':'Utilidades Subterrâneas Verificadas? *','on.access':'Condição da Via de Acesso','on.overhead':'Linhas Elétricas Aéreas Próximas? *','on.windLimit':'Limite de Vento do Local (kn)','chk.title':'Verificador de Segurança do Plano de Içamento','chk.rerun':'↻ Executar novamente'
   },
   hi: {
     'nav.dashboard':'डैशबोर्ड','nav.newplan':'सामान्य जानकारी','nav.crane':'क्रेन क्षमता','nav.rigging':'रिगिंग और स्लिंग',
-    'nav.offshore':'ऑफशोर / ग्राउंड','nav.risk':'जोखिम मूल्यांकन','nav.equipment':'उपकरण रजिस्टर','nav.checker':'सुरक्षा जांचकर्ता',
+    'nav.offshore':'समुद्री स्थिति और DAF','nav.ground':'ग्राउंड बियरिंग','nav.risk':'जोखिम मूल्यांकन','nav.equipment':'उपकरण रजिस्टर','nav.checker':'सुरक्षा जांचकर्ता',
     'nav.incidents':'घटना लाइब्रेरी','nav.report':'रिपोर्ट / PDF','nav.account':'खाता / प्लान','nav.sep':'स्वतंत्र',
     'disc.purpose':'उद्देश्य:','disc.purposeText':'यह पेशेवर टूल लिफ्ट प्लान तैयार करने को तेज़ करता है — क्रेन उपयोग जांच, स्लिंग कोण और WLL गणना, डायनामिक फैक्टर, जोखिम मूल्यांकन और नियम-आधारित सुरक्षा जांच।',
     'disc.warning':'⚠️ महत्वपूर्ण: यह ऐप केवल तैयारी को तेज़ करता है। किसी भी लिफ्ट से पहले सभी गणनाओं की योग्य प्रमाणित इंजीनियर द्वारा स्वतंत्र समीक्षा और औपचारिक स्वीकृति आवश्यक है।',
@@ -2640,7 +2737,7 @@ const i18n = {
     'dash.plans':'लिफ्ट प्लान','dash.approved':'स्वीकृत','dash.pending':'लंबित','dash.rejected':'अस्वीकृत','dash.expired':'उपकरण समाप्त',
     'dash.list':'लिफ्ट प्लान','dash.empty':'अभी कोई प्लान नहीं। नीचे पहला प्लान बनाएँ।','dash.new':'+ नया लिफ्ट प्लान',
     'dash.col.plan':'प्लान नं.','dash.col.client':'क्लाइंट','dash.col.date':'तारीख','dash.col.cat':'श्रेणी','dash.col.status':'स्थिति','dash.col.util':'उपयोग%',
-    'gi.title':'सामान्य जानकारी','gi.env':'लिफ्ट वातावरण *','gi.planNo':'लिफ्ट प्लान नंबर *','gi.client':'क्लाइंट नाम','gi.project':'प्रोजेक्ट नाम',
+    'gi.title':'सामान्य जानकारी','gi.env':'लिफ्ट प्रकार *','gi.planNo':'लिफ्ट प्लान नंबर *','gi.client':'क्लाइंट नाम','gi.project':'प्रोजेक्ट नाम',
     'gi.location':'स्थान','gi.date':'लिफ्ट की तारीख *','gi.prepared':'तैयारकर्ता','gi.work':'कार्य विवरण *','gi.load':'लोड विवरण',
     'gi.loadDesc':'लोड विवरण','gi.weight':'लोड वजन (t) *','gi.dimUnit':'आयाम इकाई','gi.points':'लिफ्टिंग पॉइंट्स की संख्या *','gi.pointType':'लिफ्टिंग पॉइंट प्रकार',
     'gi.cog':'गुरुत्वाकर्षण केंद्र (COG)','gi.cogManual':'अनियमित लोड — मैन्युअल COG',
@@ -2653,17 +2750,19 @@ const i18n = {
     'rk.title':'जोखिम मूल्यांकन','rk.add':'+ खतरा जोड़ें','rk.method':'विधि विवरण सारांश','rk.seq':'संचालन क्रम',
     'eq.title':'रिगिंग उपकरण रजिस्टर (यह प्लान)','eq.add':'+ उपकरण जोड़ें',
     'inc.title':'लिफ्टिंग घटना और नियर-मिस लाइब्रेरी','inc.add':'+ घटना / नियर मिस दर्ज करें',
-    'btn.nextCrane':'अगला: क्रेन क्षमता →','btn.nextRig':'अगला: रिगिंग और स्लिंग →','btn.nextOff':'अगला: ऑफशोर / ग्राउंड →',
+    'btn.nextCrane':'अगला: क्रेन क्षमता →','btn.nextRig':'अगला: रिगिंग और स्लिंग →','btn.nextOff':'अगला: समुद्री स्थिति और DAF →','btn.nextGround':'अगला: ग्राउंड बियरिंग →',
     'btn.nextRisk':'अगला: जोखिम मूल्यांकन →','btn.nextEq':'अगला: उपकरण रजिस्टर →','btn.nextCheck':'अगला: सुरक्षा जांच →','btn.nextReport':'अगला: रिपोर्ट बनाएँ →',
-    'rep.save':'💾 प्लान सेव करें','rep.export':'🖨️ PDF निर्यात','auth.name':'नाम / कंपनी','auth.email':'ईमेल','auth.pass':'पासवर्ड (डेमो के लिए वैकल्पिक)','auth.cancel':'रद्द करें','up.activate':'Pro सक्रिय करें (डेमो)','up.later':'बाद में','up.upgrade':'Pro में अपग्रेड करें','gi.envNote':'ऑनशोर चुना गया — क्रेन प्रकार मोबाइल क्रेन पर सेट।','gi.length':'लंबाई (m)','gi.width':'चौड़ाई (m)','gi.height':'ऊंचाई (m)','gi.cogEnter':'लंबाई, चौड़ाई, ऊंचाई दर्ज करें।','gi.cogX':'मैनुअल COG X (m)','gi.cogY':'मैनुअल COG Y (m)','gi.cogZ':'मैनुअल COG Z (m)','cr.status':'लोड वजन और क्रेन क्षमता दर्ज करें।','rg.status':'स्लिंग लंबाई और क्षैतिज दूरी दर्ज करें।','rg.note':'नोट: सूत्र समान लोड शेयर और ऊर्ध्वाधर लिफ्ट मानता है। वास्तविक उपयोग में कंपनी प्रक्रिया या BS EN / ASME के अनुसार अतिरिक्त कारक लग सकते हैं।','rg.checkSling':'स्लिंग WLL जाँच','rg.checkShackle':'शैकल WLL जाँच','rg.checkMaster':'मास्टर लिंक WLL जाँच','of.dyn':'डायनामिक लिफ्ट लोड और मौसम विंडो','on.weather':'मौसम (ऑनशोर)','of.sea':'समुद्री स्थिति (Douglas Scale)','of.wave':'महत्वपूर्ण तरंग ऊंचाई (m)','of.period':'तरंग अवधि (s)','of.current':'धारा गति (kn)','of.wind':'हवा की गति (kn)','of.windLimit':'क्रेन / जहाज हवा सीमा (kn) *','on.ground':'जमीन धारण क्षमता पुष्टि? *','on.util':'भूमिगत उपयोगिताएँ जाँची गईं? *','on.access':'पहुँच मार्ग स्थिति','on.overhead':'ऊपरी बिजली लाइनें पास में? *','on.windLimit':'साइट हवा सीमा (kn)','chk.title':'लिफ्ट प्लान सुरक्षा जांचकर्ता','chk.rerun':'↻ फिर चलाएँ'
+    'rep.save':'💾 प्लान सेव करें','rep.export':'🖨️ PDF निर्यात','auth.name':'नाम / कंपनी','auth.email':'ईमेल','auth.pass':'पासवर्ड (डेमो के लिए वैकल्पिक)','auth.cancel':'रद्द करें','up.activate':'Pro सक्रिय करें (डेमो)','up.later':'बाद में','up.upgrade':'Pro में अपग्रेड करें','gi.envNote':'स्थिर लिफ्ट (ऑनशोर) — DAF नहीं. खंड 04 ग्राउंड बियरिंग है.','gi.envNoteStatic':'स्थिर लिफ्ट (ऑनशोर) — कोई DAF नहीं. खंड 04 ग्राउंड बियरिंग है. क्रेन प्रकार: Mobile Crane.','gi.envNoteDynamic':'गतिशील लिफ्ट (ऑफशोर) — समुद्री स्थिति और DAF. ग्राउंड बियरिंग नहीं. क्रेन प्रकार: Offshore Pedestal Crane.','gi.envStatic':'स्थिर लिफ्ट (ऑनशोर)','gi.envDynamic':'गतिशील लिफ्ट (ऑफशोर)','gi.length':'लंबाई (m)','gi.width':'चौड़ाई (m)','gi.height':'ऊंचाई (m)','gi.cogEnter':'लंबाई, चौड़ाई, ऊंचाई दर्ज करें।','gi.cogX':'मैनुअल COG X (m)','gi.cogY':'मैनुअल COG Y (m)','gi.cogZ':'मैनुअल COG Z (m)','cr.status':'लोड वजन और क्रेन क्षमता दर्ज करें।','rg.status':'स्लिंग लंबाई और क्षैतिज दूरी दर्ज करें।','rg.note':'नोट: सूत्र समान लोड शेयर और ऊर्ध्वाधर लिफ्ट मानता है। वास्तविक उपयोग में कंपनी प्रक्रिया या BS EN / ASME के अनुसार अतिरिक्त कारक लग सकते हैं।','rg.checkSling':'स्लिंग WLL जाँच','rg.checkShackle':'शैकल WLL जाँच','rg.checkMaster':'मास्टर लिंक WLL जाँच','of.dyn':'डायनामिक लिफ्ट लोड और मौसम विंडो','on.weather':'मौसम (ऑनशोर)','of.sea':'समुद्री स्थिति (Douglas Scale)','of.wave':'महत्वपूर्ण तरंग ऊंचाई (m)','of.period':'तरंग अवधि (s)','of.current':'धारा गति (kn)','of.wind':'हवा की गति (kn)','of.windLimit':'क्रेन / जहाज हवा सीमा (kn) *','on.ground':'जमीन धारण क्षमता पुष्टि? *','on.util':'भूमिगत उपयोगिताएँ जाँची गईं? *','on.access':'पहुँच मार्ग स्थिति','on.overhead':'ऊपरी बिजली लाइनें पास में? *','on.windLimit':'साइट हवा सीमा (kn)','chk.title':'लिफ्ट प्लान सुरक्षा जांचकर्ता','chk.rerun':'↻ फिर चलाएँ'
   }
 };
 function setLang(code){
   localStorage.setItem(STORAGE_KEY_LANG, code);
+  const ls=document.getElementById('langSelect'); if(ls) ls.value=code;
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const key = el.dataset.i18n;
     if(i18n[code] && i18n[code][key]) el.textContent = i18n[code][key];
   });
+  if(typeof applyFlowLabels==='function') applyFlowLabels();
   if(typeof calcCrane==='function' && document.getElementById('roAssumedDaf')) calcCrane();
 }
 
