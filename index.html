@@ -1699,6 +1699,31 @@ function setStatusCls(el, code){
   else if(code==='PASS'||code==='ROUTINE') el.innerHTML = '<span class="res-pass">'+code+'</span>';
   else el.textContent = code;
 }
+/* Unverified DAF must never produce an automatic PASS/FAIL on Dynamic Status
+   or any other badge derived from the dynamic (DAF-applied) load. */
+function dynamicStatusCode(res, cap, dynBand){
+  if(!res || !res.off || !(cap>0)) return '—';
+  if(!res.verified && res.dafApplies) return 'REVIEW REQUIRED';
+  return dynBand && dynBand.code ? dynBand.code : '—';
+}
+function dynUtilLabel(pct, res, cap){
+  if(!(cap>0)) return '—';
+  let t = (typeof pct==='number' ? pct.toFixed(1) : pct) + '%';
+  if(!res.dafApplies) t += ' (n/a — chart already dynamic)';
+  else if(!res.verified) t += ' (based on assumed DAF)';
+  return t;
+}
+function assumedDafUtilNote(plan){
+  return (plan && plan.liftEnv==='Offshore' && !plan.dafIsVerified) ? ' (based on assumed DAF)' : '';
+}
+function htmlEsc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function statusMarkup(code){
+  const c = code || '—';
+  if(c==='FAIL'||c==='CRITICAL') return '<span class="res-fail">'+htmlEsc(c)+'</span>';
+  if(c==='WARNING'||c==='REVIEW REQUIRED'||c==='REVIEW') return '<span class="res-review">'+htmlEsc(c)+'</span>';
+  if(c==='PASS'||c==='ROUTINE') return '<span class="res-pass">'+htmlEsc(c)+'</span>';
+  return htmlEsc(c);
+}
 
 function calcCrane(){
   const load = plan.loadWeight||0, rig = plan.rigWeight||0, hook = plan.hookWeight||0;
@@ -1729,7 +1754,7 @@ function calcCrane(){
     statusText=dynBand.text+' (Dynamic: '+total.toFixed(2)+' t × verified DAF '+daf.toFixed(2)+' = '+(total*daf).toFixed(2)+' t.)';
   } else {
     autoPct=pctDyn; autoBand=dynBand; cat='REVIEW REQUIRED'; statusClass='warn'; review=true;
-    statusText=txDaf('review')+' Dynamic utilisation '+pctDyn.toFixed(1)+'% ('+dynBand.code+') with '+(res.complete?'assumed':'minimum')+' DAF '+daf.toFixed(2)+'. Hook load '+total.toFixed(2)+' t is within capacity ('+pctStatic.toFixed(1)+'%).';
+    statusText=txDaf('review')+' Dynamic utilisation '+pctDyn.toFixed(1)+'% based on '+(res.complete?'assumed':'minimum')+' DAF '+daf.toFixed(2)+'. Hook load '+total.toFixed(2)+' t is within capacity ('+pctStatic.toFixed(1)+'%). Automatic result is REVIEW REQUIRED, not PASS/FAIL.';
   }
   plan.totalLiftWeight = total;
   plan.daf = res.off ? daf : 1; plan.dafAssumed = res.off ? assumed : 1; plan.dafInfo = res.off ? info : null;
@@ -1737,7 +1762,8 @@ function calcCrane(){
   plan.dafReviewRequired = review;
   plan.dynamicLoad = res.off ? total * daf : total;
   plan.utilStatic = pctStatic; plan.utilDynamic = res.off ? pctDyn : pctStatic;
-  plan.dynStatus = res.off ? dynBand.code : '';
+  const dynStatus = dynamicStatusCode(res, cap, dynBand);
+  plan.dynStatus = res.off ? dynStatus : '';
   plan.utilization = autoPct;
   plan.category = cat;
   plan.remainingCapacity = cap>0 ? (cap - (res.off && res.verified && res.dafApplies ? total*daf : total)) : 0;
@@ -1766,8 +1792,8 @@ function calcCrane(){
     document.getElementById('lblAssumedDaf').textContent = dafLabel;
     document.getElementById('roAssumedDaf').textContent = dafTxt;
     document.getElementById('roStaticPct').textContent = cap>0 ? pctStatic.toFixed(1)+'%' : '—';
-    document.getElementById('roDynPct').textContent = cap>0 ? pctDyn.toFixed(1)+'%'+(res.dafApplies?'':' (n/a — chart already dynamic)') : '—';
-    setStatusCls(document.getElementById('roDynStatus'), cap>0 ? dynBand.code : '—');
+    document.getElementById('roDynPct').textContent = dynUtilLabel(pctDyn, res, cap);
+    setStatusCls(document.getElementById('roDynStatus'), dynStatus);
     document.getElementById('roDafValidation').textContent = valTxt;
     document.getElementById('lblAutoResult').textContent = res.verified ? txDaf('autoV') : txDaf('autoNV');
     setStatusCls(document.getElementById('roAutoResult'), cat);
@@ -1780,8 +1806,8 @@ function calcCrane(){
     if(g('roOffStatic')) g('roOffStatic').textContent = cap>0 ? pctStatic.toFixed(1)+'%' : '—';
     if(g('lblOffAssumedDaf')) g('lblOffAssumedDaf').textContent = dafLabel;
     if(g('roOffAssumedDaf')) g('roOffAssumedDaf').textContent = dafTxt;
-    if(g('roOffDyn')) g('roOffDyn').innerHTML = cap>0 ? '<b>'+pctDyn.toFixed(1)+'%</b>'+(res.dafApplies?'':' (not applied — chart already dynamic)') : '—';
-    setStatusCls(g('roOffDynStatus'), cap>0 ? dynBand.code : '—');
+    if(g('roOffDyn')) g('roOffDyn').innerHTML = cap>0 ? '<b>'+pctDyn.toFixed(1)+'%</b>'+(res.dafApplies?(res.verified?'':' <span style="color:var(--muted)">(based on assumed DAF)</span>'):' (not applied — chart already dynamic)') : '—';
+    setStatusCls(g('roOffDynStatus'), dynStatus);
     if(g('roOffDafValidation')) g('roOffDafValidation').textContent = valTxt;
     const ds = g('dafStatus');
     if(ds){
@@ -2341,7 +2367,7 @@ function runChecker(){
       else if(autoU>90) addFlag('Crane Capacity','blocking','Verified dynamic utilisation '+autoU.toFixed(1)+'% — Critical range.');
       else if(autoU>75) addFlag('Crane Capacity','warning','Verified dynamic utilisation '+autoU.toFixed(1)+'% — Warning range.');
     } else if(plan.dafReviewRequired || !plan.dafIsVerified){
-      addFlag('Crane Capacity','review','REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift. Assumed DAF '+dafNow.toFixed(2)+' gives dynamic utilisation '+dyU.toFixed(1)+'% (Dynamic Status '+(plan.dynStatus||'—')+'). Hook load is within capacity, but the automatic result is not PASS.');
+      addFlag('Crane Capacity','review','REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift. Assumed DAF '+dafNow.toFixed(2)+' gives dynamic utilisation '+dyU.toFixed(1)+'% based on assumed DAF. Hook load is within capacity. Dynamic Status and the automatic result are REVIEW REQUIRED, not PASS/FAIL.');
     }
     if(!plan.dafIsVerified && !plan.dafComplete) addFlag('Crane Capacity','incomplete','DAF not verified and API 2C inputs incomplete — enter '+((plan.dafInfo&&plan.dafInfo.missing)||[]).join(', ')+'. The 1.33 minimum is shown as an assumed DAF only. Automatic result is REVIEW REQUIRED, not PASS.');
   }
@@ -2634,7 +2660,7 @@ function renderReport(){
       <tr><th>Sea State</th><td>${esc(plan.seaState||'—')}</td><th>Wave Height</th><td>${n(plan.waveHeight,1)} m</td></tr>
       <tr><th>Wind Speed</th><td>${n(plan.windSpeed,1)} kn</td><th>Wind Limit</th><td>${n(plan.windLimit,1)} kn</td></tr>
       <tr><th>Hook load</th><td>${n(totalHook,2)} t</td><th>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</th><td>${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C min 1.33 — incomplete)':''}</td></tr>
-      <tr><th>Dynamic Utilization</th><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%</td><th>Dynamic Status</th><td><b>${esc(plan.dynStatus||'—')}</b></td></tr>
+      <tr><th>Dynamic Utilization</th><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%${assumedDafUtilNote(plan)}</td><th>Dynamic Status</th><td>${statusMarkup(plan.dynStatus||'—')}</td></tr>
       <tr><th>DAF Validation</th><td colspan="3"><b>${plan.dafIsVerified?'Verified': 'Not Verified (estimate)'}</b>${plan.dafIsVerified? ' — '+esc(plan.dafSource||'')+(plan.dafVerifiedBy?' — by '+esc(plan.dafVerifiedBy):'') : ''}${plan.dafReviewAck? ' · AP acknowledgement recorded'+(plan.dafReviewAckBy?' by '+esc(plan.dafReviewAckBy):'') : ''}</td></tr>
       <tr><th>Automatic result</th><td colspan="3"><b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?' — REVIEW REQUIRED (DAF not verified)': (plan.dafIsVerified?' — verified DAF governs.':'')}. Dynamic lift load ${n(dynLoad,2)} t.</td></tr>
       <tr><th>Weather Result</th><td colspan="3"><b>${esc(plan.weatherResult||'—')}</b></td></tr>
@@ -2753,8 +2779,8 @@ function renderReport(){
       <div class="rp-formula">${plan.liftEnv==='Offshore' ? `Check Result — Dynamic lift<br>
       Hook load ${n(totalHook,2)} t (load + rigging + hook)<br>
       ${plan.dafIsVerified?'Verified DAF':'Assumed DAF'} ${n(daf,2)}${!plan.dafIsVerified && plan.dafComplete===false?' (API 2C minimum 1.33 — incomplete)':''}<br>
-      Dynamic Utilization ${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%<br>
-      Dynamic Status ${esc(plan.dynStatus||'—')}<br>
+      Dynamic Utilization ${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%${assumedDafUtilNote(plan)}<br>
+      Dynamic Status ${statusMarkup(plan.dynStatus||'—')}<br>
       DAF Validation ${plan.dafIsVerified?'Verified'+(plan.dafSource? ' — '+esc(plan.dafSource):'')+(plan.dafVerifiedBy? ' — by '+esc(plan.dafVerifiedBy):'') : 'Not Verified'}<br>
       Automatic result: <b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?'. REVIEW REQUIRED — DAF not verified; engineer/AP must confirm before lift.': (plan.dafIsVerified?' — verified DAF governs.':'')}</div>`
       : `Check Result — Static lift<br>
@@ -2773,8 +2799,8 @@ function renderReport(){
         <tr><td>Total hook load (load + rigging + hook block)</td><td>${n(totalHook,2)} t</td></tr>
         ${plan.liftEnv==='Offshore' ? `
         <tr><td>${plan.dafIsVerified?'Verified DAF':'Assumed DAF'}</td><td>${n(daf,2)}${plan.dafIsVerified?' (verified)':' (API Spec 2C Eq. 4.1 estimate)'}</td></tr>
-        <tr><td>Dynamic Utilization</td><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%</td></tr>
-        <tr><td>Dynamic Status</td><td><b>${esc(plan.dynStatus||'—')}</b></td></tr>
+        <tr><td>Dynamic Utilization</td><td>${n(plan.utilDynamic!==undefined?plan.utilDynamic:util,1)}%${assumedDafUtilNote(plan)}</td></tr>
+        <tr><td>Dynamic Status</td><td>${statusMarkup(plan.dynStatus||'—')}</td></tr>
         <tr><td>DAF Validation</td><td><b>${plan.dafIsVerified?'Verified':'Not Verified (estimate)'}</b>${plan.dafIsVerified? ' — '+esc(plan.dafSource||'')+(plan.dafVerifiedBy?' — by '+esc(plan.dafVerifiedBy):'') : ''}</td></tr>
         <tr><td>Automatic result</td><td><b>${esc(plan.category||'—')}</b>${plan.dafReviewRequired?' — REVIEW REQUIRED (DAF not verified)': (plan.dafIsVerified?' — verified DAF governs.':'')}</td></tr>
         <tr><td>Dynamic / design lift load</td><td>${n(dynLoad,2)} t</td></tr>`
