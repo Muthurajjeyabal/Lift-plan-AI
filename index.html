@@ -2995,41 +2995,104 @@ function drawCharts(list){
 /* ===================== REPORT ===================== */
 
 /* Cover crane illustrations: proper line-art, chosen by lift type. Logo mark is unchanged. */
-const COVER_ART_STATIC = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 270" fill="none" stroke="#F2A900" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-lift-art="static" role="img" aria-label="Mobile telescopic crane on outriggers, boom luffed 60 degrees, hook block and slung load clear of the ground">
-  <style>.thin{stroke-width:1.15}</style>
-  <!-- ground -->
-    <line x1="16.0" y1="250.0" x2="444.0" y2="250.0" stroke-width="1.8"/>
-    <!-- outrigger pads and beams -->
-    <line x1="125.0" y1="220.0" x2="30.0" y2="220.0"/><line x1="30.0" y1="220.0" x2="30.0" y2="244.0"/><rect x="18.0" y="244.0" width="24.0" height="6.0"/><line x1="248.0" y1="220.0" x2="304.0" y2="220.0"/><line x1="304.0" y1="220.0" x2="304.0" y2="244.0"/><rect x="292.0" y="244.0" width="24.0" height="6.0"/>
-    <!-- wheels -->
-    <circle cx="86.0" cy="239.5" r="10.5"/><circle cx="86.0" cy="239.5" r="4.2" class-="thin"/><circle cx="120.0" cy="239.5" r="10.5"/><circle cx="120.0" cy="239.5" r="4.2" class-="thin"/><circle cx="154.0" cy="239.5" r="10.5"/><circle cx="154.0" cy="239.5" r="4.2" class-="thin"/><circle cx="232.0" cy="239.5" r="10.5"/><circle cx="232.0" cy="239.5" r="4.2" class-="thin"/><circle cx="266.0" cy="239.5" r="10.5"/><circle cx="266.0" cy="239.5" r="4.2" class-="thin"/><circle cx="300.0" cy="239.5" r="10.5"/><circle cx="300.0" cy="239.5" r="4.2" class-="thin"/>
-    <!-- carrier -->
-    <path d="M 46 218 L 52 218 L 52 208 L 46 212 Z"/>
-    <path d="M 52 218 H 312 V 232 H 52 Z"/>
-    <rect x="168.0" y="222.0" width="52.0" height="10.0"/>
-    <path d="M 52 218 L 52 182 L 68 166 L 102 166 L 102 218 Z"/>
-    <path d="M 58 214 L 58 184 L 70 170 L 96 170 L 96 214 Z" class-="thin"/>
-    <path d="M 102 218 L 102 188 L 130 194 L 130 218 Z"/>
-    <!-- superstructure -->
-    <path d="M 168 218 H 268 V 202 H 168 Z"/>
-    <rect x="168.0" y="188.0" width="44.0" height="16.0"/><rect x="174.0" y="180.0" width="32.0" height="8.0"/>
-    <path d="M 186 202 L 186 172 L 202 162 L 226 162 L 232 172 L 232 202 Z"/>
-    <path d="M 192 198 L 192 174 L 204 166 L 222 166 L 226 174 L 226 198 Z" class-="thin"/>
-    <path d="M 200 218 A 20 6 0 0 0 240 218" class-="thin"/>
-    <!-- telescopic boom, luffed 60° -->
-    <polygon points="225.9,211.4 332.6,19.0 327.4,16.0 214.1,204.6"/>
-    <line x1="257.9" y1="153.7" x2="248.1" y2="148.0"/>
-    <line x1="283.5" y1="107.5" x2="275.3" y2="102.8"/>
-    <line x1="307.0" y1="65.2" x2="300.2" y2="61.3"/>
-    <!-- luffing cylinder -->
-    <line x1="232.0" y1="210.0" x2="239.9" y2="186.8" stroke-width="3.2"/><line x1="239.9" y1="186.8" x2="250.8" y2="154.7" stroke-width="1.5"/><circle cx="232.0" cy="210.0" r="2.0"/><circle cx="250.8" cy="154.7" r="2.0"/>
-    <!-- hoist, hook block, slings, load -->
-    <circle cx="330.0" cy="17.5" r="3.4"/>
-    <line x1="330.0" y1="20.9" x2="330.0" y2="118.0"/>
-    <path d="M 322.0 118 L 338.0 118 L 337.0 136 L 323.0 136 Z"/><circle cx="326.8" cy="126.0" r="3.4" class-="thin"/><circle cx="333.2" cy="126.0" r="3.4" class-="thin"/><path d="M 330.0 136 L 330.0 144 C 330.0 154 340.0 154 340.0 146"/>
-    <line x1="330.0" y1="144.0" x2="320.0" y2="158.0"/><line x1="330.0" y1="144.0" x2="340.0" y2="158.0"/><line x1="330.0" y1="144.0" x2="330.0" y2="158.0" class-="thin"/>
-    <rect x="320.0" y="158.0" width="20.0" height="28.0"/><line x1="320.0" y1="172.0" x2="340.0" y2="172.0" class-="thin"/><line x1="320.0" y1="158.0" x2="320.0" y2="154.0"/><line x1="340.0" y1="158.0" x2="340.0" y2="154.0"/>
-
+const COVER_ART_STATIC = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 0 500 360" fill="none" stroke="#F2A900" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" data-lift-art="static" data-outriggers="4" data-wheels="off-ground" role="img" aria-label="All-terrain telescopic crane on four outriggers with jacks and pads, wheels off the ground, boom luffed 60 degrees, hook block and slung load clear of the ground">
+  <style>.thin{stroke-width:1.1}</style>
+    <polygon points="-46.4,336.0 447.6,336.0 571.4,264.6 77.4,264.6" class="thin"/>
+  <line x1="-46.4" y1="336.0" x2="447.6" y2="336.0" stroke-width="1.9"/>
+  <polygon points="152.2,227.7 161.2,227.7 198.7,206.1 189.7,206.1"/>
+  <polygon points="161.2,227.7 198.7,206.1 198.7,213.1 161.2,234.7"/>
+  <line x1="194.2" y1="209.6" x2="194.2" y2="261.6" stroke-width="2.5"/>
+  <circle cx="194.2" cy="209.6" r="2.3"/>
+  <polygon points="172.4,265.5 202.4,265.5 215.9,257.7 185.9,257.7" class="pad"/>
+  <polygon points="185.9,257.7 215.9,257.7 215.9,263.7 185.9,263.7" class="pad"/>
+  <polygon points="185.9,257.7 215.9,257.7 215.9,263.7 185.9,263.7" class="pad"/>
+  <polygon points="326.2,227.7 335.2,227.7 372.7,206.1 363.7,206.1"/>
+  <polygon points="335.2,227.7 372.7,206.1 372.7,213.1 335.2,234.7"/>
+  <line x1="368.2" y1="209.6" x2="368.2" y2="261.6" stroke-width="2.5"/>
+  <circle cx="368.2" cy="209.6" r="2.3"/>
+  <polygon points="346.4,265.5 376.4,265.5 389.9,257.7 359.9,257.7" class="pad"/>
+  <polygon points="359.9,257.7 389.9,257.7 389.9,263.7 359.9,263.7" class="pad"/>
+  <polygon points="359.9,257.7 389.9,257.7 389.9,263.7 359.9,263.7" class="pad"/>
+  <circle cx="149.2" cy="269.1" r="9.5" class="thin"/>
+  <circle cx="181.2" cy="269.1" r="9.5" class="thin"/>
+  <circle cx="213.2" cy="269.1" r="9.5" class="thin"/>
+  <circle cx="267.2" cy="269.1" r="9.5" class="thin"/>
+  <circle cx="299.2" cy="269.1" r="9.5" class="thin"/>
+  <circle cx="331.2" cy="269.1" r="9.5" class="thin"/>
+  <polygon points="128.7,217.2 358.7,217.2 321.3,238.8 91.3,238.8"/>
+  <polygon points="91.3,238.8 321.3,238.8 321.3,256.8 91.3,256.8"/>
+  <polygon points="358.7,217.2 321.3,238.8 321.3,256.8 358.7,235.2" class="thin"/>
+  <polygon points="144.7,167.2 176.7,167.2 139.3,188.8 107.3,188.8"/>
+  <polygon points="91.3,238.8 107.3,188.8 139.3,188.8 139.3,238.8"/>
+  <polygon points="128.7,217.2 144.7,167.2 107.3,188.8 91.3,238.8"/>
+  <polyline points="130.1,210.7 140.1,174.7 126.1,182.8 116.1,218.8" class="thin"/>
+  <polyline points="97.9,229.3 107.9,193.3 121.9,185.2 111.9,221.2" class="thin"/>
+  <polygon points="176.7,167.2 139.3,188.8 139.3,238.8 176.7,217.2" class="thin"/>
+  <polygon points="122.6,224.4 89.4,243.6 89.4,253.6 122.6,234.4"/>
+  <line x1="89.4" y1="243.6" x2="91.3" y2="238.8"/>
+  <polygon points="176.7,189.2 214.7,189.2 177.3,210.8 139.3,210.8"/>
+  <polygon points="139.3,210.8 177.3,210.8 177.3,238.8 139.3,238.8"/>
+  <circle cx="114.3" cy="289.2" r="11.0"/>
+  <circle cx="114.3" cy="289.2" r="3.8" class="thin"/>
+  <line x1="114.3" y1="289.2" x2="149.2" y2="269.1" class="thin"/>
+  <circle cx="146.3" cy="289.2" r="11.0"/>
+  <circle cx="146.3" cy="289.2" r="3.8" class="thin"/>
+  <line x1="146.3" y1="289.2" x2="181.2" y2="269.1" class="thin"/>
+  <circle cx="178.3" cy="289.2" r="11.0"/>
+  <circle cx="178.3" cy="289.2" r="3.8" class="thin"/>
+  <line x1="178.3" y1="289.2" x2="213.2" y2="269.1" class="thin"/>
+  <circle cx="232.3" cy="289.2" r="11.0"/>
+  <circle cx="232.3" cy="289.2" r="3.8" class="thin"/>
+  <line x1="232.3" y1="289.2" x2="267.2" y2="269.1" class="thin"/>
+  <circle cx="264.3" cy="289.2" r="11.0"/>
+  <circle cx="264.3" cy="289.2" r="3.8" class="thin"/>
+  <line x1="264.3" y1="289.2" x2="299.2" y2="269.1" class="thin"/>
+  <circle cx="296.3" cy="289.2" r="11.0"/>
+  <circle cx="296.3" cy="289.2" r="3.8" class="thin"/>
+  <line x1="296.3" y1="289.2" x2="331.2" y2="269.1" class="thin"/>
+  <polygon points="114.8,249.3 123.8,249.3 86.3,270.9 77.3,270.9"/>
+  <polygon points="114.8,249.3 77.3,270.9 77.3,277.9 114.8,256.3"/>
+  <line x1="81.8" y1="274.4" x2="81.8" y2="326.4" stroke-width="2.5"/>
+  <circle cx="81.8" cy="274.4" r="2.3"/>
+  <polygon points="60.1,330.3 90.1,330.3 103.6,322.5 73.6,322.5" class="pad"/>
+  <polygon points="60.1,330.3 90.1,330.3 90.1,336.3 60.1,336.3" class="pad"/>
+  <polygon points="60.1,330.3 90.1,330.3 90.1,336.3 60.1,336.3" class="pad"/>
+  <polygon points="288.8,249.3 297.8,249.3 260.3,270.9 251.3,270.9"/>
+  <polygon points="288.8,249.3 251.3,270.9 251.3,277.9 288.8,256.3"/>
+  <line x1="255.8" y1="274.4" x2="255.8" y2="326.4" stroke-width="2.5"/>
+  <circle cx="255.8" cy="274.4" r="2.3"/>
+  <polygon points="234.1,330.3 264.1,330.3 277.6,322.5 247.6,322.5" class="pad"/>
+  <polygon points="234.1,330.3 264.1,330.3 264.1,336.3 234.1,336.3" class="pad"/>
+  <polygon points="234.1,330.3 264.1,330.3 264.1,336.3 234.1,336.3" class="pad"/>
+  <polyline points="306.0,226.0 308.5,224.0 308.8,222.0 306.9,220.4 302.9,219.1 297.0,218.3 289.7,218.1 281.5,218.3 272.9,219.1 264.5,220.4 256.9,222.0 250.6,224.0 246.0,226.0 243.5,228.0 243.2,230.0 245.1,231.6 249.1,232.9 255.0,233.7 262.3,233.9 270.5,233.7 279.1,232.9 287.5,231.6 295.1,230.0 301.4,228.0 306.0,226.0"/>
+  <polyline points="299.0,226.0 300.9,224.4 301.2,223.0 299.7,221.7 296.6,220.7 292.1,220.1 286.5,219.9 280.2,220.1 273.6,220.7 267.2,221.7 261.3,223.0 256.5,224.4 253.0,226.0 251.1,227.6 250.8,229.0 252.3,230.3 255.4,231.3 259.9,231.9 265.5,232.1 271.8,231.9 278.4,231.3 284.8,230.3 290.7,229.0 295.5,227.6 299.0,226.0" class="thin"/>
+  <polygon points="240.5,196.8 270.5,196.8 245.5,211.2 215.5,211.2"/>
+  <polygon points="215.5,211.2 245.5,211.2 245.5,235.2 215.5,235.2"/>
+  <polygon points="237.4,190.6 263.4,190.6 244.6,201.4 218.6,201.4"/>
+  <polygon points="218.6,201.4 244.6,201.4 244.6,209.4 218.6,209.4"/>
+  <polygon points="265.1,174.2 301.1,174.2 283.4,184.4 247.4,184.4"/>
+  <polygon points="247.4,184.4 283.4,184.4 283.4,236.4 247.4,236.4"/>
+  <polygon points="301.1,174.2 283.4,184.4 283.4,236.4 301.1,226.2"/>
+  <polygon points="298.6,182.1 298.6,219.1 284.0,227.5 284.0,190.5" class="thin"/>
+  <polygon points="253.4,191.4 277.4,191.4 277.4,228.4 253.4,228.4" class="thin"/>
+  <polygon points="292.2,221.6 388.6,46.3 383.4,43.3 279.8,214.4"/>
+  <line x1="321.1" y1="169.0" x2="310.9" y2="163.1"/>
+  <line x1="344.3" y1="126.9" x2="335.7" y2="122.0"/>
+  <line x1="365.5" y1="88.4" x2="358.5" y2="84.4"/>
+  <line x1="294.0" y1="228.0" x2="302.4" y2="203.4" stroke-width="3.2"/>
+  <line x1="302.4" y1="203.4" x2="314.0" y2="169.5" stroke-width="1.5"/>
+  <circle cx="294.0" cy="228.0" r="2.0"/>
+  <circle cx="314.0" cy="169.5" r="2.0"/>
+  <circle cx="386.0" cy="44.8" r="3.6"/>
+  <line x1="386.0" y1="48.8" x2="386.0" y2="140.0"/>
+  <polygon points="378.0,140.0 394.0,140.0 393.0,158.0 379.0,158.0"/>
+  <circle cx="382.8" cy="148.0" r="3.3" class="thin"/>
+  <circle cx="389.2" cy="148.0" r="3.3" class="thin"/>
+  <path d="M 386.0 158.0 L 386.0 166.0 C 386.0 176.0 397.0 176.0 397.0 168.0"/>
+  <line x1="386.0" y1="166.0" x2="364.0" y2="178.0"/>
+  <line x1="386.0" y1="166.0" x2="408.0" y2="178.0"/>
+  <polygon points="364.0,178.0 408.0,178.0 408.0,214.0 364.0,214.0"/>
+  <line x1="364.0" y1="196.0" x2="408.0" y2="196.0" class="thin"/>
 </svg>`;
 const COVER_ART_DYNAMIC = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -8 460 300" fill="none" stroke="#F2A900" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" data-lift-art="dynamic" role="img" aria-label="Offshore pedestal crane on a platform deck, lifting a slung load from a supply vessel">
   <style>.thin{stroke-width:1.15}</style>
@@ -3181,7 +3244,7 @@ function renderReport(){
         <line x1="20" y1="30" x2="20" y2="34" stroke="#F2A900" stroke-width="2"/>
         <circle cx="20" cy="36" r="1.6" fill="#F2A900"/>
       </svg>
-      <div class="rp-cover-brand-text"><b>JMR LIFTING SOLUTIONS</b>Lifting Solutions &amp; Engineering</div>
+      <div class="rp-cover-brand-text"><b>JMR LIFTING SOLUTIONS</b>Lift Planning &amp; Engineering</div>
     </div>
     <h1>LIFT PLAN</h1>
     <div class="rp-underline"></div>
