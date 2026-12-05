@@ -120,6 +120,34 @@ tr:hover td{background:var(--panel-2);}
 .status-line.bad{background:var(--danger-dim);color:var(--danger);}
 .status-line.info{background:var(--info-dim);color:var(--info);}
 .risk-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 2fr auto;gap:10px;align-items:end;margin-bottom:10px;}
+.risk-row.ra2{grid-template-columns:2fr 1fr 1fr 1fr 2.4fr 1fr 1fr 1fr auto;border-bottom:1px solid var(--line,#2a3542);padding-bottom:12px;}
+.risk-row.ra2 textarea{min-height:58px;}
+.risk-key{font-size:12px;color:var(--muted);margin:0 0 10px;}
+.rams-draft{background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);padding:10px 12px;border-radius:6px;font-size:13px;margin-bottom:10px;font-weight:600;}
+.rams-daf{background:var(--danger-dim);border-color:var(--danger);color:var(--danger);}
+.rams-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+.rams-print{margin-top:14px;}
+.rams-doc{padding:22px;font-size:12px;line-height:1.45;}
+.rams-doc .rams-head{display:flex;justify-content:space-between;gap:10px;border-bottom:3px solid #F5A623;padding-bottom:8px;margin-bottom:10px;}
+.rams-doc .rams-env{font-weight:700;border:2px solid #1a1a1a;padding:4px 8px;align-self:flex-start;white-space:nowrap;}
+.rams-doc .rams-draft{background:#FFF4D6;color:#7a4b00;border-color:#d99a00;}
+.rams-doc .rams-daf{background:#FDE2E2;color:#9b1c1c;border-color:#c53030;}
+.rams-doc h4{margin:12px 0 4px;font-size:13px;color:#0f2740;}
+.rams-doc p{margin:0;}
+.rams-sec{page-break-inside:avoid;}
+.rp-chip{display:inline-block;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:3px;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
+.rp-chip.ok{background:#DDF3E4;color:#1d6b38;}.rp-chip.warn{background:#FFF0C9;color:#8a5a00;}.rp-chip.crit{background:#FDE2E2;color:#9b1c1c;}
+.att-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+.att-list{display:grid;gap:8px;}
+.att-item{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--panel-2);border-radius:6px;padding:6px;}
+.att-thumb{width:64px;height:64px;border:0;padding:0;border-radius:4px;overflow:hidden;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#333;font-weight:700;}
+.att-thumb img{width:100%;height:100%;object-fit:cover;}
+.att-name{font-size:13px;word-break:break-word;}.att-name small{display:block;color:var(--muted);}
+.rp-att-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;}
+.rp-att-grid figure,.rp-att-pdf{margin:0 0 8px;page-break-inside:avoid;}
+.rp-att-grid img{width:100%;max-height:300px;object-fit:contain;border:1px solid #ddd;}
+.rp-att-pdf img{max-width:100%;max-height:640px;border:1px solid #ddd;}
+.rp-att-grid figcaption,.rp-att-pdf figcaption{font-size:10px;color:#555;}
 .risk-score{font-family:var(--mono);font-weight:600;padding:8px;border-radius:4px;text-align:center;}
 .risk-low{background:var(--safe-dim);color:var(--safe);}
 .risk-med{background:var(--accent-dim);color:var(--accent);}
@@ -221,6 +249,7 @@ tr:hover td{background:var(--panel-2);}
   .rp-table th{print-color-adjust:exact;-webkit-print-color-adjust:exact;}
   .rp-sec{page-break-inside:avoid;}
   .rp-cover{page-break-after:always;}
+  body.print-rams .rams-print{margin:0 !important;}
 }
 .menu-btn{display:none;background:transparent;border:1px solid var(--border);color:var(--text);border-radius:6px;width:40px;height:40px;cursor:pointer;align-items:center;justify-content:center;flex-shrink:0;padding:0;}
 .menu-btn:hover,.menu-btn:focus-visible{border-color:var(--accent);color:var(--accent);outline:none;}
@@ -255,6 +284,10 @@ tr:hover td{background:var(--panel-2);}
   .topbar-title{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .topbar-meta{font-size:11px;}
   .risk-row,.eq-row{grid-template-columns:1fr 1fr;gap:8px;}
+  .risk-row.ra2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .risk-row.ra2 select,.risk-row.ra2 input,.risk-row.ra2 textarea{width:100%;min-width:0;max-width:100%;}
+  .risk-row.ra2 .ra-hazard,.risk-row.ra2 .ra-control{grid-column:1/-1;}
+  .rams-doc{padding:14px;}
   .view{padding:14px;}
   .panel{padding:14px;}
 }
@@ -308,7 +341,9 @@ tr:hover td{background:var(--panel-2);}
       <tr><td>Dynamic lift (offshore, sea state + DAF)</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       <tr><td>Crane, sling, WLL checks + Safety Checker</td><td class="y">Yes</td><td class="y">Yes</td></tr>
       <tr><td>PDF report</td><td>Watermark</td><td class="y">Clean</td></tr>
-      <tr><td>Method statement + JSA / RAMS <span class="tier-soon">coming</span></td><td class="n">No</td><td class="y">Yes</td></tr>
+      <tr><td>Risk assessment (5×5, residual risk, standard lifting hazards)</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>Method statement / RAMS generator + RAMS PDF</td><td class="n">No</td><td class="y">Yes</td></tr>
+      <tr><td>Photos &amp; drawings per plan</td><td>2</td><td class="y">20</td></tr>
       <tr><td>Personal gear register + expiry reminders <span class="tier-soon">coming</span></td><td class="n">No</td><td class="y">Yes</td></tr>
     </table>
     <div style="background:var(--panel-2);border-radius:8px;padding:14px 16px;margin:10px 0;">
@@ -341,7 +376,7 @@ tr:hover td{background:var(--panel-2);}
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v2.4</div>
+          <div class="brand-sub">Pro • v2.5</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -365,6 +400,7 @@ tr:hover td{background:var(--panel-2);}
     <div class="nav-item" data-view="equipment"><span class="num">06</span><span class="label" data-i18n="nav.equipment">Equipment Register</span></div>
     <div class="nav-item" data-view="checker"><span class="num">07</span><span class="label" data-i18n="nav.checker">Safety Checker</span></div>
     <div class="nav-item" data-view="report"><span class="num">08</span><span class="label" data-i18n="nav.report">Report / PDF</span></div>
+    <div class="nav-item" data-view="rams"><span class="num">09</span><span class="label">Method Statement / RAMS</span></div>
     <div class="nav-sep" data-i18n="nav.sep">Independent</div>
     <div class="nav-item" data-view="incidents"><span class="num">•</span><span class="label" data-i18n="nav.incidents">Incident Library</span></div>
     <div class="nav-item" data-view="account"><span class="num">•</span><span class="label" data-i18n="nav.account">Account / Plan</span></div>
@@ -494,6 +530,15 @@ tr:hover td{background:var(--panel-2);}
           <div class="field"><label data-i18n="gi.cogY">Manual COG Y (m)</label><input type="number" step="0.01" id="f_cogYManual" oninput="calcCOG(); scheduleAutoSave();"></div>
           <div class="field"><label data-i18n="gi.cogZ">Manual COG Z (m)</label><input type="number" step="0.01" id="f_cogZManual" oninput="calcCOG(); scheduleAutoSave();"></div>
         </div>
+      </div>
+      <div class="panel" id="attPanel">
+        <div class="panel-title">Photos &amp; Drawings <span id="attCount" class="tier-soon"></span></div>
+        <p style="font-size:12.5px;color:var(--muted);margin:0">Photos of the load, rigging or site and PDF drawings. Photos are compressed and kept on this device only.</p>
+        <div class="att-actions">
+          <label class="btn secondary" style="cursor:pointer">📷 Take photo<input type="file" id="attCamera" accept="image/*" capture="environment" hidden onchange="attAddFiles(this.files); this.value='';"></label>
+          <label class="btn secondary" style="cursor:pointer">📎 Choose files<input type="file" id="attFiles" accept="image/jpeg,image/png,application/pdf,.pdf,.jpg,.jpeg,.png" multiple hidden onchange="attAddFiles(this.files); this.value='';"></label>
+        </div>
+        <div id="attList" class="att-list"></div>
       </div>
       <div class="btn-row">
         <button class="btn" id="nextBtn_newplan" onclick="goNext('newplan','crane')" data-i18n="btn.nextCrane">Next: Crane Capacity →</button>
@@ -742,8 +787,13 @@ tr:hover td{background:var(--panel-2);}
     <div class="view" id="view-risk">
       <div class="panel">
         <div class="panel-title" data-i18n="rk.title">Risk Assessment</div>
+        <p class="risk-key" id="riskKey"></p>
         <div id="riskRows"></div>
-        <button class="btn secondary" onclick="addRiskRow()" data-i18n="rk.add">+ Add Hazard</button>
+        <div class="att-actions">
+          <button class="btn secondary" onclick="addRiskRow()" data-i18n="rk.add">+ Add Hazard</button>
+          <button class="btn secondary" id="addStdHazards" onclick="addStandardHazards()">+ Standard lifting hazards</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Standard hazards follow the lift type (static or dynamic). Rate each hazard before controls, then set the residual likelihood and severity with the controls in place. Default ratings are typical values — the Appointed Person must check them for this lift.</p>
       </div>
       <div class="panel">
         <div class="panel-title" data-i18n="rk.method">Method Statement Summary</div>
@@ -755,6 +805,11 @@ tr:hover td{background:var(--panel-2);}
         <button class="btn" id="nextBtn_risk" onclick="goNext('risk','equipment')" data-i18n="btn.nextEq">Next: Equipment Register →</button>
         <span class="next-error" id="nextErr_risk"></span>
       </div>
+    </div>
+
+    <!-- RAMS -->
+    <div class="view" id="view-rams">
+      <div id="ramsBody"></div>
     </div>
 
     <!-- EQUIPMENT -->
@@ -1025,7 +1080,7 @@ const LIFTPRO = {
   displayPriceSub: '₹1,999 / year in India. Billed yearly by Google Play in the Android app. Cancel any time in Google Play.',
   offlineGraceDays: 14                            // offshore: keep Pro this long without a Play check
 };
-const PRO_GATES = { unlimitedPlans: true, dynamicLift: false, cleanPdf: true };  // dynamicLift false = offshore DAF is free for everyone
+const PRO_GATES = { unlimitedPlans: true, dynamicLift: false, cleanPdf: true, rams: true, attachFree: 2, attachPro: 20 };  // dynamicLift false = offshore DAF is free for everyone
 const STORAGE_KEY_ENT = 'jmr_lp_ent_v1';
 
 function loadEnt(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY_ENT)||'null'); }catch(e){ return null; } }
@@ -1061,6 +1116,8 @@ function setUpStatus(id, msg, cls){
 const UP_REASONS = {
   limit: 'Free plan allows <b>3 lift plans</b>. Pro gives unlimited plans.',
   dynamic: '<b>Dynamic lift (offshore)</b> — sea state, API Spec 2C DAF and dynamic sling checks — is a Pro feature. Static (onshore) lifts stay free.',
+  rams: '<b>Method Statement / RAMS generator</b> — a full, editable RAMS built from your lift plan, exported as its own PDF and inside the report — is a Pro feature. The risk assessment stays free.',
+  attach: 'Free plan allows <b>2 photos/drawings per plan</b>. Pro allows 20 per plan.',
   pdf: 'Free PDFs carry a "FREE PLAN" watermark. Pro gives clean PDFs for your client and AP.',
   default: 'Free plan allows <b>3 lift plans</b>, including static and dynamic (offshore) lifts. Pro gives unlimited plans and clean PDFs.'
 };
@@ -1362,6 +1419,9 @@ function switchView(name){
   if(name==='incidents') renderIncRows();
   if(name==='checker') runChecker();
   if(name==='report') renderReport();
+  if(name==='rams') renderRams();
+  if(name==='risk') renderRiskRows();
+  if(name==='newplan') renderAttachments();
   if(name==='account') updateUserUI();
   if(name==='rigging') setTimeout(initSketch, 50);
   if(name==='offshore' && !isDynamic()) setTimeout(calcGBP, 50);
@@ -1468,6 +1528,7 @@ function deletePlan(id){
     if(!ok) return;
     let list = loadAllPlans().filter(p => p.id !== id);
     saveAllPlans(list);
+    attDeleteForPlan(id).catch(()=>{});
     if(plan.id === id){ plan = blankPlan(); loadFormFromPlan(); }
     renderDashboard();
     showToast('Plan deleted', 'ok');
@@ -1516,6 +1577,7 @@ function viewTitleFor(name){
     checker: tFlow('nav.checker','Safety Checker'),
     incidents: tFlow('nav.incidents','Incident Library'),
     report: tFlow('nav.report','Report / PDF'),
+    rams: 'Method Statement / RAMS',
     account: tFlow('nav.account','Account / Plan')
   };
   return titles[name] || name;
@@ -1607,6 +1669,7 @@ function commitLiftType(env, resetCrane){
   if(typeof calcOffshore==='function') calcOffshore();
   if(typeof calcOnshoreCheck==='function') calcOnshoreCheck();
   if(typeof validateOffshore==='function') validateOffshore();
+  if(typeof renderRiskRows==='function') renderRiskRows();
   if(typeof scheduleAutoSave==='function') scheduleAutoSave();
 }
 
@@ -2220,41 +2283,396 @@ function importEqCSV(ev){
   ev.target.value = '';
 }
 
-/* ===================== RISK ===================== */
+/* ===================== RISK (5×5, lifting operations) =====================
+   Score = Likelihood (1–5) × Severity (1–5). One band table is used in the
+   app, the Safety Checker and the PDF:
+     1–4 LOW · 5–9 MEDIUM · 10–15 HIGH · 16–25 EXTREME
+   Residual risk is assessed by the user after controls (residual L and S),
+   never invented by the app. Lift may proceed only when every residual score
+   is LOW or MEDIUM, or the Appointed Person records why a HIGH residual is
+   acceptable (shown as a warning). Residual EXTREME blocks export. */
 const LIKELIHOOD_OPTS = ['1 – Rare','2 – Unlikely','3 – Possible','4 – Likely','5 – Almost Certain'];
-const SEVERITY_OPTS = ['1 – Negligible','2 – Minor','3 – Moderate','4 – Major','5 – Catastrophic'];
+const SEVERITY_OPTS = ['1 – Negligible (first aid)','2 – Minor (medical treatment)','3 – Moderate (lost-time injury / damage)','4 – Major (permanent injury / major damage)','5 – Catastrophic (fatality / dropped load)'];
+const RISK_BANDS = [
+  {max:4,  cls:'risk-low',     label:'LOW'},
+  {max:9,  cls:'risk-med',     label:'MEDIUM'},
+  {max:15, cls:'risk-high',    label:'HIGH'},
+  {max:25, cls:'risk-extreme', label:'EXTREME'}
+];
+function riskBand(score){ return RISK_BANDS.find(b=>score<=b.max) || RISK_BANDS[RISK_BANDS.length-1]; }
+const RISK_KEY_TEXT = 'Score = Likelihood × Severity (1–5 each). 1–4 LOW · 5–9 MEDIUM · 10–15 HIGH · 16–25 EXTREME. Every residual score must be LOW or MEDIUM before the lift, or the Appointed Person must justify a HIGH residual. A residual EXTREME means do not lift.';
+
+/* Standard lifting hazards. env: both | static | dynamic. L/S = before controls, rL/rS = typical residual with the listed controls in place
+   (the user must confirm or change them for the actual lift). */
+const RISK_LIBRARY = [
+  {id:'dropped', env:'both', hazard:'Dropped object / load or accessory falls from height', L:3,S:5, rL:1,rS:5,
+   control:'LOLER thorough examination in date for crane and every accessory; pre-use inspection of rigging; loose items removed or secured on the load; no one under the suspended load; exclusion zone below the load path (BS 7121-1).'},
+  {id:'swing', env:'both', hazard:'Load swing / collision with structure, plant or people', L:3,S:4, rL:2,rS:4,
+   control:'Tag lines (where safe) and controlled hoist/slew speeds; load path surveyed and kept clear; banksman/signaller has sight of the load; trial lift to check the load hangs level.'},
+  {id:'overload', env:'both', hazard:'Crane overload / overturn (wrong weight, radius or configuration)', L:2,S:5, rL:1,rS:5,
+   control:'Load weight from certificate or weighing, plus rigging and hook block; capacity read from the OEM load chart for the actual configuration and radius; RCI/LMI tested and set to the correct duty; radius measured, not estimated.'},
+  {id:'sling', env:'both', hazard:'Sling / shackle / master link failure (WLL, angle, damage, sharp edges)', L:2,S:5, rL:1,rS:5,
+   control:'Every leg, shackle and master link rated at or above the required WLL from this plan; sling angle not below 45° from horizontal; edge protection on sharp edges; gear inspected and tagged (LOLER/PUWER, LEEA COPSULE).'},
+  {id:'lineoffire', env:'both', hazard:'Personnel in the line of fire — crush, trapped hands, struck by load', L:3,S:4, rL:1,rS:4,
+   control:'Hands-off load handling (push-pull poles / tag lines); nobody between the load and a fixed object; exclusion zone enforced by a dedicated banksman; stop-work authority briefed at the toolbox talk.'},
+  {id:'comms', env:'both', hazard:'Loss of communication / signal (radio failure, wrong signal, blind lift)', L:2,S:4, rL:1,rS:4,
+   control:'Radio check on a dedicated channel before the lift; one designated signaller; agreed hand signals (BS 7121-1; offshore per installation procedure / IOGP 376); all movement stops immediately on loss of comms.'},
+  {id:'simops', env:'both', hazard:'Simultaneous operations / interference (other cranes, hot work, vehicles, work overhead)', L:2,S:4, rL:1,rS:4,
+   control:'Permit to work and SIMOPS check; crane-to-crane interference and anti-collision arrangement; area controlled and other work stopped under the load path.'},
+  {id:'visibility', env:'both', hazard:'Poor visibility / lighting', L:2,S:4, rL:1,rS:4,
+   control:'Adequate lighting for the whole lift path; signaller in view of the load and the operator; stop if visibility drops below the agreed limit.'},
+  {id:'fatigue', env:'both', hazard:'Fatigue / lack of competence of lift team', L:2,S:4, rL:1,rS:4,
+   control:'Competent, certified AP, crane supervisor, operator and slinger/signaller (BS 7121-1 roles); hours-of-work limits respected; toolbox talk with every person involved.'},
+  {id:'wind', env:'both', hazard:'Wind exceeds crane / plan limit, gusts on a large-area load', L:3,S:4, rL:1,rS:4,
+   control:'Wind measured at jib height (anemometer) before and during the lift; stop at the lower of the crane and plan wind limit; sail area of large loads considered.'},
+  {id:'ground', env:'static', hazard:'Ground / outrigger failure (soft ground, voids, buried services, excavations)', L:2,S:5, rL:1,rS:5,
+   control:'Ground bearing pressure checked against allowable soil capacity using the real outrigger reaction; outrigger mats sized; ground, services and excavation survey; outriggers fully extended per OEM.'},
+  {id:'powerlines', env:'static', hazard:'Contact with overhead power lines', L:2,S:5, rL:1,rS:5,
+   control:'Utility survey; safe clearance distance kept (or line isolated); goal posts / barriers; permit and dedicated banksman.'},
+  {id:'seastate', env:'dynamic', hazard:'Sea state / vessel motion — re-contact and snatch loading on offboard lifts', L:3,S:5, rL:1,rS:5,
+   control:'Hs and wind within plan limits; DAF verified (API Spec 2C) before the lift; lift timed on the wave by the signaller; hoist fast and clear of the deck to avoid re-contact; operations per API RP 2D and IOGP 376.'},
+  {id:'deckcrew', env:'dynamic', hazard:'Supply vessel deck crew in the line of fire when hooking on / landing', L:3,S:4, rL:1,rS:4,
+   control:'Deck crew in safe havens until the load is landed; vessel deck procedure followed (tag line use per vessel rules); direct radio contact with the vessel bridge and deck.'},
+  {id:'offlead', env:'dynamic', hazard:'Offlead / sidelead beyond pedestal crane limits', L:2,S:5, rL:1,rS:5,
+   control:'Boom tip kept over the load; offlead and sidelead within OEM limits for the sea state; vessel positioned in the crane working zone.'},
+  {id:'overboard', env:'dynamic', hazard:'Person or object overboard at deck edge / landing area', L:2,S:5, rL:1,rS:5,
+   control:'Fall protection at open edges; man-overboard and rescue procedure briefed; standby vessel / FRC available as per installation rules.'}
+];
+function riskEnvNow(){ return plan.liftEnv === 'Offshore' ? 'dynamic' : 'static'; }
+function riskFromLib(t){ return {hazard:t.hazard, likelihood:t.L, severity:t.S, control:t.control, rL:t.rL, rS:t.rS, lib:t.id, env:t.env, edited:false, rAssessed:true}; }
+function normaliseRisk(r){
+  // plans before v2.5: no residual stored. Do not invent a reduction — residual = initial until the user assesses it.
+  if(r.likelihood===undefined) r.likelihood=3;
+  if(r.severity===undefined) r.severity=3;
+  r.likelihood = Math.min(5,Math.max(1,parseInt(r.likelihood)||1));
+  r.severity = Math.min(5,Math.max(1,parseInt(r.severity)||1));
+  if(r.rL===undefined || r.rS===undefined){ r.rL = r.likelihood; r.rS = r.severity; r.rAssessed = false; }
+  r.rL = Math.min(r.likelihood, Math.max(1,parseInt(r.rL)||1));     // controls cannot make it worse than the initial rating
+  r.rS = Math.min(r.severity, Math.max(1,parseInt(r.rS)||1));
+  return r;
+}
+function syncRiskLibrary(){
+  if(!plan.risks) plan.risks = [];
+  const env = riskEnvNow();
+  if(plan.risks.length===0){
+    plan.risks = RISK_LIBRARY.filter(t=>t.env==='both'||t.env===env).map(riskFromLib);
+    plan.riskLibSeeded = true;
+    return;
+  }
+  // Static vs dynamic: drop untouched library rows that belong to the other lift type; add the current type's rows if the plan was seeded.
+  plan.risks = plan.risks.filter(r=>!(r.lib && !r.edited && r.env!=='both' && r.env!==env));
+  if(plan.riskLibSeeded){
+    RISK_LIBRARY.filter(t=>t.env===env && !plan.risks.some(r=>r.lib===t.id)).forEach(t=>plan.risks.push(riskFromLib(t)));
+  }
+}
+function addStandardHazards(){
+  if(!plan.risks) plan.risks = [];
+  const env = riskEnvNow();
+  let added = 0;
+  RISK_LIBRARY.filter(t=>(t.env==='both'||t.env===env) && !plan.risks.some(r=>r.lib===t.id)).forEach(t=>{ plan.risks.push(riskFromLib(t)); added++; });
+  plan.riskLibSeeded = true;
+  renderRiskRows(); scheduleAutoSave();
+  showToast(added ? added+' standard lifting hazard(s) added' : 'All standard hazards for this lift type are already listed', added?'ok':'info');
+}
 function addRiskRow(hazard='',likelihood=3,severity=3,control=''){
   if(!plan.risks) plan.risks = [];
-  plan.risks.push({hazard,likelihood,severity,control});
+  plan.risks.push({hazard,likelihood,severity,control,rL:likelihood,rS:severity,edited:true,rAssessed:false});
   renderRiskRows();
   scheduleAutoSave();
 }
 function removeRiskRow(i){ plan.risks.splice(i,1); renderRiskRows(); scheduleAutoSave(); }
 function updateRisk(i,field,val){
-  plan.risks[i][field] = (field==='likelihood'||field==='severity') ? parseInt(val) : val;
-  renderRiskRows();
+  const r = plan.risks[i]; if(!r) return;
+  r.edited = true;
+  if(['likelihood','severity','rL','rS'].includes(field)){
+    r[field] = parseInt(val)||1;
+    if(field==='rL'||field==='rS') r.rAssessed = true;
+    normaliseRisk(r);
+    renderRiskRows();          // numbers change bands → re-render
+  } else {
+    r[field] = val;            // text: no re-render, so the phone keyboard keeps focus
+  }
   scheduleAutoSave();
 }
-function riskBand(score){ if(score<=4) return {cls:'risk-low',label:'LOW'}; if(score<=9) return {cls:'risk-med',label:'MEDIUM'}; if(score<=15) return {cls:'risk-high',label:'HIGH'}; return {cls:'risk-extreme',label:'EXTREME'}; }
+function riskOptions(opts, sel, max){ return opts.map((o,idx)=> (max && idx+1>max) ? '' : `<option value="${idx+1}" ${sel===idx+1?'selected':''}>${o}</option>`).join(''); }
 function renderRiskRows(){
-  const wrap = document.getElementById('riskRows'); wrap.innerHTML='';
-  if(!plan.risks) plan.risks = [];
+  const wrap = document.getElementById('riskRows'); if(!wrap) return;
+  wrap.innerHTML='';
+  syncRiskLibrary();
+  plan.risks.forEach(normaliseRisk);
+  const env = riskEnvNow();
   plan.risks.forEach((r,i)=>{
-    const score = r.likelihood * r.severity;
-    const band = riskBand(score);
-    const row = document.createElement('div'); row.className='risk-row';
+    const score = r.likelihood * r.severity, band = riskBand(score);
+    const rScore = r.rL * r.rS, rBand = riskBand(rScore);
+    const wrongEnv = r.env && r.env!=='both' && r.env!==env;
+    const row = document.createElement('div'); row.className='risk-row ra2';
     row.innerHTML = `
-      <div class="field"><label>Hazard</label><input value="${(r.hazard||'').replace(/"/g,'&quot;')}" oninput="updateRisk(${i},'hazard',this.value); validateRisk();"></div>
-      <div class="field"><label>Likelihood</label><select onchange="updateRisk(${i},'likelihood',this.value); validateRisk();">${LIKELIHOOD_OPTS.map((o,idx)=>`<option value="${idx+1}" ${r.likelihood===idx+1?'selected':''}>${o}</option>`).join('')}</select></div>
-      <div class="field"><label>Severity</label><select onchange="updateRisk(${i},'severity',this.value); validateRisk();">${SEVERITY_OPTS.map((o,idx)=>`<option value="${idx+1}" ${r.severity===idx+1?'selected':''}>${o}</option>`).join('')}</select></div>
-      <div class="field"><label>Score</label><div class="risk-score ${band.cls}">${score} — ${band.label}</div></div>
-      <div class="field"><label>Control</label><input value="${(r.control||'').replace(/"/g,'&quot;')}" oninput="updateRisk(${i},'control',this.value)"></div>
-      <button class="icon-btn" onclick="removeRiskRow(${i}); validateRisk();">✕</button>`;
+      <div class="field ra-hazard"><label>Hazard${r.lib?' <span class="tier-soon">standard</span>':''}${wrongEnv?' <span class="tier-soon" style="color:var(--danger)">'+(env==='dynamic'?'static':'dynamic')+'-lift hazard</span>':''}</label><input value="${(r.hazard||'').replace(/"/g,'&quot;')}" oninput="updateRisk(${i},'hazard',this.value); validateRisk();"></div>
+      <div class="field"><label>Likelihood</label><select onchange="updateRisk(${i},'likelihood',this.value)">${riskOptions(LIKELIHOOD_OPTS,r.likelihood)}</select></div>
+      <div class="field"><label>Severity</label><select onchange="updateRisk(${i},'severity',this.value)">${riskOptions(SEVERITY_OPTS,r.severity)}</select></div>
+      <div class="field"><label>Initial risk</label><div class="risk-score ${band.cls}">${score} — ${band.label}</div></div>
+      <div class="field ra-control"><label>Controls</label><textarea rows="3" oninput="updateRisk(${i},'control',this.value)">${(r.control||'').replace(/</g,'&lt;')}</textarea></div>
+      <div class="field"><label>Residual L</label><select onchange="updateRisk(${i},'rL',this.value)">${riskOptions(LIKELIHOOD_OPTS,r.rL,r.likelihood)}</select></div>
+      <div class="field"><label>Residual S</label><select onchange="updateRisk(${i},'rS',this.value)">${riskOptions(SEVERITY_OPTS,r.rS,r.severity)}</select></div>
+      <div class="field"><label>Residual risk</label><div class="risk-score ${rBand.cls}" data-residual="${rBand.label}">${rScore} — ${rBand.label}${r.rAssessed?'':' <small>(not assessed)</small>'}</div></div>
+      <button class="icon-btn" aria-label="Remove hazard" onclick="removeRiskRow(${i}); validateRisk();">✕</button>`;
     wrap.appendChild(row);
   });
-  if(plan.risks.length===0) addRiskRow('Dropped object',3,4,'Exclusion zone, tag lines, inspect rigging');
+  const key = document.getElementById('riskKey');
+  if(key) key.textContent = RISK_KEY_TEXT;
   validateRisk();
 }
+
+/* ===================== METHOD STATEMENT / RAMS (Pro; open to all during the web beta) =====================
+   Generated from the plan data, fully editable before export. It is a DRAFT for the Appointed Person —
+   the app never states that the plan has been reviewed or approved. */
+const RAMS_SECTIONS = [
+  ['scope','1. Scope of work'], ['location','2. Location & site conditions'], ['crane','3. Crane & configuration'],
+  ['load','4. Load — weight & centre of gravity'], ['rigging','5. Rigging arrangement'], ['sequence','6. Step-by-step sequence'],
+  ['roles','7. Roles & competence'], ['comms','8. Communications'], ['exclusion','9. Exclusion zone'],
+  ['limits','10. Weather / sea-state limits'], ['stopwork','11. Stop-work criteria'], ['emergency','12. Emergency & rescue'],
+  ['refs','13. References']
+];
+const RAMS_DRAFT_NOTICE = 'DRAFT — requires review and approval by the Appointed Person (BS 7121-1 / LOLER Reg. 8) before use. This document does not constitute approval of the lift.';
+const RAMS_DAF_NOTICE = 'REVIEW REQUIRED — the Dynamic Amplification Factor (DAF) used in this plan has not been verified. Dynamic results are not an automatic pass. The Appointed Person must verify the DAF (API Spec 2C / OEM dynamic chart) before the lift.';
+function ramsAllowed(){ return !PRO_GATES.rams || isPro(); }
+function ramsDafUnverified(){ return plan.liftEnv==='Offshore' && !plan.dafIsVerified; }
+function rn(v,d=2){ v = parseFloat(v); return (isFinite(v) && v>0) ? v.toFixed(d) : '—'; }
+function ramsDraft(){
+  const off = plan.liftEnv === 'Offshore';
+  const p = plan, t = (v)=> (v===undefined||v===null||v==='') ? '—' : String(v);
+  const total = p.totalLiftWeight || ((p.loadWeight||0)+(p.rigWeight||0)+(p.hookWeight||0));
+  const s = {};
+  s.scope = `${t(p.workDescription!=='' ? p.workDescription : p.loadDesc)}.\nLift plan ${t(p.planNo)} for ${t(p.client)} — ${t(p.project)}. Lift type: ${off?'DYNAMIC (offshore, '+(p.offLift||'Offboard')+' lift)':'STATIC (onshore)'}. Category: ${t(p.category)}.`;
+  s.location = off
+    ? `${t(p.location)}. Offshore installation — crane base: ${t(p.craneBase)}. Lift ${p.offLift==='Onboard'?'on the installation deck':'between supply vessel and installation'}. Landing area to be checked clear, rated and marked before the lift.`
+    : `${t(p.location)}. Ground bearing: ${t(p.groundBearingOk)}; underground services checked: ${t(p.undergroundChecked)}; access route: ${t(p.accessRoute)}; overhead lines: ${t(p.overheadLines)}.`;
+  s.crane = `${t(p.craneType)}${p.craneModel?' '+p.craneModel:''}. Boom ${rn(p.boom,1)} m at ${rn(p.radius,1)} m radius. Rated capacity ${rn(p.craneCap)} t (${off?'capacity basis: '+t(p.capBasis):'OEM load chart for the actual configuration'}). Utilisation ${rn(p.utilization,1)} %${assumedDafUtilNote(p)}. RCI/LMI to be set for the configuration and tested before the lift.`;
+  s.load = `${t(p.loadDesc)}. Load ${rn(p.loadWeight)} t + rigging ${rn(p.rigWeight)} t + hook block ${rn(p.hookWeight)} t = total ${rn(total)} t. Dimensions ${rn(p.dimL)} × ${rn(p.dimW)} × ${rn(p.dimH)} m. CoG X ${rn(p.cogX)} / Y ${rn(p.cogY)} / Z ${rn(p.cogZ)} m${p.cogManual?' (entered)':' (assumed geometric centre — confirm from drawing)'}. ${t(p.liftPoints)} × ${t(p.liftPointType)} lift points. Weight source to be confirmed (certificate, drawing or weighing).`;
+  s.rigging = `${t(p.legs)}-leg ${t(p.slingType)} sling, leg length ${rn(p.slingLength)} m, sling angle ${p.angleDeg!==undefined?rn(p.angleDeg,1)+'°':'—'} from horizontal. Tension per leg ${rn(p.tensionPerLeg)} t; required WLL ${rn(p.requiredWLL)} t. Sling WLL ${rn(p.slingWLL)} t; shackles ${t(p.shackle)} WLL ${rn(p.shackleWLL)} t; master link ${t(p.masterLink)} WLL ${rn(p.masterLinkWLL)} t. All items inspected, tagged and within LOLER thorough-examination dates.`;
+  const ms = (p.methodStatement||'').trim();
+  s.sequence = ms ? ms : (off ? [
+    '1. Permit to work issued; toolbox talk with crane operator, banksman/signaller, deck crew and vessel (if offboard).',
+    '2. Crane pre-use checks; RCI/LMI set to the correct duty (static/dynamic chart); radio check on the dedicated channel.',
+    '3. Confirm wind, Hs and vessel motion are within the limits in section 10; record readings.',
+    '4. Landing area cleared and checked; exclusion zone in place; deck crew to safe havens.',
+    '5. Rig the load per section 5 (or check pre-slung certified rigging); hands-off — tag lines/push-pull poles only.',
+    '6. Take the weight slowly; trial lift ~300 mm to check balance and RCI reading.',
+    '7. Offboard: signaller times the lift on the wave; hoist fast and clear of the vessel deck to avoid re-contact.',
+    '8. Slew and boom within the planned radius; keep offlead/sidelead within OEM limits.',
+    '9. Land the load in the marked area on dunnage; check stability before slackening the slings.',
+    '10. Unhook, clear the area, report completion to the control room / OIM and close the permit.'
+  ].join('\n') : [
+    '1. Permit to work issued; toolbox talk with all lift personnel.',
+    '2. Crane set-up: outriggers fully extended on mats per OEM; level checked; ground bearing per section 2.',
+    '3. Crane pre-use checks; RCI/LMI configured and tested; radio check.',
+    '4. Wind checked at jib height and within the limit in section 10.',
+    '5. Exclusion zone set out and barriered; load path clear.',
+    '6. Rig the load per section 5; edge protection fitted; tag lines attached.',
+    '7. Take the weight slowly; trial lift ~300 mm to check balance and RCI reading.',
+    '8. Lift, slew and land under the direction of the signaller; nobody under the load.',
+    '9. Land on prepared dunnage; check stability before slackening the slings.',
+    '10. Unhook, de-rig, stow the crane and close the permit.'
+  ].join('\n'));
+  s.roles = [
+    `Appointed Person (AP): plans the lift, reviews and approves this RAMS — ${t(p.preparedBy)!=='—'?'plan prepared by '+p.preparedBy+'; ':''}approval by the AP is required (name, signature, date below).`,
+    'Crane Supervisor: controls the lift on site per this plan; stops the job if conditions change.',
+    'Crane Operator: certified for this crane type' + (off?' (offshore pedestal crane, e.g. OPITO Stage 3 or equivalent)':'') + '; operates only on signals from the designated signaller.',
+    'Slinger / Signaller (Banksman): competent and certified; rigs the load and gives signals; only one signaller at a time.',
+    off ? 'Deck crew / vessel crew: follow the vessel and installation procedures; remain in safe havens until the load is landed.' : 'Lift team: all persons briefed at the toolbox talk; stop-work authority applies to everyone.'
+  ].join('\n');
+  s.comms = `Dedicated radio channel checked before the lift; agreed hand signals as back-up (BS 7121-1${off?'; installation procedure / IOGP 376':''}). ${off?'Direct radio link with the vessel bridge and deck crew. ':''}Loss of communication = all crane movement stops immediately.`;
+  s.exclusion = `Exclusion zone below and around the load path, barriered and controlled by the banksman. No one under a suspended load or between the load and a fixed object.${off?' Vessel deck crew in safe havens during hooking/landing; landing area cleared.':''}`;
+  const lim = off
+    ? `Wind: max ${rn(p.windLimit,1)} m/s (measured ${rn(p.windSpeed,1)} m/s). Significant wave height Hs: ${rn(p.waveHeight,2)} m, period ${rn(p.wavePeriod,1)} s, current ${rn(p.currentSpeed,1)} m/s. Lift within the crane dynamic chart and the vessel/installation limits, whichever is lower. DAF used: ${rn(p.daf,2)} (${p.dafIsVerified?'verified — '+t(p.dafSource):'NOT verified'}).`
+    : `Wind at jib height: max ${rn(p.windLimitOn,1)} m/s (current ${rn(p.windSpeedOn,1)} m/s) or the OEM limit for the configuration, whichever is lower.`;
+  s.limits = lim + (ramsDafUnverified() ? '\n' + RAMS_DAF_NOTICE : '');
+  s.stopwork = [
+    'Any person may stop the job. Stop immediately if:',
+    '• wind' + (off?', Hs or vessel motion':'') + ' exceeds the limits in section 10;',
+    '• RCI/LMI warning or any doubt about the load weight or radius;',
+    '• loss of communication or sight of the load / signaller;',
+    '• anyone enters the exclusion zone or the line of fire;',
+    '• damaged rigging, unexpected load behaviour or unstable ground/landing area;',
+    '• the lift differs from this plan — re-plan and get AP approval before restarting.'
+  ].join('\n') + (ramsDafUnverified() ? '\n• DAF not verified — dynamic result is REVIEW REQUIRED, not a pass; do not lift until the AP verifies the DAF.' : '');
+  s.emergency = off
+    ? 'Follow the installation emergency response plan. Load hung up: make safe, keep clear of the load, crane supervisor to agree recovery with the AP. Person injured / overboard: raise the alarm, man-overboard procedure, standby vessel / FRC. Crane failure: use emergency lowering per OEM; never work under the load.'
+    : 'Follow the site emergency plan. Load hung up: make safe, keep clear, crane supervisor and AP agree recovery. Person injured: stop the lift, first aid, call emergency services. Crane failure or ground movement: stop, lower the load if safe (OEM emergency lowering), evacuate the area.';
+  s.refs = ['LOLER 1998 and PUWER 1998','BS 7121-1 (Safe use of cranes) and the relevant part for the crane type','BS EN 13414 / BS EN 1492 (slings); LEEA COPSULE']
+    .concat(off ? ['API Spec 2C (offshore pedestal cranes) and API RP 2D (operation & maintenance)','IOGP Report 376 (lifting & hoisting safety recommended practice)'] : ['OEM load chart and operator manual'])
+    .concat(['Risk assessment — this document, section RA','Lift plan '+t(p.planNo)]).join('\n');
+  return s;
+}
+async function ramsGenerate(force){
+  if(!plan.rams || force){
+    if(force && plan.rams && plan.rams.edited && !(await customConfirm('Regenerate from the plan? Your edits to the RAMS text will be replaced.','Regenerate RAMS'))) return;
+    plan.rams = {generatedAt:new Date().toISOString(), sections:ramsDraft(), edited:false};
+    scheduleAutoSave();
+  }
+  renderRams();
+}
+function ramsEdit(key, val){
+  if(!plan.rams) return;
+  plan.rams.sections[key] = val; plan.rams.edited = true;
+  const pv = document.getElementById('ramsDoc'); if(pv) pv.dataset.stale = '1';
+  scheduleAutoSave();
+}
+function raTableHtml(esc){
+  esc = esc || htmlEsc;
+  const rows = (plan.risks||[]).map(r=>{
+    normaliseRisk(r);
+    const s=r.likelihood*r.severity, b=riskBand(s), rs=r.rL*r.rS, rb=riskBand(rs);
+    return `<tr><td>${esc(r.hazard||'—')}</td><td style="text-align:center">${r.likelihood}×${r.severity}=<b>${s}</b><br><span class="rp-chip ${b.label==='LOW'?'ok':(b.label==='MEDIUM'?'warn':'crit')}">${b.label}</span></td><td>${esc(r.control||'—')}</td><td style="text-align:center">${r.rL}×${r.rS}=<b>${rs}</b><br><span class="rp-chip ${rb.label==='LOW'?'ok':(rb.label==='MEDIUM'?'warn':'crit')}">${rb.label}</span>${r.rAssessed?'':'<br><small>not assessed</small>'}</td></tr>`;
+  }).join('');
+  return `<table class="rp-table rams-ra"><thead><tr><th>Hazard</th><th>Initial L×S</th><th>Controls</th><th>Residual L×S</th></tr></thead><tbody>${rows||'<tr><td colspan="4">No hazards logged.</td></tr>'}</tbody></table><p class="rp-small" style="font-size:10px;color:#555;margin-top:4px">${esc(RISK_KEY_TEXT)}</p>`;
+}
+function ramsDocHtml(){
+  const esc = htmlEsc, sec = (plan.rams && plan.rams.sections) || ramsDraft();
+  const nl = (v)=> esc(v||'—').replace(/\n/g,'<br>');
+  return `<div class="rams-doc">
+    <div class="rams-head"><div><b>METHOD STATEMENT & RISK ASSESSMENT (RAMS)</b><br><span>Lift plan ${esc(plan.planNo||'—')} · ${esc(plan.client||'—')} · ${esc(plan.project||'—')}</span></div><div class="rams-env">${plan.liftEnv==='Offshore'?'DYNAMIC LIFT':'STATIC LIFT'}</div></div>
+    <div class="rams-draft">${esc(RAMS_DRAFT_NOTICE)}</div>
+    ${ramsDafUnverified()?'<div class="rams-draft rams-daf">'+esc(RAMS_DAF_NOTICE)+'</div>':''}
+    ${RAMS_SECTIONS.map(([k,title])=>`<div class="rams-sec"><h4>${esc(title)}</h4><p>${nl(sec[k])}</p></div>`).join('')}
+    <div class="rams-sec"><h4>14. Risk assessment (5×5)</h4>${raTableHtml(esc)}</div>
+    <div class="rams-sec"><h4>15. Review & approval</h4>
+      <table class="rp-table"><tbody>
+        <tr><td style="width:38%">Prepared by</td><td>${esc(plan.preparedBy||'—')}</td></tr>
+        <tr><td>Appointed Person — name</td><td>&nbsp;</td></tr>
+        <tr><td>Appointed Person — signature & date</td><td>&nbsp;</td></tr>
+        <tr><td>Crane Supervisor — briefed (signature)</td><td>&nbsp;</td></tr>
+      </tbody></table>
+      <p style="font-size:10px;color:#555">Not approved until signed by the Appointed Person. Generated by JMR LiftPlan Pro as a draft aid; the AP is responsible for the content.</p></div>
+  </div>`;
+}
+function renderRams(){
+  const box = document.getElementById('ramsBody'); if(!box) return;
+  if(!ramsAllowed()){
+    box.innerHTML = `<div class="panel rams-lock"><h3>🔒 Method Statement / RAMS — Pro</h3><p style="color:var(--muted)">Generate a full RAMS from this lift plan: scope, crane, load, rigging, sequence, roles, comms, exclusion zone, limits, stop-work, emergency and the risk assessment. Editable, exported as its own PDF and inside the report.</p><button class="btn" onclick="openUpgrade('rams')">Unlock with Pro</button></div>`;
+    return;
+  }
+  if(!plan.rams || !plan.rams.edited){ plan.rams = {generatedAt:new Date().toISOString(), sections:ramsDraft(), edited:false}; scheduleAutoSave(); }   // unedited drafts follow the latest plan data
+  const sec = plan.rams.sections;
+  box.innerHTML = `
+    <div class="rams-draft no-print">${htmlEsc(RAMS_DRAFT_NOTICE)}</div>
+    ${ramsDafUnverified()?'<div class="rams-draft rams-daf no-print">'+htmlEsc(RAMS_DAF_NOTICE)+'</div>':''}
+    <div class="panel rams-editor no-print">
+      <div class="rams-actions">
+        <button class="btn btn-outline" id="ramsRegen" onclick="ramsGenerate(true)">↻ Generate from plan</button>
+        <button class="btn" id="ramsExport" onclick="exportRamsPdf()">🖨️ Export RAMS PDF</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted)">Generated ${new Date(plan.rams.generatedAt).toLocaleString()}${plan.rams.edited?' · edited':''}. Edit any section before export. The risk assessment (step 05) is included automatically.</p>
+      ${RAMS_SECTIONS.map(([k,title])=>`<div class="field"><label>${htmlEsc(title)}</label><textarea id="rams_${k}" rows="${k==='sequence'||k==='stopwork'||k==='roles'?8:4}" oninput="ramsEdit('${k}',this.value)">${htmlEsc(sec[k]||'')}</textarea></div>`).join('')}
+    </div>
+    <div class="report-page rams-print" id="ramsDoc">${ramsDocHtml()}</div>`;
+}
+function exportRamsPdf(){
+  if(!ramsAllowed()){ openUpgrade('rams'); return; }
+  const doc = document.getElementById('ramsDoc'); if(doc){ doc.innerHTML = ramsDocHtml(); delete doc.dataset.stale; }
+  document.body.classList.add('print-rams');
+  const t = document.title; document.title = 'RAMS_' + (plan.planNo||'liftplan');
+  const done = ()=>{ document.body.classList.remove('print-rams'); document.title = t; window.removeEventListener('afterprint', done); };
+  window.addEventListener('afterprint', done);
+  setTimeout(()=>{ window.print(); setTimeout(done, 1500); }, 50);
+}
+
+/* ===================== ATTACHMENTS (photos & drawings per plan, IndexedDB) ===================== */
+const ATT_DB = 'jmr_lp_files', ATT_STORE = 'files', ATT_MAX_BYTES = 15*1024*1024, ATT_IMG_MAX = 1600, ATT_THUMB = 240;
+function attLimit(){ return isPro() ? PRO_GATES.attachPro : PRO_GATES.attachFree; }
+function attDb(){
+  return new Promise((res,rej)=>{
+    if(!window.indexedDB) return rej(new Error('IndexedDB not available'));
+    const r = indexedDB.open(ATT_DB, 1);
+    r.onupgradeneeded = ()=>{ const s = r.result.createObjectStore(ATT_STORE, {keyPath:'id'}); s.createIndex('planId','planId'); };
+    r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error);
+  });
+}
+async function attTx(mode, fn){ const db = await attDb(); return new Promise((res,rej)=>{ const tx = db.transaction(ATT_STORE, mode); const out = fn(tx.objectStore(ATT_STORE)); tx.oncomplete = ()=>res(out && out.result!==undefined ? out.result : out); tx.onerror = ()=>rej(tx.error); }); }
+async function attList(planId){ if(!planId) return []; try{ const db = await attDb(); return await new Promise((res,rej)=>{ const q = db.transaction(ATT_STORE).objectStore(ATT_STORE).index('planId').getAll(planId); q.onsuccess=()=>res((q.result||[]).sort((a,b)=>a.addedAt.localeCompare(b.addedAt))); q.onerror=()=>rej(q.error); }); }catch(e){ return []; } }
+async function attDeleteForPlan(planId){ const files = await attList(planId); for(const f of files) await attTx('readwrite', s=>s.delete(f.id)); }
+function ensurePlanId(){
+  if(!plan.id) saveCurrentPlan(false);   // assigns plan.id and stores the plan
+  return plan.id;
+}
+function attLoadImage(blob){ return new Promise((res,rej)=>{ const u = URL.createObjectURL(blob); const im = new Image(); im.onload=()=>{ URL.revokeObjectURL(u); res(im); }; im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('Not a readable image')); }; im.src = u; }); }
+function attScale(im, max, q){
+  const k = Math.min(1, max/Math.max(im.naturalWidth||im.width, im.naturalHeight||im.height));
+  const c = document.createElement('canvas'); c.width = Math.max(1,Math.round((im.naturalWidth||im.width)*k)); c.height = Math.max(1,Math.round((im.naturalHeight||im.height)*k));
+  const g = c.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(im,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg', q);
+}
+async function attPdfFirstPage(file){
+  // pdf.js is loaded lazily from a CDN only when a PDF is attached; if it is unavailable the PDF is kept and listed by name.
+  try{
+    if(!window.pdfjsLib){
+      await new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'; s.onload=res; s.onerror=rej; document.head.appendChild(s); setTimeout(()=>rej(new Error('timeout')),8000); });
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+    }
+    const pdf = await window.pdfjsLib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+    const page = await pdf.getPage(1); const vp0 = page.getViewport({scale:1}); const vp = page.getViewport({scale: Math.min(2, 1000/vp0.width)});
+    const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+    await page.render({canvasContext:c.getContext('2d'), viewport:vp}).promise;
+    return {firstPage: c.toDataURL('image/jpeg',0.8), pages: pdf.numPages};
+  }catch(e){ return {firstPage:'', pages:0}; }
+}
+async function attAddFiles(fileList){
+  const files = Array.from(fileList||[]); if(!files.length) return;
+  const pid = ensurePlanId();
+  let have = (await attList(pid)).length;
+  for(const f of files){
+    if(have >= attLimit()){
+      if(!isPro()) openUpgrade('attach'); else showToast('Attachment limit reached ('+attLimit()+' per plan)','warn');
+      break;
+    }
+    const isPdf = f.type==='application/pdf' || /\.pdf$/i.test(f.name);
+    const isImg = /^image\/(jpeg|png|webp)$/.test(f.type) || /\.(jpe?g|png)$/i.test(f.name);
+    if(!isPdf && !isImg){ showToast(f.name+': only JPG, PNG or PDF','warn'); continue; }
+    if(f.size > ATT_MAX_BYTES){ showToast(f.name+': larger than 15 MB','warn'); continue; }
+    try{
+      const rec = {id:'f_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), planId:pid, name:f.name||'file', addedAt:new Date().toISOString()};
+      if(isImg){
+        const im = await attLoadImage(f);
+        rec.type = 'image'; rec.data = attScale(im, ATT_IMG_MAX, 0.8); rec.thumb = attScale(im, ATT_THUMB, 0.7);
+        rec.size = Math.round(rec.data.length*0.75); rec.origSize = f.size;
+      } else {
+        rec.type = 'pdf'; rec.blob = f; rec.size = f.size;
+        const fp = await attPdfFirstPage(f); rec.firstPage = fp.firstPage; rec.pages = fp.pages;
+        rec.thumb = fp.firstPage ? await attLoadImage(await (await fetch(fp.firstPage)).blob()).then(im=>attScale(im, ATT_THUMB, 0.7)) : '';
+      }
+      await attTx('readwrite', s=>s.put(rec)); have++;
+    }catch(e){ showToast(f.name+': could not be added ('+e.message+')','warn'); }
+  }
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  renderAttachments();
+}
+async function attRemove(id){ if(!(await customConfirm('Remove this attachment from the plan?','Remove attachment'))) return; await attTx('readwrite', s=>s.delete(id)); renderAttachments(); }
+async function attOpen(id){
+  const db = await attDb(); const q = db.transaction(ATT_STORE).objectStore(ATT_STORE).get(id);
+  q.onsuccess = ()=>{ const r=q.result; if(!r) return; const url = r.type==='pdf' ? URL.createObjectURL(r.blob) : r.data; const w = window.open(); if(w){ if(r.type==='pdf') w.location = url; else w.document.write('<img src="'+url+'" style="max-width:100%">'); } };
+}
+async function renderAttachments(){
+  const box = document.getElementById('attList'); if(!box) return;
+  const files = await attList(plan.id);
+  const lim = attLimit();
+  const cnt = document.getElementById('attCount'); if(cnt) cnt.textContent = files.length + ' / ' + lim + (isPro()?'':' (Free)');
+  box.innerHTML = files.length ? files.map(f=>`<div class="att-item" data-type="${f.type}">
+      <button class="att-thumb" onclick="attOpen('${f.id}')" aria-label="Open ${htmlEsc(f.name)}">${f.thumb?`<img src="${f.thumb}" alt="">`:'<span>PDF</span>'}</button>
+      <div class="att-name">${htmlEsc(f.name)}<small>${f.type==='pdf'?'PDF drawing'+(f.pages?' · '+f.pages+' p':''):'Photo'} · ${Math.max(1,Math.round(f.size/1024))} KB</small></div>
+      <button class="icon-btn" aria-label="Remove attachment" onclick="attRemove('${f.id}')">✕</button></div>`).join('')
+    : '<p style="color:var(--muted);font-size:13px;margin:0">No photos or drawings attached.</p>';
+}
+async function attReportHtml(){
+  const files = await attList(plan.id);
+  if(!files.length) return '<p style="font-size:11px;color:#555">No photos or drawings attached to this plan.</p>';
+  const imgs = files.filter(f=>f.type==='image'), pdfs = files.filter(f=>f.type==='pdf');
+  let h = '';
+  if(imgs.length) h += '<div class="rp-att-grid">' + imgs.map(f=>`<figure><img src="${f.data}" alt=""><figcaption>${htmlEsc(f.name)}</figcaption></figure>`).join('') + '</div>';
+  if(pdfs.length) h += '<table class="rp-table"><thead><tr><th>Drawing (PDF)</th><th>Pages</th><th>Size</th></tr></thead><tbody>' + pdfs.map(f=>`<tr><td>${htmlEsc(f.name)}</td><td>${f.pages||'—'}</td><td>${Math.max(1,Math.round(f.size/1024))} KB</td></tr>`).join('') + '</tbody></table>'
+    + pdfs.filter(f=>f.firstPage).map(f=>`<figure class="rp-att-pdf"><img src="${f.firstPage}" alt=""><figcaption>${htmlEsc(f.name)} — page 1</figcaption></figure>`).join('');
+  return h;
+}
+async function fillReportAttachments(){ const el = document.getElementById('rpAttachments'); if(el) el.innerHTML = await attReportHtml(); }
 
 /* ===================== EQUIPMENT (per plan) ===================== */
 function eqStatus(certExpiry){
@@ -2411,10 +2829,22 @@ function runChecker(){
 
   ensureCat('Risk Assessment');
   if(!plan.risks || plan.risks.length===0) addFlag('Risk Assessment','blocking','No hazards logged.');
-  const extremeUnresolved = (plan.risks||[]).filter(r=>r.likelihood*r.severity>=16 && !r.control);
-  const highUnresolved = (plan.risks||[]).filter(r=>{const s=r.likelihood*r.severity; return s>=10 && s<16 && !r.control;});
-  if(extremeUnresolved.length) addFlag('Risk Assessment','blocking',extremeUnresolved.length+' EXTREME risk(s) without control.');
-  if(highUnresolved.length) addFlag('Risk Assessment','warning',highUnresolved.length+' HIGH risk(s) without control.');
+  const raRows = (plan.risks||[]).map(normaliseRisk);
+  const noCtl = r=>!(r.control||'').trim();
+  const extremeUnresolved = raRows.filter(r=>r.likelihood*r.severity>=16 && noCtl(r));
+  const highUnresolved = raRows.filter(r=>{const s=r.likelihood*r.severity; return s>=10 && s<16 && noCtl(r);});
+  const resExtreme = raRows.filter(r=>r.rL*r.rS>=16);
+  const resHigh = raRows.filter(r=>{const s=r.rL*r.rS; return s>=10 && s<16;});
+  const notAssessed = raRows.filter(r=>!r.rAssessed);
+  const unnamed = raRows.filter(r=>!(r.hazard||'').trim());
+  if(extremeUnresolved.length) addFlag('Risk Assessment','blocking',extremeUnresolved.length+' EXTREME risk(s) without controls.');
+  if(resExtreme.length) addFlag('Risk Assessment','blocking',resExtreme.length+' hazard(s) still EXTREME after controls (residual ≥16): '+resExtreme.map(r=>r.hazard||'unnamed').slice(0,3).join('; ')+'. Do not lift — add controls or re-plan.');
+  if(highUnresolved.length) addFlag('Risk Assessment','warning',highUnresolved.length+' HIGH risk(s) without controls.');
+  if(resHigh.length) addFlag('Risk Assessment','warning',resHigh.length+' hazard(s) still HIGH after controls (residual 10–15). Appointed Person must justify or add controls.');
+  if(notAssessed.length) addFlag('Risk Assessment','warning',notAssessed.length+' hazard(s) without a residual risk assessment — set residual L and S.');
+  if(unnamed.length) addFlag('Risk Assessment','warning',unnamed.length+' hazard row(s) without a description.');
+  if(isDynamic() && !raRows.some(r=>r.lib==='seastate' || /sea|wave|vessel|swell/i.test(r.hazard||''))) addFlag('Risk Assessment','warning','Dynamic lift: no sea state / vessel motion hazard in the risk assessment.');
+  if(!isDynamic() && !raRows.some(r=>r.lib==='ground' || /ground|outrigger|soil/i.test(r.hazard||''))) addFlag('Risk Assessment','warning','Static lift: no ground / outrigger failure hazard in the risk assessment.');
 
   ensureCat('Equipment Register');
   const eq = plan.equipment || [];
@@ -2597,17 +3027,15 @@ function renderReport(){
 
   const risks = plan.risks||[];
   const risksHtml = risks.length ? risks.map(x=>{
-    const s = (x.likelihood||1)*(x.severity||1);
-    const band = riskBand(s).label;
-    // residual: if control present, reduce likelihood by ~2 (min 1) as planning estimate
-    const rL = x.control ? Math.max(1, (x.likelihood||1)-2) : (x.likelihood||1);
-    const rS = x.severity||1;
-    const rScore = rL * rS;
+    normaliseRisk(x);
+    const s = x.likelihood*x.severity, band = riskBand(s);
+    const rScore = x.rL*x.rS, rBand = riskBand(rScore);   // residual as assessed by the user — never estimated by the app
+    const chip = b=> '<span class="rp-chip '+(b.label==='LOW'?'ok':b.label==='MEDIUM'?'warn':'crit')+'">'+b.label+'</span>';
     return `<tr>
       <td>${esc(x.hazard)}</td>
-      <td>${x.likelihood||''}</td><td>${x.severity||''}</td><td><b>${s}</b></td>
+      <td>${x.likelihood}</td><td>${x.severity}</td><td><b>${s}</b> ${chip(band)}</td>
       <td>${esc(x.control||'—')}</td>
-      <td>${rL}</td><td>${rS}</td><td><b>${rScore}</b></td>
+      <td>${x.rL}</td><td>${x.rS}</td><td><b>${rScore}</b> ${chip(rBand)}${x.rAssessed?'':'<br><small>not assessed</small>'}</td>
     </tr>`;
   }).join('') : '<tr><td colspan="8">No risks logged.</td></tr>';
 
@@ -2619,40 +3047,31 @@ function renderReport(){
 
   // Critical risks bullets from high scores / checker flags
   const criticalBullets = [];
-  risks.filter(x=>(x.likelihood||1)*(x.severity||1)>=10).forEach(x=>criticalBullets.push(esc(x.hazard||'High risk')));
+  risks.filter(x=>{ normaliseRisk(x); return x.rL*x.rS>=10; }).forEach(x=>criticalBullets.push(esc(x.hazard||'High risk')+' (residual '+riskBand(x.rL*x.rS).label+')'));
   (plan._flags||[]).filter(f=>f.sev==='blocking').slice(0,4).forEach(f=>criticalBullets.push(esc(f.text)));
   if(!criticalBullets.length){
     criticalBullets.push('Load overload beyond crane rated capacity at working radius');
     criticalBullets.push('Rigging failure due to incorrect sling angle or WLL selection');
     criticalBullets.push('Ground/foundation bearing failure under crane or outrigger loads');
     if(plan.liftEnv==='Offshore') criticalBullets.push('Loss of control during dynamic/weather-sensitive lift phases');
+    if(plan.liftEnv==='Offshore') criticalBullets.splice(2,1);   // ground bearing does not apply to a dynamic lift
   }
 
   const scopeText = plan.workDescription
     ? esc(plan.workDescription)
     : `Lift of ${esc(plan.loadDesc||'load')} (${n(load,1)} t) at ${esc(plan.location||'site')} using ${esc(plan.craneType||'crane')}${plan.craneModel?(' — '+esc(plan.craneModel)):''}.`;
 
-  const methodRaw = (plan.methodStatement||'').trim();
   let methodHtml = '';
-  if(methodRaw){
-    const lines = methodRaw.split(/\n+/).map(l=>l.trim()).filter(Boolean);
-    methodHtml = '<ol class="rp-list">' + lines.map(l=>'<li>'+esc(l.replace(/^\d+[\.\)]\s*/,''))+'</li>').join('') + '</ol>';
+  if(plan.rams && plan.rams.sections && ramsAllowed()){
+    const nl = v=> esc(v||'—').replace(/\n/g,'<br>');
+    methodHtml = '<div class="rp-note" style="font-weight:600;color:#7a4b00">'+esc(RAMS_DRAFT_NOTICE)+'</div>'
+      + (ramsDafUnverified() ? '<div class="rp-note" style="font-weight:600;color:#9b1c1c">'+esc(RAMS_DAF_NOTICE)+'</div>' : '')
+      + RAMS_SECTIONS.map(([k,title])=>'<div class="rp-subh">'+esc(title)+'</div><p style="font-size:11.5px;margin:0 0 6px">'+nl(plan.rams.sections[k])+'</p>').join('')
+      + '<p class="rp-note">Risk assessment: section 08.</p>';
   } else {
-    methodHtml = `<ol class="rp-list">
-      <li>Confirm current LOLER thorough examination certificates for crane(s), rigging, and lifting accessories.</li>
-      <li>Conduct toolbox talk with all lift personnel; confirm roles.</li>
-      <li>Establish exclusion zone and barrier the lift area; brief banksman and signaller.</li>
-      <li>Position crane(s) on verified ground bearing / matting; set outriggers (if mobile) to full extension.</li>
-      <li>Rig load per configuration; attach taglines; conduct visual rigging inspection.</li>
-      <li>Perform trial lift: raise load approximately 300 mm, hold to verify rigging geometry, crane response, and brake holding.</li>
-      <li>Confirm sling angles, load indicator readings, and COG behaviour match plan before proceeding.</li>
-      <li>Execute main lift at working radius ${n(plan.radius,1)} m.</li>
-      <li>Travel/luff/slew load along planned path, maintaining radius and load chart compliance throughout.</li>
-      <li>Position load over set point; lower under controlled taglines to final bearing/foundation.</li>
-      <li>Confirm secure landing, release rigging tension gradually, and inspect for damage.</li>
-      <li>De-rig, remove accessories, and return crane to travel/stow configuration.</li>
-      <li>Conduct post-lift debrief and close out permit-to-work documentation.</li>
-    </ol>`;
+    const seq = ((plan.methodStatement||'').trim()) || ramsDraft().sequence;
+    const lines = seq.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+    methodHtml = '<ol class="rp-list">' + lines.map(l=>'<li>'+esc(l.replace(/^\d+[\.\)]\s*/,''))+'</li>').join('') + '</ol>';
   }
 
   const envBlock = plan.liftEnv === 'Offshore' ? `
@@ -2714,8 +3133,8 @@ function renderReport(){
       <tr><th>Location</th><td>${esc(plan.location||'—')}</td></tr>
       <tr><th>Revision</th><td>Rev 0</td></tr>
       <tr><th>Date</th><td>${esc(plan.date||'—')}</td></tr>
-      <tr><th>Prepared By</th><td>${esc(apName)}${apName!=='—'?', LEEA Certified Appointed Person':''}</td></tr>
-      <tr><th>Reviewed By</th><td>JMR Lifting Engineering</td></tr>
+      <tr><th>Prepared By</th><td>${esc(apName)}</td></tr>
+      <tr><th>Reviewed / Approved By</th><td>— (Appointed Person to review and sign)</td></tr>
       <tr><th>Standards</th><td>BS 7121 · LOLER 1998 · ASME B30</td></tr>
       <tr><th>Lift Type</th><td>${esc(plan.liftEnv==='Offshore'?'Dynamic lift (offshore)':'Static lift (onshore)')} · Category: ${esc(plan.category||'—')} · Check: ${esc(plan.overallResult||'Not run')}</td></tr>
     </table>
@@ -2869,14 +3288,14 @@ function renderReport(){
 
     <div class="rp-sec">
       <div class="rp-sec-title"><span>08</span> Risk Assessment (BS 7121 Format)</div>
-      <p class="rp-note">Risk scoring uses Likelihood (L) × Severity (S), each rated 1–5. Residual score after controls is shown in the right-hand columns.</p>
+      <p class="rp-note">Risk scoring uses Likelihood (L) × Severity (S), each rated 1–5. Residual L, S and score after controls (right-hand columns) are as assessed by the plan author for review by the Appointed Person.</p>
       <table class="rp-table">
         <thead><tr>
           <th>Hazard</th><th>L</th><th>S</th><th>Score</th><th>Controls</th><th>L</th><th>S</th><th>Residual</th>
         </tr></thead>
         <tbody>${risksHtml}</tbody>
       </table>
-      <p class="rp-note">Risk score key: 1–6 Low · 7–12 Medium · 13–25 High — all residual scores should be Low or Medium with documented controls before lift authorization.</p>
+      <p class="rp-note">Risk score key: ${esc(RISK_KEY_TEXT)}</p>
     </div>
 
     <div class="rp-sec">
@@ -2888,12 +3307,13 @@ function renderReport(){
       <div class="rp-sec-title"><span>10</span> Roles &amp; Responsibilities</div>
       <table class="rp-table">
         <tr><th>Role</th><th>Assignment</th></tr>
-        <tr><td>Appointed Person</td><td>${esc(apName)} — overall lift planning responsibility</td></tr>
+        <tr><td>Prepared by</td><td>${esc(apName)}</td></tr>
+        <tr><td>Appointed Person</td><td>[Name — overall lift planning responsibility, reviews and approves this plan]</td></tr>
         <tr><td>Lift Supervisor</td><td>[Assigned at mobilization — LEEA/CPCS certified]</td></tr>
         <tr><td>Crane Operator(s)</td><td>[Certified operator(s), current CPCS/NPORS or equivalent]</td></tr>
         <tr><td>Slinger / Signaller</td><td>[Certified slinger/signaller per LEEA/CPCS]</td></tr>
         <tr><td>Banksman</td><td>[Certified banksman — exclusion zone and ground personnel]</td></tr>
-        <tr><td>Reviewed by</td><td>JMR Lifting Engineering</td></tr>
+        <tr><td>Reviewed / approved by</td><td>— (Appointed Person to review and sign; not approved until signed)</td></tr>
       </table>
       <p class="rp-note">Contact: JMR Lifting Solutions — contact@jmrlifting.com</p>
     </div>
@@ -2920,7 +3340,8 @@ function renderReport(){
       <div class="rp-subh">Signature Block</div>
       <table class="rp-table">
         <tr><th>Role</th><th>Name</th><th>Signature / Date</th></tr>
-        <tr><td>Appointed Person</td><td>${esc(apName)}</td><td></td></tr>
+        <tr><td>Appointed Person</td><td></td><td></td></tr>
+        <tr><td>Prepared by</td><td>${esc(apName)}</td><td></td></tr>
         <tr><td>Client Representative</td><td>${esc(plan.client||'—')}</td><td></td></tr>
         <tr><td>HSE Representative</td><td></td><td></td></tr>
         <tr><td>Client Project Manager</td><td></td><td></td></tr>
@@ -2932,7 +3353,14 @@ function renderReport(){
         <li>ASME B30.5 — Mobile and Locomotive Cranes</li>
         <li>LEEA COPSULE — Code of Practice for the Safe Use of Lifting Equipment</li>
         <li>Crane manufacturer load chart (referenced Sections 03/04)</li>
+        <li>BS EN 13414 (wire rope slings) / BS EN 1492 (textile slings)</li>
+        ${plan.liftEnv==='Offshore' ? '<li>API Spec 2C — Offshore Pedestal-mounted Cranes; API RP 2D — Operation and Maintenance of Offshore Cranes</li><li>IOGP Report 376 — Lifting &amp; hoisting safety recommended practice</li>' : ''}
       </ul>
+    </div>
+
+    <div class="rp-sec">
+      <div class="rp-sec-title"><span>14</span> Photos &amp; Drawings</div>
+      <div id="rpAttachments"><p class="rp-note">Loading attachments…</p></div>
     </div>
 
     <div class="rp-footer-note">
@@ -2941,6 +3369,7 @@ function renderReport(){
     </div>
   </div>
   `;
+  fillReportAttachments().catch(()=>{});
 }
 
 /* ===================== i18n (EN + TA core) ===================== */
