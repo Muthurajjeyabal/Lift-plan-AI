@@ -477,7 +477,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v3.0.1</div>
+          <div class="brand-sub">Pro • v3.0.2</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -3839,8 +3839,12 @@ function certDismissBanner(){ sessionStorage.setItem('jmr_cert_banner_off','1');
        when the position is ambiguous (defaults: shackle & hook = leg; master & bag = total).
        Master-link "total" uses the existing rule: max(load, per-leg tension).
      • Spreader / lifting beam: total hook load (load + rigging + hook block).
-     • Crane: do not duplicate the Crane Capacity check. If the certificate SWL matches the
-       capacity used in the plan, the check is skipped; if the certificate is lower, FAIL.
+     • Crane: do not duplicate the Crane Capacity check (hook load ÷ net capacity stays there).
+       Compare the certificate SWL (the crane's certified maximum rating) with the capacity
+       used in the plan: gross chart capacity at the working radius, or the OEM Hs-chart SWL
+       offshore. Certificate SWL ≥ capacity used → OK (the rating covers the chart figure).
+       Certificate SWL < capacity used → FAIL. Missing capacity → INCOMPLETE. No DAF is
+       applied here.
      • Units: t (metric tonne, as used in the plan), kg, kN, lbs.
      • DAF (resolveRiggingDaf): static lift — no DAF. Offshore — max(1.33, chart dynamic
        factor) or a verified API 2C DAF. An unverified DAF (including the 1.33 minimum)
@@ -4010,21 +4014,24 @@ function certSwlCheck(item, role){
 }
 function loadOr(loads){ return (loads.load||0)>0; }
 function certCraneSwlCheck(item, swlT, loads, out){
+  /* Certificate SWL is the crane's certified maximum rating (e.g. 500 t). Capacity used is
+     the gross chart capacity at the working radius (plan.craneCap), or the OEM Hs-chart SWL
+     offshore. This is not hook-load utilisation and no DAF is applied here — hook load ÷
+     net capacity stays under Crane Capacity. */
   const method = plan.dynMethod || 'HsChart';
   const useChart = (plan.liftEnv==='Offshore' && method==='HsChart' && (parseFloat(plan.chartSwl)||0)>0);
   const capUsed = useChart ? parseFloat(plan.chartSwl) : (plan.craneCap||0);
-  const capLabel = useChart ? 'OEM Hs-chart SWL' : 'crane capacity';
-  out.carry = 'crane'; out.basis = 'consistency with '+capLabel+' (Crane Capacity already checks hook load)';
+  const capLabel = useChart ? 'OEM Hs-chart SWL' : 'gross chart capacity';
+  const gross = plan.craneCap||0;
+  const ded = +(plan.chartDeductUsed||0);
+  const net = (plan.craneNetCap!=null && isFinite(+plan.craneNetCap)) ? +plan.craneNetCap : Math.max(0, gross-ded);
+  const hook = (loads && loads.hook>0) ? loads.hook : certHookLoadT();
+  const figures = 'gross chart capacity '+certSwlFmtT(gross)+', chart deductions '+certSwlFmtT(ded)+', net capacity '+certSwlFmtT(net)+', gross hook load '+certSwlFmtT(hook);
+  out.carry = 'crane';
+  out.basis = capLabel+' used in this plan (hook load ÷ net capacity is checked under Crane Capacity)';
   if(!(capUsed>0)){
     out.code='INCOMPLETE'; out.label='INCOMPLETE'; out.cls='due30';
     out.text='Crane capacity not entered — cannot compare the certificate SWL.';
-    return out;
-  }
-  const abs = Math.abs(swlT-capUsed);
-  if(abs<=0.01 || abs/Math.max(swlT,capUsed)<=0.005){
-    out.code='SKIP'; out.label='OK'; out.cls='valid';
-    out.required=null; out.requiredText='n/a (see Crane Capacity)'; out.util=null; out.utilText='—';
-    out.text='Certificate SWL '+certSwlFmtT(swlT)+' is consistent with the '+capLabel+' '+certSwlFmtT(capUsed)+' already checked under Crane Capacity.';
     return out;
   }
   out.required = capUsed;
@@ -4033,11 +4040,11 @@ function certCraneSwlCheck(item, swlT, loads, out){
   out.utilText = out.util.toFixed(1)+'%';
   if(swlT+1e-9 < capUsed){
     out.code='FAIL'; out.label='FAIL'; out.cls='expired';
-    out.text='Certificate SWL '+certSwlFmtT(swlT)+' is lower than the '+capLabel+' '+certSwlFmtT(capUsed)+' used in this plan. The plan is using a higher capacity than the certified SWL.';
+    out.text='Certificate SWL '+certSwlFmtT(swlT)+' is less than the '+capLabel+' '+certSwlFmtT(capUsed)+' used in this plan. The plan uses more capacity than the certified rating ('+figures+'). Hook load ÷ net capacity is checked under Crane Capacity.';
     return out;
   }
-  out.code='WARN'; out.label='WARNING'; out.cls='due30';
-  out.text='Certificate SWL '+certSwlFmtT(swlT)+' differs from the '+capLabel+' '+certSwlFmtT(capUsed)+' used in this plan (the plan figure is lower). Confirm the correct rating.';
+  out.code='OK'; out.label='OK'; out.cls='valid';
+  out.text='Certified rating '+certSwlFmtT(swlT)+' covers the '+capLabel+' '+certSwlFmtT(capUsed)+' used in this plan ('+figures+'). Hook load ÷ net capacity is checked under Crane Capacity.';
   return out;
 }
 function certSwlAll(){
@@ -4104,7 +4111,7 @@ function certReportHtml(){
   if(rev) noteBits.push('<b>REVIEW REQUIRED — '+rev+' item(s) use an unverified DAF; the required load is not an automatic pass or fail.</b>');
   return '<div class="rp-subh">Certified gear selected from the Certificate Register</div>'
     + '<table class="rp-table rp-cert"><thead><tr><th>Tag</th><th>Item</th><th>SWL / WLL</th><th>Required</th><th>Util%</th><th>Cert no. / issuer</th><th>Examined</th><th>Expiry</th><th>Cert status</th><th>SWL check</th></tr></thead><tbody>'+rows+'</tbody></table>'
-    + '<p class="rp-note">Status as at '+e(certIso(certToday()))+'. Required loads use the plan\'s rigging calculation (leg tension, angle, load-share and, for offshore, the rigging DAF). '+(plan.belowSling>0?'Below-sling rigging '+e(certSwlFmtT(plan.belowSling))+' is included in sling and per-leg required loads (not in crane hook load). ':'')+(rev?'* Utilisation marked with an asterisk is based on an assumed / unverified DAF and is not an automatic pass or fail. ':'')+(noteBits.join(' ')||'')+' Certificates are held on the planner\'s device; the AP must see the originals.</p>';
+    + '<p class="rp-note">Status as at '+e(certIso(certToday()))+'. Required loads use the plan\'s rigging calculation (leg tension, angle, load-share and, for offshore, the rigging DAF). A crane certificate is compared to the chart capacity used in the plan (or the OEM Hs-chart SWL offshore); hook load ÷ net capacity is checked under Crane Capacity. '+(plan.belowSling>0?'Below-sling rigging '+e(certSwlFmtT(plan.belowSling))+' is included in sling and per-leg required loads (not in crane hook load). ':'')+(rev?'* Utilisation marked with an asterisk is based on an assumed / unverified DAF and is not an automatic pass or fail. ':'')+(noteBits.join(' ')||'')+' Certificates are held on the planner\'s device; the AP must see the originals.</p>';
 }
 function certBlobToDataUrl(b){ return new Promise((res,rej)=>{ const r = new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>rej(r.error); r.readAsDataURL(b); }); }
 async function certBuildBackup(){
