@@ -33,8 +33,8 @@ preconditioned writes, which the idempotency needs (KV is eventually consistent)
 ## Setup — February 2027 (owner steps, in order)
 1. **Razorpay account**: sign up at razorpay.com as an individual / sole proprietor (Muthuraj J, trading as JMR Lifting Solutions),
    website `https://liftplan.jmrlifting.com`, category Software / SaaS. Razorpay checks that the site shows
-   Terms, Privacy, Cancellation & Refund and Contact pages — they are live at `/terms.html`, `/privacy.html`, `/refund.html`,
-   `/contact.html` once the placeholders are filled. Complete KYC (PAN, bank account, address proof).
+   Terms, Privacy, Cancellation & Refund and Contact pages — they are at `/terms.html`, `/privacy.html`, `/refund.html`,
+   `/contact.html` (contact details, address, GST status, refund rules and effective date are filled). Complete KYC (PAN, bank account, address proof).
 2. **Test mode first** (available right after signup, before KYC): Dashboard → Account & Settings → API Keys → generate
    **Test** keys (`rzp_test_…`). Do every step below with test keys, buy with Razorpay test cards/UPI, then repeat with **Live** keys.
 3. **Payment capture**: Account & Settings → Payment capture → **Automatic** (the Worker also captures `authorized` payments).
