@@ -1,6 +1,6 @@
 /* JMR LiftPlan service worker: network-first for the app page (always get the
    latest fixes when online), cached copy when offline (offshore). */
-const CACHE = 'jmr-liftplan-v2.9';
+const CACHE = 'jmr-liftplan-v3.0';
 const CORE = ['./', './index.html', './manifest.json', './favicon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;      // never touch Google Play / verify calls
+  if (url.origin !== self.location.origin) return;      // never touch Google Play / verify / Firebase sign-in & sync calls
   e.respondWith(
     fetch(req).then(res => {
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }

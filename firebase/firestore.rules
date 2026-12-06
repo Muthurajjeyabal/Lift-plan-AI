@@ -1,0 +1,75 @@
+rules_version = '2';
+// JMR LiftPlan Pro v3.0 — Firestore security rules (owner-only, deny by default).
+// Data lives only under users/{uid}/... and only the signed-in owner of {uid} can touch it.
+// No document can ever be deleted by a client: deletions are tombstones (deleted:true).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedInOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function validId(id) {
+      return id.size() >= 1 && id.size() <= 128 && id.matches('^[A-Za-z0-9_.:-]+$');
+    }
+
+    // Synced item: one plan / register item / incident library / settings doc / file-details doc.
+    function validItem() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['json', 'updatedAt', 'deviceId', 'deleted', 'v', 'at'])
+        && d.keys().hasAll(['json', 'updatedAt', 'deviceId', 'deleted', 'v', 'at'])
+        && d.json is string && d.json.size() <= 900000
+        && d.updatedAt is int && d.updatedAt > 0
+        && d.updatedAt <= request.time.toMillis() + 86400000            // max 24 h phone-clock skew
+        && d.deviceId is string && d.deviceId.size() >= 1 && d.deviceId.size() <= 64
+        && d.deleted is bool
+        && d.v is int && d.v >= 1 && d.v <= 10
+        && d.at == request.time;                                         // server time, cannot be forged
+    }
+
+    match /users/{uid}/{col}/{docId} {
+      allow get, list: if signedInOwner(uid)
+        && col in ['plans', 'certs', 'incidents', 'settings', 'files', 'backups'];
+      allow create: if signedInOwner(uid)
+        && col in ['plans', 'certs', 'incidents', 'settings', 'files']
+        && validId(docId) && validItem();
+      // last-write-wins: a newer write must carry a newer updatedAt than the stored one
+      allow update: if signedInOwner(uid)
+        && col in ['plans', 'certs', 'incidents', 'settings', 'files']
+        && validItem()
+        && request.resource.data.updatedAt > resource.data.updatedAt;
+      allow delete: if false;
+    }
+
+    // Manual cloud backups: create-only snapshots (cannot be changed or deleted by the app).
+    match /users/{uid}/backups/{bid} {
+      allow create: if signedInOwner(uid) && validId(bid)
+        && request.resource.data.keys().hasOnly(['createdAt', 'deviceId', 'chunks', 'bytes', 'label', 'v', 'at'])
+        && request.resource.data.keys().hasAll(['createdAt', 'deviceId', 'chunks', 'bytes', 'label', 'v', 'at'])
+        && request.resource.data.createdAt is int
+        && request.resource.data.deviceId is string && request.resource.data.deviceId.size() <= 64
+        && request.resource.data.chunks is int && request.resource.data.chunks >= 1 && request.resource.data.chunks <= 200
+        && request.resource.data.bytes is int && request.resource.data.bytes >= 0 && request.resource.data.bytes <= 160000000
+        && request.resource.data.label is string && request.resource.data.label.size() <= 200
+        && request.resource.data.v is int
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+
+      match /chunks/{n} {
+        allow get, list: if signedInOwner(uid);
+        allow create: if signedInOwner(uid)
+          && n.matches('^[0-9]{1,3}$')
+          && request.resource.data.keys().hasOnly(['i', 'data'])
+          && request.resource.data.keys().hasAll(['i', 'data'])
+          && request.resource.data.i is int && request.resource.data.i >= 0 && request.resource.data.i < 200
+          && string(request.resource.data.i) == n
+          && request.resource.data.data is string && request.resource.data.data.size() <= 900000;
+        allow update, delete: if false;
+      }
+    }
+
+    // Everything else is denied.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
