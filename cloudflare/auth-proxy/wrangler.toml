@@ -1,0 +1,9 @@
+# NOT DEPLOYED. Needs the owner's OK (see README.md). Deploy with:  npx wrangler deploy
+name = "liftplan-auth-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+routes = [
+  { pattern = "liftplan.jmrlifting.com/__/auth/*", zone_name = "jmrlifting.com" }
+]
