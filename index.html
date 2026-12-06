@@ -5360,7 +5360,17 @@ function afterAuth(){
    Entitlement (Free/Pro, jmr_lp_ent_v1) is NOT synced — Pro gating is unchanged.
    Photos / certificate files: on the free Spark plan only their details (name, size, date) sync.
    The file bytes need Firebase Storage (Blaze plan) — behind CLOUD_FLAGS.storage. */
-const FIREBASE_CONFIG = null;   // ← paste the Firebase web config object here, e.g. {apiKey:'…', authDomain:'…', projectId:'…', storageBucket:'…', appId:'…'}
+// Firebase web config (Firebase project 'JMR LiftPro' = Google Cloud project symbolic-cinema-436909-r4, Spark plan). A web apiKey is public by design;
+// access is protected by Firestore rules + Google sign-in. Set to null to switch the whole cloud feature off.
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyDgVi6MxAWUstIPhCYl1ah9pp5PCLooz_E',
+  authDomain: 'symbolic-cinema-436909-r4.firebaseapp.com',
+  projectId: 'symbolic-cinema-436909-r4',
+  storageBucket: 'symbolic-cinema-436909-r4.firebasestorage.app',
+  messagingSenderId: '658675524906',
+  appId: '1:658675524906:web:598e2d3bbe2ff1af7bea53'
+};
+const CLOUD_BETA_KEY = 'jmr_lp_cloudbeta';   // cloud UI is only shown on phones where ?cloudbeta=1 was opened once (?cloudbeta=0 turns it off)
 const CLOUD_FLAGS = { storage: false };   // true only after the project is on the Blaze plan and storage.rules are deployed
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
 const CLOUD_COLS = ['plans','certs','incidents','settings','files'];
@@ -5375,7 +5385,14 @@ function cloudResolveConfig(){
   if(t && t.config && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
     cloud.emu = t.emulator || null; if(t.flags) Object.assign(cloud.flags, t.flags); return t.config;
   }
-  return FIREBASE_CONFIG;
+  return cloudBetaOn() ? FIREBASE_CONFIG : null;
+}
+function cloudBetaOn(){
+  try{
+    const q = new URLSearchParams(location.search).get('cloudbeta');
+    if(q==='1') localStorage.setItem(CLOUD_BETA_KEY, '1'); else if(q==='0') localStorage.removeItem(CLOUD_BETA_KEY);
+    return localStorage.getItem(CLOUD_BETA_KEY)==='1';
+  }catch(e){ return false; }
 }
 function cloudEnabled(){ return !!cloud.cfg; }
 function cloudAllowed(){ return !PRO_GATES.cloudSync || isPro(); }   // cloud sync is a Pro feature (webBetaPro=true → web users get it too)

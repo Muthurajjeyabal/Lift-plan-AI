@@ -1,6 +1,9 @@
-# Firebase (v3.0 cloud sync) — not deployed yet
+# Firebase (v3.0 cloud sync)
 
-The app works with **no** Firebase project: `FIREBASE_CONFIG = null` in `index.html` hides all cloud UI (v2.9 behaviour).
+Project: Firebase "JMR LiftPro" = Google Cloud project `symbolic-cinema-436909-r4` (Spark plan, no billing). Web app "LiftPlan Pro web". Google sign-in enabled; authorized domains: liftplan.jmrlifting.com (+ localhost, the *.firebaseapp.com / *.web.app defaults). Firestore (default) Standard, asia-south1; `firestore.rules` deployed. Storage NOT set up.
+Cloud UI is hidden unless a phone opens the app once with `?cloudbeta=1` (remembered; `?cloudbeta=0` turns it off).
+
+Without `?cloudbeta=1` (or with `FIREBASE_CONFIG = null`) all cloud UI is hidden (v2.9 behaviour).
 
 Files here:
 - `firestore.rules` — owner-only rules for `users/{uid}/...`, size limits, no deletes, deny everything else.
