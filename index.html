@@ -1130,7 +1130,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
           <button class="btn" id="accUpgradeBtn" onclick="openUpgrade()">Upgrade to Pro</button>
           <button class="btn secondary" id="accRestoreBtn" onclick="LiftProBilling.restore(true)">Restore purchase</button>
           <a class="btn secondary" id="accManageBtn" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none;">Manage subscription</a>
-          <button class="btn secondary" onclick="logout()">Sign Out</button>
+          <button class="btn secondary" onclick="logout()">Change profile on this phone</button>
         </div>
         <div class="up-status" id="accStatus" style="display:none;"></div>
         <div class="status-line info" id="privacyLocal" style="margin-top:16px;font-size:12px;">
@@ -1143,6 +1143,11 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
 
       <div class="panel" id="cloudPanel" style="display:none;">
         <div class="panel-title">Cloud backup &amp; sync <span style="font-size:10px;color:var(--muted);letter-spacing:.5px;">OPTIONAL</span></div>
+        <div id="cloudLocked" style="display:none;">
+          <div class="status-line info" style="font-size:13px;"><b>Cloud backup is a Pro feature.</b> Sign in with Google, sync between phones and cloud backup come with Pro. Everything on this phone stays free, works offline and is untouched.</div>
+          <div class="btn-row" style="margin-top:10px;"><button class="btn" onclick="openUpgrade('cloud')">Upgrade to Pro</button></div>
+        </div>
+        <div id="cloudBody">
         <div id="cloudSignedOut">
           <p class="cloud-hint" style="margin-top:0;">The app works fully offline without signing in. Sign in with Google to back up your lift plans, RAMS, risk assessments, sign-offs and Certificate Register, and to use them on another phone.</p>
           <button class="cloud-gbtn" id="cloudSignInBtn" onclick="cloudSignIn()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.9l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>
@@ -1160,7 +1165,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
             <button class="btn secondary" id="cloudBackupBtn" onclick="cloudBackupNow()">☁ Backup now</button>
             <button class="btn secondary" onclick="cloudListBackups()">Restore from cloud…</button>
             <button class="btn secondary" onclick="cloudShowSummary(cloud.lastSummary)">Last sync summary</button>
-            <button class="btn secondary" onclick="cloudSignOut()">Sign out of Google</button>
+            <button class="btn secondary" onclick="cloudSignOut()">Sign out of Google (stop cloud sync)</button>
           </div>
           <div id="cloudBackupList" style="margin-top:10px;"></div>
         </div>
@@ -1171,6 +1176,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
           <div class="panel-title" style="font-size:12px;">Recovery — kept copies</div>
           <p class="cloud-hint" style="margin-top:0;">Older versions from sync conflicts and items deleted on another device are kept here. Restore puts a copy back.</p>
           <div id="cloudRecovery"></div>
+        </div>
         </div>
       </div>
     </div>
@@ -1358,7 +1364,7 @@ function doAuth(){
   afterAuth();
 }
 function logout(){
-  customConfirm('Sign out? Local data remains on this device.', 'Sign Out').then(ok=>{
+  customConfirm('Change the name / email profile on this phone? Your lift plans stay on this phone. (Google cloud sign-in is separate — use “Sign out of Google” in Cloud backup & sync.)', 'Change profile').then(ok=>{
     if(!ok) return;
     currentUser = null;
     localStorage.removeItem(STORAGE_KEY_USER);
@@ -1385,7 +1391,7 @@ const LIFTPRO = {
   displayPriceSub: '₹1,999 / year in India. Billed yearly by Google Play in the Android app. Cancel any time in Google Play.',
   offlineGraceDays: 14                            // offshore: keep Pro this long without a Play check
 };
-const PRO_GATES = { unlimitedPlans: true, dynamicLift: false, cleanPdf: true, rams: true, certRegister: true, attachFree: 2, attachPro: 20 };  // dynamicLift false = offshore DAF is free for everyone
+const PRO_GATES = { unlimitedPlans: true, dynamicLift: false, cleanPdf: true, rams: true, certRegister: true, cloudSync: true, attachFree: 2, attachPro: 20 };  // dynamicLift false = offshore DAF is free for everyone
 const STORAGE_KEY_ENT = 'jmr_lp_ent_v1';
 
 function loadEnt(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY_ENT)||'null'); }catch(e){ return null; } }
@@ -1423,6 +1429,7 @@ const UP_REASONS = {
   dynamic: '<b>Dynamic lift (offshore)</b> — sea state, API Spec 2C DAF and dynamic sling checks — is a Pro feature. Static (onshore) lifts stay free.',
   rams: '<b>Method Statement / RAMS generator</b> — a full, editable RAMS built from your lift plan, exported as its own PDF and inside the report — is a Pro feature. The risk assessment stays free.',
   certs: '<b>Certificate Register</b> — crane and rigging-gear certificates with expiry badges, certificate photo/PDF storage, dashboard alerts and expired-gear checks in the Safety Checker and PDF — is a Pro feature.',
+  cloud: '<b>Cloud backup &amp; sync</b> — sign in with Google to back up your plans, RAMS, risk assessments and Certificate Register and use them on another phone — is a Pro feature. Everything on this phone stays free and works offline.',
   attach: 'Free plan allows <b>2 photos/drawings per plan</b>. Pro allows 20 per plan.',
   pdf: 'Free PDFs carry a "FREE PLAN" watermark. Pro gives clean PDFs for your client and AP.',
   default: 'Free plan allows <b>3 lift plans</b>, including static and dynamic (offshore) lifts. Pro gives unlimited plans and clean PDFs.'
@@ -1436,6 +1443,7 @@ function openUpgrade(reason){
 function closeUpgrade(){ document.getElementById('upgradeModal').style.display = 'none'; }
 function afterTierChange(){
   updateUserUI();
+  if(typeof cloudInit==='function'){ try{ cloudInit(); cloudRenderUI(); }catch(e){} }
   if(typeof renderDashboard === 'function') renderDashboard();
   if(typeof renderCertView === 'function'){ renderCertView(); renderCertBanner(); renderCertPickers(); }
 }
@@ -5370,6 +5378,7 @@ function cloudResolveConfig(){
   return FIREBASE_CONFIG;
 }
 function cloudEnabled(){ return !!cloud.cfg; }
+function cloudAllowed(){ return !PRO_GATES.cloudSync || isPro(); }   // cloud sync is a Pro feature (webBetaPro=true → web users get it too)
 
 /* ---------- small helpers ---------- */
 function cloudHash(s){ let h1 = 0x811c9dc5, h2 = 0x01000193 ^ s.length; for(let i=0;i<s.length;i++){ const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822519) ^ (h2>>>13); } return (h1>>>0).toString(36)+'.'+(h2>>>0).toString(36)+'.'+s.length; }
@@ -5518,7 +5527,7 @@ async function cloudLoadSdk(){
 async function cloudInit(){
   cloud.cfg = cloudResolveConfig();
   cloudRenderUI();
-  if(!cloud.cfg || cloud.ready) return;
+  if(!cloud.cfg || cloud.ready || !cloudAllowed()) return;
   cloud.ready = true;
   try{
     const {a, au, fs, stg} = await cloudTimeout(cloudLoadSdk(), 20000, 'Loading sign-in');
@@ -5543,6 +5552,7 @@ function cloudInTwa(){ return /^android-app:\/\//.test(document.referrer||'') ||
 
 async function cloudSignIn(){
   if(!cloudEnabled()) return;
+  if(!cloudAllowed()){ openUpgrade('cloud'); return; }
   if(navigator.onLine===false){ showToast('You are offline. Sign-in needs a connection — the app keeps working offline.','warn'); return; }
   if(!cloud.auth) await cloudInit();
   if(!cloud.auth) { showToast(cloud.lastError||'Sign-in unavailable','bad'); return; }
@@ -5567,7 +5577,7 @@ async function cloudSignOut(){
 
 /* auto-sync after local saves (debounced; never while applying cloud changes) */
 function cloudSchedule(){
-  if(!cloudEnabled() || cloud.applying || !cloud.user) return;
+  if(!cloudEnabled() || !cloudAllowed() || cloud.applying || !cloud.user) return;
   if(cloud.timer) clearTimeout(cloud.timer);
   cloud.timer = setTimeout(()=>{ cloud.timer = null; cloudSyncNow(false); }, 4000);
 }
@@ -5588,6 +5598,7 @@ async function cloudCommit(writes){
 }
 
 async function cloudSyncNow(manual){
+  if(cloudEnabled() && !cloudAllowed()){ if(manual) openUpgrade('cloud'); return null; }
   if(!cloudEnabled() || !cloud.user){ if(manual) cloudSignIn(); return null; }
   if(navigator.onLine===false){ cloud.lastError = 'Offline — will sync when back online.'; cloudRenderUI(); if(manual) showToast(cloud.lastError,'warn'); return null; }
   if(cloud.busy){ cloud.pending = true; return null; }
@@ -5678,6 +5689,7 @@ async function cloudSnapshot(){
     fileDetails:Object.values(files).map(f=>JSON.parse(f.json)), note:'Photo and certificate file bytes are not in this backup (Spark plan). They stay on the phone they were added on.'};
 }
 async function cloudBackupNow(){
+  if(!cloudAllowed()){ openUpgrade('cloud'); return; }
   if(!cloud.user){ cloudSignIn(); return; }
   if(navigator.onLine===false){ showToast('Offline — backup needs a connection.','warn'); return; }
   const {fs} = cloud.sdk, uid = cloud.user.uid;
@@ -5784,10 +5796,13 @@ function cloudRenderUI(){
   const on = cloudEnabled();
   const panel = document.getElementById('cloudPanel'), chip = document.getElementById('cloudChip');
   const pLocal = document.getElementById('privacyLocal'), pCloud = document.getElementById('privacyCloud');
+  const allowed = on && cloudAllowed();
   if(panel) panel.style.display = on ? 'block' : 'none';
-  if(chip) chip.style.display = on ? 'inline-flex' : 'none';
-  if(pLocal) pLocal.style.display = on ? 'none' : 'block'; if(pCloud) pCloud.style.display = on ? 'block' : 'none';
-  if(!on) return;
+  if(chip) chip.style.display = allowed ? 'inline-flex' : 'none';
+  if(pLocal) pLocal.style.display = allowed ? 'none' : 'block'; if(pCloud) pCloud.style.display = allowed ? 'block' : 'none';
+  const lock = document.getElementById('cloudLocked'), body = document.getElementById('cloudBody');
+  if(lock) lock.style.display = (on && !allowed) ? 'block' : 'none'; if(body) body.style.display = allowed ? 'block' : 'none';
+  if(!allowed) return;
   const u = cloud.user, S = cloudState(), U = u && S.users[u.uid];
   if(chip){ chip.classList.toggle('in', !!u); chip.innerHTML = u ? '<span class="cloud-av">'+cloudEsc(((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase())+'</span><span class="cloud-chip-t">'+(cloud.busy?'Syncing…':'Synced')+'</span>' : '☁ <span class="cloud-chip-t">Sign in</span>'; chip.title = u ? (u.email||'') : 'Optional: sign in with Google to back up and sync'; }
   const out = document.getElementById('cloudSignedOut'), inn = document.getElementById('cloudSignedIn');
