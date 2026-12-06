@@ -410,6 +410,13 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
 .cloud-gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:4px;padding:10px 16px;font-weight:600;font-size:14px;cursor:pointer;}
 .cloud-gbtn svg{flex-shrink:0;}
 .topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+/* v3.0.4 policy links + website Pro (Razorpay) */
+.policy-links{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:10px;}
+.policy-links a{color:var(--muted);text-decoration:underline;text-underline-offset:2px;}
+.policy-links a:hover{color:var(--accent);}
+.nav-policy{padding:14px 18px 4px;margin-top:auto;font-size:11px;}
+.up-webpay-note{font-size:11.5px;color:var(--muted);line-height:1.5;margin:8px 0 0;}
+.up-webpay-note a{color:var(--accent);text-decoration:underline;text-underline-offset:2px;}
 </style>
 </head>
 <body>
@@ -426,6 +433,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
       <label style="text-transform:none;font-family:var(--body);font-size:13px;" data-i18n="disc.ack">I understand — I will use this for preparation and obtain formal engineering approval before lifting.</label>
     </div>
     <div class="priv-note"><b>Privacy:</b> your name, email and lift plans are stored <b>on this device first</b> (browser local storage). <b>Without sign-in nothing is uploaded</b>, and there is no tracking. Optional Google sign-in (cloud backup &amp; sync) keeps a private copy in your own Firebase space that no one else can read. Clearing browser data or switching device removes the local copy — export a PDF to keep one. (Fonts and charts load from Google Fonts / cdnjs.)</div>
+    <div class="policy-links" id="discPolicy"><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a><span class="pl-refund"> · <a href="refund.html" target="_blank" rel="noopener">Refunds</a></span> · <a href="contact.html" target="_blank" rel="noopener">Contact</a></div>
     <div class="btn-row" style="margin-top:16px;">
       <button class="btn" onclick="acceptDisclaimer()" data-i18n="disc.continue">Continue</button>
     </div>
@@ -472,10 +480,14 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     <div class="btn-row" style="flex-wrap:wrap;">
       <button class="btn" id="upBuyBtn" onclick="LiftProBilling.buy()" style="display:none;">Subscribe with Google Play</button>
       <a class="btn" id="upGetAppBtn" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none;">Get the Android app</a>
+      <button class="btn" id="upWebPayBtn" onclick="WebPay.buy()" style="display:none;">Buy Pro ₹1,999/year</button>
+      <button class="btn secondary" id="upWebRestoreBtn" onclick="WebPay.restore(false)" style="display:none;">Bought on the website? Sign in</button>
       <button class="btn" id="upBetaBtn" onclick="LiftProBilling.activateBeta()" style="display:none;">Try Pro free (beta)</button>
       <button class="btn secondary" id="upRestoreBtn" onclick="LiftProBilling.restore()" style="display:none;">Restore purchase</button>
       <button class="btn secondary" onclick="closeUpgrade()" data-i18n="up.later">Later</button>
     </div>
+    <p class="up-webpay-note" id="upWebPayNote" style="display:none;"></p>
+    <div class="policy-links" id="upPolicy"><a href="terms.html" target="_blank" rel="noopener">Terms</a><span class="pl-refund"> · <a href="refund.html" target="_blank" rel="noopener">Refund policy</a></span> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="contact.html" target="_blank" rel="noopener">Contact</a></div>
     <div class="up-status" id="upStatus" style="display:none;"></div>
   </div>
 </div>
@@ -495,7 +507,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPro</span></div>
-          <div class="brand-sub">Pro • v3.0.3</div>
+          <div class="brand-sub">Pro • v3.0.4</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -526,6 +538,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     <div class="nav-item" data-view="certs"><span class="num">CR</span><span class="label">Certificate Register <span id="navCertLock" style="display:none">🔒</span><span id="navCertBadge" class="nav-badge" style="display:none"></span></span></div>
     <div class="nav-item" data-view="incidents"><span class="num">•</span><span class="label" data-i18n="nav.incidents">Incident Library</span></div>
     <div class="nav-item" data-view="account"><span class="num">•</span><span class="label" data-i18n="nav.account">Account / Plan</span></div>
+    <div class="policy-links nav-policy" id="navPolicy"><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a><span class="pl-refund"> · <a href="refund.html" target="_blank" rel="noopener">Refunds</a></span> · <a href="contact.html" target="_blank" rel="noopener">Contact</a></div>
   </aside>
 
   <main class="content">
@@ -1407,10 +1420,20 @@ const LIFTPRO = {
   playBillingMethod: 'https://play.google.com/billing',
   verifyUrl: '',                                  // e.g. https://liftpro-verify.<account>.workers.dev/verify (not created yet)
   androidAppLive: false,                          // true once the app is public on Google Play
-  webBetaPro: true,                               // free "Pro beta" toggle while Play Billing is not live
+  webBetaPro: true,                               // free "Pro beta" toggle while Play Billing is not live.
+                                                  // NOTE: set webBetaPro to false in the same change that sets webPay.enabled = true
+                                                  // (otherwise the website shows "Try Pro free" next to "Buy Pro").
   displayPrice: 'US$49 / year',
   displayPriceSub: '₹1,999 / year in India. Billed yearly by Google Play in the Android app. Cancel any time in Google Play.',
-  offlineGraceDays: 14                            // offshore: keep Pro this long without a Play check
+  offlineGraceDays: 14,                           // offshore: keep Pro this long without a Play / website re-check
+  /* v3.0.4 website Pro (Razorpay). SHIPS OFF. Turn on only after Razorpay KYC, the pay Worker (cloudflare/pay) is deployed
+     with its wrangler secrets and the webhook is set — see cloudflare/pay/README.md. Never shown inside the Play app. */
+  webPay: {
+    enabled: false,                               // master switch
+    workerUrl: '',                                // e.g. 'https://liftplan.jmrlifting.com/pay' (same-site Worker route)
+    displayPrice: '₹1,999 / year',
+    checkoutJs: 'https://checkout.razorpay.com/v1/checkout.js'
+  }
 };
 const PRO_GATES = { unlimitedPlans: true, dynamicLift: false, cleanPdf: true, rams: true, certRegister: true, cloudSync: true, attachFree: 2, attachPro: 20 };  // dynamicLift false = offshore DAF is free for everyone
 const STORAGE_KEY_ENT = 'jmr_lp_ent_v1';
@@ -1427,8 +1450,9 @@ function isPro(){
   const e = loadEnt();
   if(!e || e.tier !== 'pro') return false;
   if(e.source === 'beta') return !!LIFTPRO.webBetaPro;
-  if(e.source === 'play'){
+  if(e.source === 'play' || e.source === 'razorpay'){   // razorpay = bought on the website, tied to the Google (Firebase) uid
     if(e.expiry && Date.now() > e.expiry) return false;
+    if(e.source === 'razorpay' && !e.expiry) return false;
     return (Date.now() - (e.checkedAt||0)) < LIFTPRO.offlineGraceDays*86400000;
   }
   return false;
@@ -1437,6 +1461,7 @@ function proSourceLabel(){
   const e = loadEnt();
   if(!isPro()) return '—';
   if(e.source === 'play') return 'Google Play subscription' + (e.verified ? ' (verified)' : ' (not server-checked)');
+  if(e.source === 'razorpay') return 'Website purchase (Razorpay) — until ' + new Date(e.expiry).toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'});
   return 'Free beta on this device';
 }
 function setUpStatus(id, msg, cls){
@@ -1460,6 +1485,7 @@ function openUpgrade(reason){
   setUpStatus('upStatus', '');
   LiftProBilling.renderModal();
   document.getElementById('upgradeModal').style.display = 'flex';
+  if(webPayOn()) payAuthInit().then(()=>WebPay.render()).catch(()=>{});   // v3.0.4: preload Google sign-in so the popup opens straight from the tap
 }
 function closeUpgrade(){ document.getElementById('upgradeModal').style.display = 'none'; }
 function afterTierChange(){
@@ -1489,6 +1515,7 @@ const LiftProBilling = {
       await this.refresh(false);
     }
     updateUserUI();
+    try{ WebPay.render(); }catch(e){}   // v3.0.4: Play probe finished → show/hide website-pay bits
   },
   available(){ return !!this.service; },
   canSell(){ return !!this.service && !!LIFTPRO.verifyUrl && typeof PaymentRequest !== 'undefined'; },
@@ -1525,6 +1552,7 @@ const LiftProBilling = {
         ? 'Pro is bought in the JMR LiftPro Android app (Google Play). Browsers cannot take payment. Already Pro? Open the Android app and tap Restore purchase.'
         : 'Pro will be sold through the JMR LiftPro Android app on Google Play (coming soon). Browsers cannot take payment.' + (LIFTPRO.webBetaPro ? ' Until then you can try Pro free on this device.' : ''));
     }
+    WebPay.render();
   },
   activateBeta(){
     if(!LIFTPRO.webBetaPro || this.canSell()) return;
@@ -1575,6 +1603,7 @@ const LiftProBilling = {
   },
   async restore(fromAccount){
     const sid = fromAccount ? 'accStatus' : 'upStatus';
+    if(!this.available() && webPayOn()) return WebPay.restore(fromAccount);
     if(!this.available()){
       setUpStatus(sid, LIFTPRO.androidAppLive
         ? 'Restore works in the JMR LiftPro Android app: open it from Google Play with the same Google account and tap Restore purchase.'
@@ -5608,11 +5637,10 @@ async function cloudInit(){
     const pick = cloud.emu ? {cfg:cloud.cfg, mode:'default'} : await cloudPickAuthDomain(cloud.cfg, location, (u,o)=>fetch(u,o));
     const cfgUse = pick.cfg; cloud.authMode = pick.mode; cloud.authDomainUsed = cfgUse.authDomain;
     const {a, au, fs, stg} = await cloudTimeout(cloudLoadSdk(), 20000, 'Loading sign-in');
-    cloud.app = a.initializeApp(cfgUse, 'jmr-liftplan');
-    cloud.auth = au.getAuth(cloud.app);
-    cloud.db = fs.getFirestore(cloud.app);
+    const fresh = !cloud.app;   // v3.0.4: website Pro sign-in may already have started the same Firebase app
+    if(fresh){ cloud.app = a.initializeApp(cfgUse, 'jmr-liftplan'); cloud.auth = au.getAuth(cloud.app); cloud.db = fs.getFirestore(cloud.app); }
     if(stg && cloud.flags.storage) cloud.st = stg.getStorage(cloud.app);
-    if(cloud.emu){
+    if(cloud.emu && fresh){
       if(cloud.emu.auth) au.connectAuthEmulator(cloud.auth, cloud.emu.auth, {disableWarnings:true});
       if(cloud.emu.firestore) fs.connectFirestoreEmulator(cloud.db, cloud.emu.firestore[0], cloud.emu.firestore[1]);
       if(cloud.st && cloud.emu.storage) stg.connectStorageEmulator(cloud.st, cloud.emu.storage[0], cloud.emu.storage[1]);
@@ -5922,12 +5950,174 @@ document.addEventListener('visibilitychange', ()=>{
   if(!document.hidden && cloud.signing && !cloud.user){ clearTimeout(cloud.watchV); cloud.watchV = setTimeout(()=>cloudWatchFire('returned'), cloud.watchReturnMs); }   // back from the Google tab with no result
 });
 
+/* ===================== v3.0.4 WEBSITE PRO PAYMENTS (Razorpay) — SHIPS OFF =====================
+   Pro ₹1,999/year bought on the website, tied to the signed-in Google (Firebase Auth) uid, so it works on every phone and computer
+   the buyer signs in on. Flow: Google sign-in → POST {workerUrl}/create-order (Firebase ID token) → Razorpay Checkout →
+   POST {workerUrl}/verify (HMAC checked server-side) → the Worker writes users/{uid}/entitlement/pro → the app reads it (owner-read-only).
+   The cached copy (jmr_lp_ent_v1, source 'razorpay') keeps Pro offline for LIFTPRO.offlineGraceDays, like the Play source.
+   Inside the Play / TWA app web-pay and links to it are never shown (Play billing policy).
+   Sign-in for buying does NOT need ?cloudbeta=1 and does NOT turn on the cloud-sync UI: it shares the Firebase app/auth with cloud sync
+   but cloud.cfg (cloudEnabled) stays as before, so the sync panel, chip and auto-sync keep their existing rule. */
+const WEBPAY_TWA_KEY = 'jmr_lp_twa', WEBPAY_UID_KEY = 'jmr_lp_pay_uid';
+const payAuth = { user:null, ready:false, initP:null, err:'', listening:false };
+function payTest(){ const t = window.__JMR_WEBPAY_TEST__; return (t && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) ? t : null; }   // test hook: localhost only
+function payCfg(){ const t = payTest(); return Object.assign({}, LIFTPRO.webPay, (t && t.config) || {}); }
+function payInPlayApp(){
+  try{
+    if(typeof LiftProBilling !== 'undefined' && LiftProBilling.available()) return true;                        // DigitalGoodsService answered
+    if('getDigitalGoodsService' in window && !(typeof LiftProBilling !== 'undefined' && LiftProBilling.checked)) return true;   // still probing: assume Play
+    if(/^android-app:\/\//.test(document.referrer||'')){ sessionStorage.setItem(WEBPAY_TWA_KEY, '1'); return true; }
+    return sessionStorage.getItem(WEBPAY_TWA_KEY) === '1';
+  }catch(e){ return false; }
+}
+function webPayOn(){ const c = payCfg(); return !!c.enabled && !!c.workerUrl && !!FIREBASE_CONFIG && !payInPlayApp(); }
+function payUrl(path){ return String(payCfg().workerUrl).replace(/\/+$/,'') + path; }
+async function payAuthInit(){
+  const t = payTest();
+  if(t && t.auth){ payAuth.ready = true; payAuth.user = t.auth.user || null; return; }
+  if(payAuth.ready && cloud.auth) return;
+  if(payAuth.initP) return payAuth.initP;
+  payAuth.initP = (async ()=>{
+    const {a, au, fs} = await cloudTimeout(cloudLoadSdk(), 20000, 'Loading sign-in');
+    if(!cloud.app){
+      const pick = await cloudPickAuthDomain(FIREBASE_CONFIG, location, (u,o)=>fetch(u,o));
+      cloud.app = a.initializeApp(pick.cfg, 'jmr-liftplan'); cloud.auth = au.getAuth(cloud.app); cloud.db = fs.getFirestore(cloud.app);
+      cloud.authMode = pick.mode; cloud.authDomainUsed = pick.cfg.authDomain;
+      au.getRedirectResult(cloud.auth).catch(()=>{});
+    }
+    if(!payAuth.listening){ payAuth.listening = true;
+      au.onAuthStateChanged(cloud.auth, u=>{ payAuth.user = u || null; if(u){ try{ localStorage.setItem(WEBPAY_UID_KEY, u.uid); }catch(e){} WebPay.refresh(false); } WebPay.render(); }); }
+    payAuth.user = cloud.auth.currentUser; payAuth.ready = true;
+  })().catch(e=>{ payAuth.initP = null; payAuth.err = cloudErrText(e); throw e; });
+  return payAuth.initP;
+}
+async function paySignIn(){
+  const t = payTest();
+  if(t && t.auth){ payAuth.user = t.auth.signIn ? await t.auth.signIn() : t.auth.user; WebPay.render(); return payAuth.user; }
+  if(!cloud.auth || !cloud.sdk){ payAuthInit().catch(()=>{}); setUpStatus('upStatus', 'Google sign-in is loading — tap again in a moment.'); return null; }   // never await before the popup
+  const {au} = cloud.sdk; const prov = new au.GoogleAuthProvider(); prov.setCustomParameters({prompt:'select_account'});
+  try{ const r = await au.signInWithPopup(cloud.auth, prov); payAuth.user = r.user; return r.user; }
+  catch(e){
+    if(['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/web-storage-unsupported'].includes(e.code)){ try{ await au.signInWithRedirect(cloud.auth, prov); }catch(x){} return null; }
+    setUpStatus('upStatus', cloudErrText(e), 'bad'); return null;
+  }
+}
+async function payIdToken(){ return payAuth.user ? payAuth.user.getIdToken() : ''; }
+async function payReadEnt(uid){
+  const t = payTest(); if(t && t.readEnt) return t.readEnt(uid);
+  const {fs} = cloud.sdk; const snap = await cloudTimeout(fs.getDoc(fs.doc(cloud.db, 'users', uid, 'entitlement', 'pro')), 15000, 'Checking Pro');
+  return snap.exists() ? snap.data() : null;
+}
+function payLoadCheckout(){
+  const t = payTest(); if(t && t.Razorpay){ window.Razorpay = t.Razorpay; return Promise.resolve(); }
+  if(window.Razorpay) return Promise.resolve();
+  return new Promise((res, rej)=>{ const sc = document.createElement('script'); sc.src = payCfg().checkoutJs; sc.onload = res; sc.onerror = ()=>rej(new Error('Could not load Razorpay Checkout — check the connection')); document.head.appendChild(sc); setTimeout(()=>rej(new Error('Razorpay Checkout timed out')), 20000); });
+}
+function payApply(d, uid){   // d = entitlement from Firestore or from /verify
+  if(d && d.tier === 'pro' && d.source === 'razorpay' && Number(d.expiry) > Date.now()){
+    saveEnt({tier:'pro', source:'razorpay', uid, expiry:Number(d.expiry), paymentId:d.paymentId||'', verified:true, checkedAt:Date.now()}); return true;
+  }
+  const prev = loadEnt(); if(prev && prev.source === 'razorpay') saveEnt(null);
+  return false;
+}
+const WebPay = {
+  busy:false,
+  render(){
+    const on = webPayOn(), pro = isPro(), play = payInPlayApp();
+    const buy = document.getElementById('upWebPayBtn'), rst = document.getElementById('upWebRestoreBtn'), note = document.getElementById('upWebPayNote');
+    if(!buy) return;
+    buy.style.display = (on && !pro) ? 'inline-block' : 'none';
+    rst.style.display = (on && !pro && !payAuth.user) ? 'inline-block' : 'none';
+    document.querySelectorAll('.pl-refund').forEach(a=>{ a.style.display = play ? 'none' : ''; });   // Play app: no link to website payment terms
+    if(play) document.querySelectorAll('.policy-links a').forEach(a=>{ const h = a.getAttribute('href'); if(/\.html$/.test(h)) a.setAttribute('href', h + '?app=play'); });   // policy pages then hide their website-payment links too
+    if(!on){ note.style.display = 'none'; return; }
+    if(!pro){
+      document.getElementById('upPrice').textContent = 'Pro — ' + payCfg().displayPrice;
+      document.getElementById('upPriceSub').textContent = '12 months of Pro on your Google account — phone and computer. Paid securely with Razorpay (UPI, cards, net banking). No automatic renewal.';
+      setUpStatus('upStatus', payAuth.user ? ('Signed in as ' + (payAuth.user.email || 'your Google account') + '. Pro will be linked to this account.') : 'Buying needs Google sign-in, so Pro follows your account to every device you sign in on.');
+    }
+    note.style.display = 'block';
+    note.innerHTML = 'By buying you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> and the <a href="refund.html" target="_blank" rel="noopener">Refund policy</a>. JMR LiftPro prepares lift plans; every plan still needs review and approval by the Appointed Person.';
+  },
+  async buy(){
+    if(this.busy) return;
+    if(!webPayOn()){ this.render(); return; }
+    if(!payAuth.user){ const u = await paySignIn(); if(!u) return; }
+    this.busy = true; const btn = document.getElementById('upWebPayBtn'); btn.disabled = true;
+    try{
+      setUpStatus('upStatus', 'Preparing secure checkout…');
+      const r = await fetch(payUrl('/create-order'), {method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + await payIdToken()}, body:'{}'});
+      if(!r.ok) throw new Error(r.status === 503 ? 'Website payments are not open yet.' : r.status === 401 ? 'Please sign in with Google again.' : 'Could not start the payment (HTTP ' + r.status + ').');
+      const o = await r.json();
+      await payLoadCheckout();
+      const u = payAuth.user;
+      const rzp = new window.Razorpay({
+        key:o.keyId, order_id:o.orderId, amount:o.amount, currency:o.currency, name:o.name || 'JMR LiftPro', description:o.description || 'Pro — 12 months',
+        prefill:{email:u.email || '', name:u.displayName || ''}, notes:{uid:u.uid}, theme:{color:'#F2A900'},
+        handler:(resp)=>{ this.afterPay(resp); },
+        modal:{ ondismiss:()=>{ if(!this.paying){ setUpStatus('upStatus', 'Payment cancelled — you were not charged.'); } } }
+      });
+      if(rzp.on) rzp.on('payment.failed', e=>{ setUpStatus('upStatus', 'Payment failed: ' + ((e && e.error && e.error.description) || 'please try again') + '. You were not charged for a failed payment.', 'bad'); });
+      rzp.open();
+    }catch(e){ setUpStatus('upStatus', (e && e.message) || String(e), 'bad'); }
+    finally{ this.busy = false; btn.disabled = false; }
+  },
+  async afterPay(resp){
+    this.paying = true; setUpStatus('upStatus', 'Payment received — confirming…');
+    let j = null, hardFail = false;
+    for(let i = 0; i < 3 && !j && !hardFail; i++){
+      try{
+        const r = await fetch(payUrl('/verify'), {method:'POST', headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + await payIdToken()},
+          body:JSON.stringify({razorpay_order_id:resp.razorpay_order_id, razorpay_payment_id:resp.razorpay_payment_id, razorpay_signature:resp.razorpay_signature})});
+        if(r.ok){ const x = await r.json(); if(x && x.ok) j = x; }
+        else if(r.status === 400 || r.status === 403) hardFail = true;
+      }catch(e){}
+      if(!j && !hardFail) await new Promise(res=>setTimeout(res, (payTest() ? 50 : 1500) * (i + 1)));
+    }
+    this.paying = false;
+    if(j && payApply(j.entitlement, payAuth.user.uid)){
+      closeUpgrade(); afterTierChange(); showToast('Welcome to Pro ✓ — linked to ' + (payAuth.user.email || 'your Google account'), 'ok');
+      return true;   // the server-verified entitlement is used as-is (no immediate re-read that could hit a stale cache)
+    }
+    setUpStatus('upStatus', hardFail
+      ? 'The payment could not be confirmed, so Pro was not unlocked. If money was taken, contact us with payment id ' + resp.razorpay_payment_id + ' — see Contact.'
+      : 'Payment received by Razorpay, but we could not confirm it yet. Do not pay again: Pro unlocks automatically once it is confirmed (usually within minutes) — reopen this window or use “Bought on the website? Sign in”. Payment id ' + resp.razorpay_payment_id + '.', 'bad');
+    return false;
+  },
+  async refresh(userAsked){
+    if(!payAuth.user) return isPro();
+    const uid = payAuth.user.uid; let d;
+    try{ d = await payReadEnt(uid); }
+    catch(e){ if(userAsked) showToast('Could not check Pro — try again with signal. Pro stays on offline for ' + LIFTPRO.offlineGraceDays + ' days.', 'warn'); return isPro(); }
+    const prev = loadEnt();
+    if(prev && prev.source === 'play' && isPro()) return true;   // never touch an active Play entitlement
+    payApply(d, uid); afterTierChange(); return isPro();
+  },
+  async restore(fromAccount){
+    const sid = fromAccount ? 'accStatus' : 'upStatus';
+    if(!webPayOn()) return;
+    if(!payAuth.user){ const u = await paySignIn(); if(!u) return; }
+    setUpStatus(sid, 'Checking your website purchase…');
+    const ok = await this.refresh(true);
+    if(!fromAccount) LiftProBilling.renderModal();
+    setUpStatus(sid, ok ? 'Pro restored from your website purchase ✓' : 'No active website Pro found for ' + (payAuth.user.email || 'this Google account') + '.', ok ? 'ok' : 'bad');
+  },
+  autoStart(){   // re-check a cached website purchase on start (and keep the Firebase SDK unloaded for everyone else)
+    try{
+      const e = loadEnt();
+      if(!FIREBASE_CONFIG) return;
+      if((e && e.source === 'razorpay') || (webPayOn() && localStorage.getItem(WEBPAY_UID_KEY))) payAuthInit().catch(()=>{});
+    }catch(x){}
+  }
+};
+
 // Start
 loadUser();
 if(localStorage.getItem(STORAGE_KEY_LANG)){
   document.getElementById('langSelect').value = localStorage.getItem(STORAGE_KEY_LANG);
 }
 if(disclaimerAccepted()){ proceedAfterDisclaimer(); }
+WebPay.autoStart(); WebPay.render();
 if('serviceWorker' in navigator && location.protocol === 'https:'){
   window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }

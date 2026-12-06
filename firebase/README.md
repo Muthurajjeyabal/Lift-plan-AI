@@ -20,3 +20,6 @@ Go-live steps (each needs the owner's OK):
 6. Storage stays off until the project is on Blaze; then deploy `storage.rules` and set `CLOUD_FLAGS.storage = true`.
 
 Test locally: `firebase emulators:exec --project demo-jmr-liftplan "node test-rules.js"`.
+
+## v3.0.4 — website Pro entitlement (not live yet)
+`users/{uid}/entitlement/pro` is written **only** by the payment Worker (`cloudflare/pay/`, service account, Firestore REST). Rules: the signed-in owner may `get` it; every client create/update/delete/list is denied. `payEvents/*` (webhook idempotency log) falls under the deny-all rule. Deploy the rules with `firebase deploy --only firestore:rules` as part of the February setup in `cloudflare/pay/README.md`.
