@@ -1,6 +1,6 @@
 {
-  "name": "JMR LiftPlan Pro",
-  "short_name": "LiftPlan",
+  "name": "JMR LiftPro",
+  "short_name": "JMR LiftPro",
   "description": "Lift-plan preparation for crane lifts: crane utilisation, slings & WLL, offshore DAF (API Spec 2C), ground bearing, risk assessment and a rule-based safety checker.",
   "id": "/",
   "start_url": "/",

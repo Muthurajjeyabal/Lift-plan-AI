@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>JMR LiftPlan Pro — Lift Plan Preparation Tool | JMR Lifting Solutions & Engineering</title>
-<meta name="description" content="JMR LiftPlan Pro: free lift-plan preparation tool for crane lifts — crane utilisation, sling angle &amp; WLL, offshore dynamic factor (API Spec 2C), ground bearing, risk assessment and a rule-based safety checker. Works on your phone; data stays in your browser.">
+<title>JMR LiftPro — Lift Plan Preparation Tool | JMR Lifting Solutions & Engineering</title>
+<meta name="description" content="JMR LiftPro: free lift-plan preparation tool for crane lifts — crane utilisation, sling angle &amp; WLL, offshore dynamic factor (API Spec 2C), ground bearing, risk assessment and a rule-based safety checker. Works on your phone; data stays in your browser.">
 <meta name="theme-color" content="#0B1117">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://liftplan.jmrlifting.com/">
@@ -13,14 +13,14 @@
 <link rel="manifest" href="manifest.json">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JMR Lifting Solutions &amp; Engineering">
-<meta property="og:title" content="JMR LiftPlan Pro — Lift Plan Preparation Tool">
+<meta property="og:title" content="JMR LiftPro — Lift Plan Preparation Tool">
 <meta property="og:description" content="Prepare crane lift plans faster: utilisation, sling WLL, offshore DAF, ground bearing, risk and a rule-based safety checker. Preparation aid only — always get formal engineering approval.">
 <meta property="og:url" content="https://liftplan.jmrlifting.com/">
 <meta property="og:image" content="https://liftplan.jmrlifting.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="JMR LiftPlan Pro — Lift Plan Preparation Tool">
+<meta name="twitter:title" content="JMR LiftPro — Lift Plan Preparation Tool">
 <meta name="twitter:description" content="Crane utilisation, sling WLL, offshore DAF, ground bearing and a rule-based safety checker. Data stays on your device.">
 <meta name="twitter:image" content="https://liftplan.jmrlifting.com/og-image.png">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
@@ -379,6 +379,24 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
   .view{padding:14px;}
   .panel{padding:14px;}
 }
+/* v3.0.3 desktop polish — screen only and strictly above the 780px phone breakpoint; the phone layout and the printed PDF are untouched. */
+@media screen and (min-width:781px){
+  .sidebar{position:sticky;top:0;height:100vh;align-self:flex-start;}
+  .topbar{position:sticky;top:0;z-index:60;}
+  .field label{font-size:11.5px;}
+  .nav-item .num{font-size:11px;}
+  .view.vform > *{max-width:880px;margin-left:auto;margin-right:auto;}
+  .stat-row.six{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .rp-sec:has(.rp-cert){overflow-x:auto;}
+}
+@media screen and (min-width:781px) and (max-width:1199px){
+  .rp-cert{font-size:11px;}
+  .rp-cert th{padding:6px 5px;font-size:10px;letter-spacing:.1px;}
+  .rp-cert td{padding:6px 5px;}
+}
+@media screen and (min-width:1200px){
+  .stat-row.six{grid-template-columns:repeat(6,minmax(0,1fr));}
+}
 /* v3.0 cloud sync */
 .cloud-chip{display:none;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);color:var(--muted);border-radius:16px;padding:4px 10px 4px 8px;font-family:var(--mono);font-size:11px;cursor:pointer;}
 .cloud-chip.in{color:var(--text);border-color:var(--accent);}
@@ -399,7 +417,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
 <!-- DISCLAIMER / WELCOME -->
 <div class="modal-overlay" id="disclaimerModal">
   <div class="modal-box">
-    <h3>JMR LiftPlan Pro</h3>
+    <h3>JMR LiftPro</h3>
     <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">JMR Lifting Solutions &amp; Engineering</p>
     <p><b data-i18n="disc.purpose">Purpose:</b> <span data-i18n="disc.purposeText">This professional tool is designed to accelerate lift plan preparation — crane utilisation checks, sling angle &amp; WLL calculations, dynamic factors, risk assessment and a rule-based safety checker.</span></p>
     <p style="color:var(--muted);font-size:12.5px;" data-i18n="disc.warning">⚠️ Important: This application speeds up <i>preparation</i> only. All calculations and suggestions must still be independently reviewed and formally approved by a competent, suitably certified engineer before any lift is executed.</p>
@@ -407,7 +425,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
       <input type="checkbox" id="disclaimerAck" style="width:auto;margin-top:3px;">
       <label style="text-transform:none;font-family:var(--body);font-size:13px;" data-i18n="disc.ack">I understand — I will use this for preparation and obtain formal engineering approval before lifting.</label>
     </div>
-    <div class="priv-note"><b>Privacy:</b> your name, email and lift plans stay <b>only in this phone's browser</b> (local storage). Nothing is uploaded to JMR or any server, and there is no tracking. Clearing browser data or switching phone removes them — export a PDF to keep a copy. (Fonts and charts load from Google Fonts / cdnjs.)</div>
+    <div class="priv-note"><b>Privacy:</b> your name, email and lift plans are stored <b>on this device first</b> (browser local storage). <b>Without sign-in nothing is uploaded</b>, and there is no tracking. Optional Google sign-in (cloud backup &amp; sync) keeps a private copy in your own Firebase space that no one else can read. Clearing browser data or switching device removes the local copy — export a PDF to keep one. (Fonts and charts load from Google Fonts / cdnjs.)</div>
     <div class="btn-row" style="margin-top:16px;">
       <button class="btn" onclick="acceptDisclaimer()" data-i18n="disc.continue">Continue</button>
     </div>
@@ -417,7 +435,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
 <!-- LOGIN / REGISTER MODAL -->
 <div class="modal-overlay" id="authModal" style="display:none;z-index:1100;">
   <div class="modal-box">
-    <h3 id="authTitle">JMR LiftPlan Pro</h3>
+    <h3 id="authTitle">JMR LiftPro</h3>
     <p style="margin:4px 0 0;font-size:12px;color:var(--muted);">JMR Lifting Solutions &amp; Engineering</p>
     <p style="color:var(--muted);font-size:13px;" id="authSub">Sign in or create an account to continue</p>
     <div class="field" style="margin-top:12px;"><label data-i18n="auth.name">Name / Company</label><input id="authName" placeholder="Your name or company"></div>
@@ -426,14 +444,14 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     <div class="btn-row" style="margin-top:16px;">
       <button class="btn" onclick="doAuth()" style="width:100%;">Continue</button>
     </div>
-    <p style="font-size:11.5px;color:var(--muted);margin-top:14px;">Name and Email are required. Everything stays on this device only (browser local storage) — nothing is sent to a server.</p>
+    <p style="font-size:11.5px;color:var(--muted);margin-top:14px;">Name and Email are required. Stored on this device first; without Google sign-in nothing is uploaded. Optional sign-in (cloud backup &amp; sync) keeps a private copy in your own Firebase space that no one else can read. Fonts and charts load from Google Fonts / cdnjs.</p>
   </div>
 </div>
 
 <!-- UPGRADE MODAL (LiftPro Phase 1: Free / Pro) -->
 <div class="modal-overlay" id="upgradeModal" style="display:none;">
   <div class="modal-box" style="max-width:460px;max-height:92vh;overflow:auto;">
-    <h3 style="margin-top:0;">JMR LiftPlan <span class="pro-badge">PRO</span></h3>
+    <h3 style="margin-top:0;">JMR LiftPro <span class="pro-badge">PRO</span></h3>
     <p id="upReason" style="font-size:13.5px;margin:0 0 6px;">Free plan allows <b>3 lift plans</b>, including static and dynamic (offshore) lifts. Pro gives unlimited plans and clean PDFs.</p>
     <table class="tier-table" aria-label="Free and Pro features">
       <tr><th>Feature</th><th>Free</th><th>Pro</th></tr>
@@ -476,8 +494,8 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
           <circle cx="20" cy="36" r="1.6" fill="#F2A900"/>
         </svg>
         <div>
-          <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v3.0.2</div>
+          <div class="brand-mark">JMR <span>LiftPro</span></div>
+          <div class="brand-sub">Pro • v3.0.3</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -584,7 +602,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     </div>
 
     <!-- GENERAL INFORMATION -->
-    <div class="view" id="view-newplan">
+    <div class="view vform" id="view-newplan">
       <div class="panel">
         <div class="panel-title" data-i18n="gi.title">General Information</div>
         <div class="grid">
@@ -662,7 +680,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     </div>
 
     <!-- CRANE -->
-    <div class="view" id="view-crane">
+    <div class="view vform" id="view-crane">
       <div class="panel">
         <div class="panel-title" data-i18n="cr.title">Crane Selection</div>
         <div class="grid">
@@ -753,7 +771,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     </div>
 
     <!-- RIGGING -->
-    <div class="view" id="view-rigging">
+    <div class="view vform" id="view-rigging">
       <div class="panel">
         <div class="panel-title" data-i18n="rg.angle">Sling Angle Calculator</div>
         <div class="grid">
@@ -847,7 +865,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     </div>
 
     <!-- OFFSHORE / GROUND -->
-    <div class="view" id="view-offshore">
+    <div class="view vform" id="view-offshore">
       <div id="offshoreFields">
         <div class="panel">
           <div class="panel-title" data-i18n="of.title">Offshore / Marine Conditions</div>
@@ -981,7 +999,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     </div>
 
     <!-- RISK -->
-    <div class="view" id="view-risk">
+    <div class="view vform" id="view-risk">
       <div class="panel">
         <div class="panel-title" data-i18n="rk.title">Risk Assessment</div>
         <p class="risk-key" id="riskKey"></p>
@@ -1005,12 +1023,12 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     </div>
 
     <!-- RAMS -->
-    <div class="view" id="view-rams">
+    <div class="view vform" id="view-rams">
       <div id="ramsBody"></div>
     </div>
 
     <!-- EQUIPMENT -->
-    <div class="view" id="view-equipment">
+    <div class="view vform" id="view-equipment">
       <div class="panel" id="certEqPanel"></div>
       <div class="panel">
         <div class="panel-title" data-i18n="eq.title">Rigging Equipment Register (this plan)</div>
@@ -1046,7 +1064,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     </div>
 
     <!-- SIGN-OFF (Free + Pro) -->
-    <div class="view" id="view-signoff"><div id="soBody"></div></div>
+    <div class="view vform" id="view-signoff"><div id="soBody"></div></div>
 
     <!-- INCIDENTS -->
     <!-- CERTIFICATE REGISTER (Pro) -->
@@ -1114,7 +1132,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
     </div>
 
     <!-- ACCOUNT -->
-    <div class="view" id="view-account">
+    <div class="view vform" id="view-account">
       <div class="panel">
         <div class="panel-title">Account &amp; Subscription</div>
         <div class="readout-list" style="margin-bottom:16px;">
@@ -1134,7 +1152,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
         </div>
         <div class="up-status" id="accStatus" style="display:none;"></div>
         <div class="status-line info" id="privacyLocal" style="margin-top:16px;font-size:12px;">
-          Privacy: your name, email and lift plans are stored only in this phone's browser (local storage). Nothing is uploaded. Clearing browser data or changing phone removes them — export a PDF to keep a copy. Pro is bought and restored through Google Play in the Android app; Google Play remembers your subscription, so "Restore purchase" brings Pro back on a new phone (your lift plans do not move).
+          Privacy: your name, email and lift plans are stored on this device first (browser local storage). Without sign-in nothing is uploaded. Optional Google sign-in (cloud backup &amp; sync) keeps a private copy in your own Firebase space that no one else can read. Fonts and charts load from Google Fonts / cdnjs. Clearing browser data or changing phone removes the local copy — export a PDF to keep one. Pro is bought and restored through Google Play in the Android app; Google Play remembers your subscription, so "Restore purchase" brings Pro back on a new phone (your lift plans do not move).
         </div>
         <div class="status-line info" id="privacyCloud" style="margin-top:16px;font-size:12px;display:none;">
           Privacy: your data is stored on this phone first. Only if you sign in with Google (optional) is a private copy kept in your own cloud space (Google Firebase) — no one else can read it. Without sign-in nothing is uploaded.
@@ -1194,7 +1212,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
       </div>
       <div class="status-line bad no-print" id="exportBlockNotice" style="display:none;">Export blocked — resolve FAIL items in Safety Checker first, or record an override.</div>
       <div class="free-wm-note no-print" id="freeWmNote" style="display:none;">Free plan: exported PDFs carry a "FREE PLAN" watermark. <a href="#" onclick="openUpgrade('pdf');return false;">Pro gives clean PDFs.</a></div>
-      <div class="rp-free-wm" aria-hidden="true">JMR LiftPlan — FREE PLAN</div>
+      <div class="rp-free-wm" aria-hidden="true">JMR LiftPro — FREE PLAN</div>
       <div class="report-page" id="reportPage"></div>
     </div>
   </main>
@@ -1504,8 +1522,8 @@ const LiftProBilling = {
       setUpStatus('upStatus', 'Google Play purchases open soon in this app.' + (LIFTPRO.webBetaPro ? ' Until then you can try Pro free on this device.' : ''));
     } else if(!this.available()){
       setUpStatus('upStatus', LIFTPRO.androidAppLive
-        ? 'Pro is bought in the JMR LiftPlan Android app (Google Play). Browsers cannot take payment. Already Pro? Open the Android app and tap Restore purchase.'
-        : 'Pro will be sold through the JMR LiftPlan Android app on Google Play (coming soon). Browsers cannot take payment.' + (LIFTPRO.webBetaPro ? ' Until then you can try Pro free on this device.' : ''));
+        ? 'Pro is bought in the JMR LiftPro Android app (Google Play). Browsers cannot take payment. Already Pro? Open the Android app and tap Restore purchase.'
+        : 'Pro will be sold through the JMR LiftPro Android app on Google Play (coming soon). Browsers cannot take payment.' + (LIFTPRO.webBetaPro ? ' Until then you can try Pro free on this device.' : ''));
     }
   },
   activateBeta(){
@@ -1559,8 +1577,8 @@ const LiftProBilling = {
     const sid = fromAccount ? 'accStatus' : 'upStatus';
     if(!this.available()){
       setUpStatus(sid, LIFTPRO.androidAppLive
-        ? 'Restore works in the JMR LiftPlan Android app: open it from Google Play with the same Google account and tap Restore purchase.'
-        : 'Restore works in the JMR LiftPlan Android app (coming soon on Google Play). This browser cannot read Google Play purchases.');
+        ? 'Restore works in the JMR LiftPro Android app: open it from Google Play with the same Google account and tap Restore purchase.'
+        : 'Restore works in the JMR LiftPro Android app (coming soon on Google Play). This browser cannot read Google Play purchases.');
       return;
     }
     setUpStatus(sid, 'Checking Google Play…');
@@ -3377,7 +3395,7 @@ function ramsDocHtml(){
         <tr><td>Appointed Person — signature & date</td><td>&nbsp;</td></tr>
         <tr><td>Crane Supervisor — briefed (signature)</td><td>&nbsp;</td></tr>
       </tbody></table>
-      <p style="font-size:10px;color:#555">Not approved until signed by the Appointed Person. Generated by JMR LiftPlan Pro as a draft aid; the AP is responsible for the content.</p></div>
+      <p style="font-size:10px;color:#555">Not approved until signed by the Appointed Person. Generated by JMR LiftPro as a draft aid; the AP is responsible for the content.</p></div>
   </div>`;
 }
 function renderRams(){
@@ -3801,6 +3819,7 @@ function renderCertDashboard(){
   const allowed = certAllowed();
   const box = document.getElementById('statCertBox'), panel = document.getElementById('certDashPanel');
   if(box) box.style.display = allowed ? 'block' : 'none';
+  const srow = document.querySelector('.stat-row'); if(srow) srow.classList.toggle('six', !!allowed);
   if(!allowed){ if(panel) panel.style.display = 'none'; return; }
   const a = certAlerts();
   const el = document.getElementById('statCertDue'); if(el) el.textContent = a.due7.length + a.due30.length;
@@ -4119,7 +4138,7 @@ async function certBuildBackup(){
   for(const it of items) for(const f of (it.files||[])){
     try{ const r = await certFileGet(f.id); if(!r) continue; const o = Object.assign({}, r); if(r.type==='pdf' && r.blob){ o.blobData = await certBlobToDataUrl(r.blob); delete o.blob; } files.push(o); }catch(e){}
   }
-  return {app:'JMR LiftPlan Pro', kind:'certificate-register', version:1, exportedAt:new Date().toISOString(), items, files};
+  return {app:'JMR LiftPro', kind:'certificate-register', version:1, exportedAt:new Date().toISOString(), items, files};
 }
 async function certExportBackup(){
   if(!certAllowed()){ openUpgrade('certs'); return; }
@@ -4898,7 +4917,7 @@ function renderReport(){
     ${soReportSignaturePage(esc)}
 
     <div class="rp-footer-note">
-      <b>Important Notice:</b> This lift plan is a preparation aid generated by JMR LiftPlan Pro. All calculations and recommendations must be independently verified and formally approved by a competent, suitably certified/chartered engineer (Appointed Person) before any lifting operation. JMR Lifting Solutions &amp; Engineering and the software authors accept no liability for lifts performed without such independent professional approval.<br><br>
+      <b>Important Notice:</b> This lift plan is a preparation aid generated by JMR LiftPro. All calculations and recommendations must be independently verified and formally approved by a competent, suitably certified/chartered engineer (Appointed Person) before any lifting operation. JMR Lifting Solutions &amp; Engineering and the software authors accept no liability for lifts performed without such independent professional approval.<br><br>
       JMR Lifting Solutions — contact@jmrlifting.com · Standards: BS 7121 · LOLER 1998 · ASME B30
     </div>
   </div>
@@ -4944,7 +4963,7 @@ function soMigrate(p){
     const old = p.status;
     soEnsure(p);
     p.status = 'draft';
-    p.revisions.push({rev:p.revision||0, at:new Date().toISOString(), by:'LiftPlan Pro v2.9', note:'Legacy status "'+old+'" reset to Draft — v2.9 needs Prepared / Checked / Approved sign-off.'});
+    p.revisions.push({rev:p.revision||0, at:new Date().toISOString(), by:'LiftPro v2.9', note:'Legacy status "'+old+'" reset to Draft — v2.9 needs Prepared / Checked / Approved sign-off.'});
   }
   return p;
 }
@@ -5426,7 +5445,7 @@ function recLoad(){ try{ const v = JSON.parse(localStorage.getItem(CLOUD_RECOVER
 function recSave(list){
   try{ localStorage.setItem(CLOUD_RECOVERY_KEY, JSON.stringify(list)); return true; }
   catch(e){ // phone storage full: hand the copies to the user as a file instead of losing them
-    cloudDownloadJson({app:'JMR LiftPlan Pro', kind:'recovery', exportedAt:new Date().toISOString(), items:list}, 'jmr-liftplan-recovery-'+Date.now()+'.json');
+    cloudDownloadJson({app:'JMR LiftPro', kind:'recovery', exportedAt:new Date().toISOString(), items:list}, 'jmr-liftplan-recovery-'+Date.now()+'.json');
     try{ localStorage.setItem(CLOUD_RECOVERY_KEY, JSON.stringify(list.slice(-5))); }catch(e2){} return false; }
 }
 function recAdd(col, json, reason){
@@ -5574,7 +5593,7 @@ function cloudWatchStop(){ cloud.signing = 0; clearTimeout(cloud.watchT); clearT
 function cloudNoResultMsg(){
   return cloud.authMode==='own'
     ? 'Google sign-in did not finish. Tap “Sign in with Google” to try again, or use “Full-page sign-in”.'
-    : 'Google sign-in finished, but this browser did not hand the result back to the app (it keeps the Firebase sign-in page in separate storage). Try “Full-page sign-in”. If that also fails, the LiftPlan sign-in proxy has to be switched on (owner step). Your data is safe on this phone.';
+    : 'Google sign-in finished, but this browser did not hand the result back to the app (it keeps the Firebase sign-in page in separate storage). Try “Full-page sign-in”. If that also fails, the JMR LiftPro sign-in proxy has to be switched on (owner step). Your data is safe on this phone.';
 }
 function cloudWatchFire(why){
   if(!cloud.signing || cloud.user) return;
@@ -5760,7 +5779,7 @@ async function cloudStorageSync(uid, localFiles, remoteFiles, sum){
 async function cloudSnapshot(){
   let inc = []; try{ inc = JSON.parse(localStorage.getItem(STORAGE_KEY_INCIDENTS)||'[]'); }catch(e){}
   const files = await cloudLocalFiles();
-  return {app:'JMR LiftPlan Pro', kind:'full-backup', version:3, exportedAt:new Date().toISOString(), deviceId:cloudDeviceId(),
+  return {app:'JMR LiftPro', kind:'full-backup', version:3, exportedAt:new Date().toISOString(), deviceId:cloudDeviceId(),
     plans:loadAllPlans(), certs:certLoad(), incidents:inc, settings:{lang:localStorage.getItem(STORAGE_KEY_LANG)||'', profile: currentUser?{name:currentUser.name||'',email:currentUser.email||''}:null},
     fileDetails:Object.values(files).map(f=>JSON.parse(f.json)), note:'Photo and certificate file bytes are not in this backup (Spark plan). They stay on the phone they were added on.'};
 }
@@ -5844,7 +5863,7 @@ async function recRestore(rid){
   const o = JSON.parse(r.json); const data = {}; if(r.col==='plans') data.plans = [o]; else if(r.col==='certs') data.certs = [o]; else if(r.col==='incidents') data.incidents = o.items||[]; else if(r.col==='settings') data.settings = o;
   recSave(list.filter(x=>x.rid!==rid)); cloudMergeSnapshot(data, 'Replaced when restoring from Recovery'); cloudRenderRecovery(); cloudSchedule(); showToast('Restored','ok');
 }
-function recDownload(rid){ const r = recLoad().find(x=>x.rid===rid); if(r) cloudDownloadJson({app:'JMR LiftPlan Pro', kind:'recovered-'+r.col, reason:r.reason, item:JSON.parse(r.json)}, 'jmr-liftplan-recovered-'+(r.id||r.rid)+'.json'); }
+function recDownload(rid){ const r = recLoad().find(x=>x.rid===rid); if(r) cloudDownloadJson({app:'JMR LiftPro', kind:'recovered-'+r.col, reason:r.reason, item:JSON.parse(r.json)}, 'jmr-liftplan-recovered-'+(r.id||r.rid)+'.json'); }
 async function recDismiss(rid){ if(!(await customConfirm('Remove this kept copy from Recovery on this phone?','Remove copy'))) return; recSave(recLoad().filter(x=>x.rid!==rid)); cloudRenderRecovery(); }
 
 /* ---------- UI ---------- */
