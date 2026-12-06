@@ -379,6 +379,19 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
   .view{padding:14px;}
   .panel{padding:14px;}
 }
+/* v3.0 cloud sync */
+.cloud-chip{display:none;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--border);color:var(--muted);border-radius:16px;padding:4px 10px 4px 8px;font-family:var(--mono);font-size:11px;cursor:pointer;}
+.cloud-chip.in{color:var(--text);border-color:var(--accent);}
+.cloud-av{width:20px;height:20px;border-radius:50%;background:var(--accent);color:#0a0a0b;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;}
+.cloud-hint{font-size:12px;color:var(--muted);line-height:1.45;}
+.cloud-bk{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px;}
+.cloud-sum{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 10px;}
+.cloud-sum th,.cloud-sum td{padding:6px 4px;border-bottom:1px solid var(--border);text-align:center;}
+.cloud-sum td:first-child,.cloud-sum th:first-child{text-align:left;}
+.cloud-notes{margin:0;padding-left:18px;font-size:12.5px;line-height:1.5;}
+.cloud-gbtn{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;border-radius:4px;padding:10px 16px;font-weight:600;font-size:14px;cursor:pointer;}
+.cloud-gbtn svg{flex-shrink:0;}
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 </style>
 </head>
 <body>
@@ -464,7 +477,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v2.9</div>
+          <div class="brand-sub">Pro • v3.0</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -505,7 +518,10 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
         </button>
         <div class="topbar-title" id="viewTitle">Dashboard</div>
       </div>
-      <div class="topbar-meta">PLAN <span class="plan-id" id="topbarPlanId">—</span> <span id="autoSaveStatus" style="margin-left:10px;font-size:11px;"></span></div>
+      <div class="topbar-right">
+        <div class="topbar-meta">PLAN <span class="plan-id" id="topbarPlanId">—</span> <span id="autoSaveStatus" style="margin-left:10px;font-size:11px;"></span></div>
+        <button class="cloud-chip no-print" id="cloudChip" onclick="cloudChipClick()" aria-label="Cloud account"></button>
+      </div>
     </div>
 
     <div id="certBanner" class="cert-banner no-print" style="display:none;" role="alert"></div>
@@ -1117,8 +1133,44 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
           <button class="btn secondary" onclick="logout()">Sign Out</button>
         </div>
         <div class="up-status" id="accStatus" style="display:none;"></div>
-        <div class="status-line info" style="margin-top:16px;font-size:12px;">
+        <div class="status-line info" id="privacyLocal" style="margin-top:16px;font-size:12px;">
           Privacy: your name, email and lift plans are stored only in this phone's browser (local storage). Nothing is uploaded. Clearing browser data or changing phone removes them — export a PDF to keep a copy. Pro is bought and restored through Google Play in the Android app; Google Play remembers your subscription, so "Restore purchase" brings Pro back on a new phone (your lift plans do not move).
+        </div>
+        <div class="status-line info" id="privacyCloud" style="margin-top:16px;font-size:12px;display:none;">
+          Privacy: your data is stored on this phone first. Only if you sign in with Google (optional) is a private copy kept in your own cloud space (Google Firebase) — no one else can read it. Without sign-in nothing is uploaded.
+        </div>
+      </div>
+
+      <div class="panel" id="cloudPanel" style="display:none;">
+        <div class="panel-title">Cloud backup &amp; sync <span style="font-size:10px;color:var(--muted);letter-spacing:.5px;">OPTIONAL</span></div>
+        <div id="cloudSignedOut">
+          <p class="cloud-hint" style="margin-top:0;">The app works fully offline without signing in. Sign in with Google to back up your lift plans, RAMS, risk assessments, sign-offs and Certificate Register, and to use them on another phone.</p>
+          <button class="cloud-gbtn" id="cloudSignInBtn" onclick="cloudSignIn()"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.9l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>
+          <p class="cloud-hint">On first sign-in everything on this phone is merged into your cloud — nothing is deleted. You can sign out at any time; your data stays on the phone.</p>
+        </div>
+        <div id="cloudSignedIn" style="display:none;">
+          <div class="readout-list" style="margin-bottom:12px;">
+            <div class="row"><span>Google account</span><span id="cloudEmail">—</span></div>
+            <div class="row"><span>Name</span><span id="cloudName">—</span></div>
+            <div class="row"><span>Last sync</span><span id="cloudLast">—</span></div>
+            <div class="row"><span>This device</span><span id="cloudDevice" style="font-family:var(--mono);font-size:11px;">—</span></div>
+          </div>
+          <div class="btn-row" style="flex-wrap:wrap;">
+            <button class="btn" onclick="cloudSyncNow(true)">⟳ Sync now</button>
+            <button class="btn secondary" id="cloudBackupBtn" onclick="cloudBackupNow()">☁ Backup now</button>
+            <button class="btn secondary" onclick="cloudListBackups()">Restore from cloud…</button>
+            <button class="btn secondary" onclick="cloudShowSummary(cloud.lastSummary)">Last sync summary</button>
+            <button class="btn secondary" onclick="cloudSignOut()">Sign out of Google</button>
+          </div>
+          <div id="cloudBackupList" style="margin-top:10px;"></div>
+        </div>
+        <div class="status-line bad" id="cloudErr" style="display:none;margin-top:10px;font-size:12px;"></div>
+        <div class="status-line info" id="cloudFilesNote" style="margin-top:12px;font-size:12px;"></div>
+        <div class="btn-row" style="margin-top:10px;"><button class="btn secondary small" onclick="cloudDownloadFullJson()">⬇ Download full JSON (this phone)</button></div>
+        <div id="cloudRecoveryWrap" style="display:none;margin-top:14px;">
+          <div class="panel-title" style="font-size:12px;">Recovery — kept copies</div>
+          <p class="cloud-hint" style="margin-top:0;">Older versions from sync conflicts and items deleted on another device are kept here. Restore puts a copy back.</p>
+          <div id="cloudRecovery"></div>
         </div>
       </div>
     </div>
@@ -1149,6 +1201,14 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
       <button class="btn secondary" id="confirmCancelBtn">Cancel</button>
       <button class="btn" id="confirmOkBtn">OK</button>
     </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="cloudSummaryModal" style="display:none;z-index:1150;">
+  <div class="modal-box" style="max-width:460px;">
+    <h3 id="cloudSummaryTitle" style="margin-top:0;">Cloud sync summary</h3>
+    <div id="cloudSummaryBody" style="font-size:13.5px;line-height:1.5;"></div>
+    <div class="btn-row" style="margin-top:16px;justify-content:flex-end;"><button class="btn" onclick="cloudCloseSummary()">OK</button></div>
   </div>
 </div>
 
@@ -1251,6 +1311,7 @@ function loadUser(){
 }
 function saveUser(){
   if(currentUser) localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(currentUser));
+  if(typeof cloudSchedule==='function') cloudSchedule();
 }
 function loadAllPlans(){
   try{
@@ -1260,6 +1321,7 @@ function loadAllPlans(){
 }
 function saveAllPlans(list){
   localStorage.setItem(STORAGE_KEY_PLANS, JSON.stringify(list));
+  if(typeof cloudSchedule==='function') cloudSchedule();
 }
 function loadIncidents(){
   try{
@@ -1269,6 +1331,7 @@ function loadIncidents(){
 }
 function saveIncidents(){
   localStorage.setItem(STORAGE_KEY_INCIDENTS, JSON.stringify(incidents));
+  if(typeof cloudSchedule==='function') cloudSchedule();
 }
 
 /* ===================== AUTH & SUBSCRIPTION ===================== */
@@ -3348,7 +3411,7 @@ function attDb(){
     r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error);
   });
 }
-async function attTx(mode, fn){ const db = await attDb(); return new Promise((res,rej)=>{ const tx = db.transaction(ATT_STORE, mode); const out = fn(tx.objectStore(ATT_STORE)); tx.oncomplete = ()=>res(out && out.result!==undefined ? out.result : out); tx.onerror = ()=>rej(tx.error); }); }
+async function attTx(mode, fn){ const db = await attDb(); return new Promise((res,rej)=>{ const tx = db.transaction(ATT_STORE, mode); const out = fn(tx.objectStore(ATT_STORE)); tx.oncomplete = ()=>{ res(out && out.result!==undefined ? out.result : out); if(mode==='readwrite' && typeof cloudSchedule==='function') cloudSchedule(); }; tx.onerror = ()=>rej(tx.error); }); }
 async function attList(planId){ if(!planId) return []; try{ const db = await attDb(); return await new Promise((res,rej)=>{ const q = db.transaction(ATT_STORE).objectStore(ATT_STORE).index('planId').getAll(planId); q.onsuccess=()=>res((q.result||[]).sort((a,b)=>a.addedAt.localeCompare(b.addedAt))); q.onerror=()=>rej(q.error); }); }catch(e){ return []; } }
 async function attDeleteForPlan(planId){ const files = await attList(planId); for(const f of files) await attTx('readwrite', s=>s.delete(f.id)); }
 function ensurePlanId(){
@@ -3447,7 +3510,7 @@ var certEd = null;           // item being edited (working copy) or null
 function certAllowed(){ return !PRO_GATES.certRegister || isPro(); }
 function certTypeLabel(t){ const x = CERT_TYPES.find(a=>a[0]===t); return x ? x[1] : 'Other'; }
 function certLoad(){ try{ const v = JSON.parse(localStorage.getItem(CERT_KEY)||'[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; } }
-function certSave(list){ localStorage.setItem(CERT_KEY, JSON.stringify(list)); }
+function certSave(list){ localStorage.setItem(CERT_KEY, JSON.stringify(list)); if(typeof cloudSchedule==='function') cloudSchedule(); }
 function certGet(id){ return certLoad().find(i=>i.id===id) || null; }
 function certToday(){ const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function certParse(s){ const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||'')); return m ? new Date(+m[1], +m[2]-1, +m[3]) : null; }
@@ -5227,7 +5290,9 @@ const i18n = {
   }
 };
 function setLang(code){
+  const _langChanged = localStorage.getItem(STORAGE_KEY_LANG) !== code;
   localStorage.setItem(STORAGE_KEY_LANG, code);
+  if(_langChanged && typeof cloudSchedule==='function') cloudSchedule();
   const ls=document.getElementById('langSelect'); if(ls) ls.value=code;
   document.querySelectorAll('[data-i18n]').forEach(el=>{
     const key = el.dataset.i18n;
@@ -5273,7 +5338,473 @@ function afterAuth(){
   renderDashboard();
   renderCertView(); renderCertBanner(); renderCertPickers();   // in-app expiry alert on app open (Pro)
   showToast('Welcome, ' + (currentUser?.name || 'User'), 'ok');
+  try{ cloudInit(); }catch(e){}
 }
+
+/* ===================== v3.0 CLOUD SYNC & BACKUP (optional Google sign-in) =====================
+   Local-first: everything keeps working offline and without any login, exactly as v2.9.
+   Cloud is OFF until FIREBASE_CONFIG below is filled in. With no config the cloud UI stays hidden.
+   Data path: Firestore users/{uid}/{plans|certs|incidents|settings|files|backups}/{docId}.
+   Each synced doc = {json, updatedAt (ms), deviceId, deleted, v, at (server time)}.
+   Conflicts: last-write-wins per document (updatedAt, then deviceId). The losing copy is never
+   thrown away: it goes to Recovery on this phone. Deletes are tombstones (deleted:true) that keep
+   the last content in the cloud; nothing is ever hard-deleted from the cloud by the app.
+   Entitlement (Free/Pro, jmr_lp_ent_v1) is NOT synced — Pro gating is unchanged.
+   Photos / certificate files: on the free Spark plan only their details (name, size, date) sync.
+   The file bytes need Firebase Storage (Blaze plan) — behind CLOUD_FLAGS.storage. */
+const FIREBASE_CONFIG = null;   // ← paste the Firebase web config object here, e.g. {apiKey:'…', authDomain:'…', projectId:'…', storageBucket:'…', appId:'…'}
+const CLOUD_FLAGS = { storage: false };   // true only after the project is on the Blaze plan and storage.rules are deployed
+const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
+const CLOUD_COLS = ['plans','certs','incidents','settings','files'];
+const CLOUD_MAX_JSON = 900000;           // must match firestore.rules
+const CLOUD_SYNC_KEY = 'jmr_lp_sync_v1', CLOUD_RECOVERY_KEY = 'jmr_lp_recovery_v1', CLOUD_PRERESTORE_KEY = 'jmr_lp_prerestore_v1';
+const cloud = { cfg:null, emu:null, flags:Object.assign({}, CLOUD_FLAGS), sdk:null, app:null, auth:null, db:null, st:null,
+  user:null, busy:false, pending:false, timer:null, applying:false, lastSummary:null, lastError:'', ready:false };
+
+function cloudResolveConfig(){
+  // Test/emulator override: honoured ONLY on localhost so it can never affect the live site.
+  const t = window.__JMR_FIREBASE_TEST__;
+  if(t && t.config && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
+    cloud.emu = t.emulator || null; if(t.flags) Object.assign(cloud.flags, t.flags); return t.config;
+  }
+  return FIREBASE_CONFIG;
+}
+function cloudEnabled(){ return !!cloud.cfg; }
+
+/* ---------- small helpers ---------- */
+function cloudHash(s){ let h1 = 0x811c9dc5, h2 = 0x01000193 ^ s.length; for(let i=0;i<s.length;i++){ const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619); h2 = Math.imul(h2 ^ c, 2246822519) ^ (h2>>>13); } return (h1>>>0).toString(36)+'.'+(h2>>>0).toString(36)+'.'+s.length; }
+function cloudDocId(id){ id = String(id==null?'':id); return /^[A-Za-z0-9_.:-]{1,128}$/.test(id) && id!=='.' && id!=='..' && !/^__.*__$/.test(id) ? id : 'h_'+cloudHash(id).replace(/\./g,'_'); }
+function cloudEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function cloudFmt(ms){ if(!ms) return 'never'; const d = new Date(ms); return d.toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); }
+function cloudTimeout(p, ms, what){ return Promise.race([p, new Promise((_,rej)=>setTimeout(()=>rej(new Error((what||'Cloud')+' timed out — check the connection')), ms))]); }
+function cloudState(){ let s; try{ s = JSON.parse(localStorage.getItem(CLOUD_SYNC_KEY)||'null'); }catch(e){ s = null; }
+  if(!s || typeof s!=='object') s = {}; if(!s.deviceId) s.deviceId = 'd_'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); if(!s.users) s.users = {}; return s; }
+function cloudSaveState(s){ try{ localStorage.setItem(CLOUD_SYNC_KEY, JSON.stringify(s)); }catch(e){} }
+function cloudDeviceId(){ const s = cloudState(); cloudSaveState(s); return s.deviceId; }
+function cloudTs(v){ if(typeof v==='number') return v; const t = Date.parse(v||''); return isNaN(t) ? 0 : t; }
+function cloudDownloadJson(obj, name){ try{ const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'})); a.download = name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1000); }catch(e){} }
+
+/* ---------- Recovery store (losing / deleted copies are kept here, never silently dropped) ---------- */
+function recLoad(){ try{ const v = JSON.parse(localStorage.getItem(CLOUD_RECOVERY_KEY)||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function recSave(list){
+  try{ localStorage.setItem(CLOUD_RECOVERY_KEY, JSON.stringify(list)); return true; }
+  catch(e){ // phone storage full: hand the copies to the user as a file instead of losing them
+    cloudDownloadJson({app:'JMR LiftPlan Pro', kind:'recovery', exportedAt:new Date().toISOString(), items:list}, 'jmr-liftplan-recovery-'+Date.now()+'.json');
+    try{ localStorage.setItem(CLOUD_RECOVERY_KEY, JSON.stringify(list.slice(-5))); }catch(e2){} return false; }
+}
+function recAdd(col, json, reason){
+  if(!json) return; const list = recLoad(); let o = null; try{ o = JSON.parse(json); }catch(e){}
+  if(list.some(r=>r.col===col && r.json===json)) return;   // already kept
+  list.push({rid:'r_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), col, id:o&&o.id||'', label:cloudLabel(col,o), reason, at:Date.now(), json});
+  while(list.length > 60) list.shift();
+  recSave(list);
+}
+function cloudLabel(col, o){ if(!o) return col; if(col==='plans') return (o.planNo||o.id||'Plan')+(o.liftDesc||o.loadDesc?' — '+(o.liftDesc||o.loadDesc):'');
+  if(col==='certs') return 'Cert '+(o.tag||o.id||''); if(col==='incidents') return 'Incident library ('+((o.items||[]).length)+')'; if(col==='settings') return 'Settings'; if(col==='files') return 'File '+(o.name||''); return col; }
+
+/* ---------- local data <-> sync items ---------- */
+function cloudLocalItems(){
+  const out = {plans:{}, certs:{}, incidents:{}, settings:{}, files:{}};
+  for(const p of loadAllPlans()) if(p && p.id) out.plans[cloudDocId(p.id)] = {json:JSON.stringify(p), t:cloudTs(p.updatedAt)};
+  for(const c of certLoad()) if(c && c.id) out.certs[cloudDocId(c.id)] = {json:JSON.stringify(c), t:cloudTs(c.updatedAt)};
+  let inc = []; try{ inc = JSON.parse(localStorage.getItem(STORAGE_KEY_INCIDENTS)||'[]'); }catch(e){}
+  if(Array.isArray(inc) && inc.length) out.incidents.library = {json:JSON.stringify({id:'library', items:inc}), t:0, union:true};
+  const st = {id:'app', lang:localStorage.getItem(STORAGE_KEY_LANG)||'', profile: currentUser ? {name:currentUser.name||'', email:currentUser.email||''} : null};
+  if(st.lang || st.profile) out.settings.app = {json:JSON.stringify(st), t:0};
+  return out;
+}
+async function cloudLocalFiles(){
+  const out = {};
+  try{ const db = await attDb(); const all = await new Promise((res,rej)=>{ const q = db.transaction(ATT_STORE).objectStore(ATT_STORE).getAll(); q.onsuccess=()=>res(q.result||[]); q.onerror=()=>rej(q.error); });
+    for(const r of all){ if(!r || !r.id) continue; const size = r.blob ? r.blob.size : (r.data ? r.data.length : 0);
+      const m = {id:r.id, planId:r.planId||'', certItem:r.certItem||'', name:r.name||'', type:r.type||'', size, addedAt:r.addedAt||''};
+      out[cloudDocId(r.id)] = {json:JSON.stringify(m), t:cloudTs(r.addedAt), rec:r}; }
+  }catch(e){}
+  return out;
+}
+function cloudApplyLocal(changes){
+  // changes: {col: [{docId, json|null}]}; json null = remove locally (copy already put in Recovery)
+  cloud.applying = true;
+  try{
+    if(changes.plans && changes.plans.length){
+      let list = loadAllPlans();
+      const prevOpen = (typeof plan!=='undefined' && plan && plan.id) ? (list.filter(p=>p.id===plan.id).map(p=>JSON.stringify(p))[0]||'') : '';
+      for(const ch of changes.plans){ const k = list.findIndex(p=>cloudDocId(p.id)===ch.docId);
+        if(ch.json==null){ if(k>=0) list.splice(k,1); continue; }
+        const o = JSON.parse(ch.json); if(k>=0) list[k] = o; else list.push(o);
+      }
+      // the plan open on screen: keep any unsaved edits in Recovery, then show the synced version
+      if(typeof plan!=='undefined' && plan && plan.id){
+        const ch = changes.plans.filter(c=>c.docId===cloudDocId(plan.id)).pop();
+        if(ch){
+          if(autoSaveTimer){ clearTimeout(autoSaveTimer); autoSaveTimer = null; try{ sync(); }catch(e){} }
+          const mine = JSON.stringify(plan);
+          if(mine !== ch.json && mine !== (prevOpen||'')) recAdd('plans', mine, 'Open plan replaced by sync');
+          try{ plan = ch.json==null ? blankPlan() : JSON.parse(ch.json); if(!plan.equipment) plan.equipment=[]; loadFormFromPlan(); }catch(e){}
+        }
+      }
+      saveAllPlans(list);
+    }
+    if(changes.certs && changes.certs.length){
+      let list = certLoad();
+      for(const ch of changes.certs){ const k = list.findIndex(c=>cloudDocId(c.id)===ch.docId);
+        if(ch.json==null){ if(k>=0) list.splice(k,1); continue; }
+        const o = JSON.parse(ch.json); if(k>=0) list[k] = o; else list.push(o); }
+      certSave(list);
+    }
+    if(changes.incidents && changes.incidents.length){
+      for(const ch of changes.incidents){ if(ch.json==null) continue; const o = JSON.parse(ch.json); incidents = Array.isArray(o.items)?o.items:[]; saveIncidents(); }
+    }
+    if(changes.settings && changes.settings.length){
+      for(const ch of changes.settings){ if(ch.json==null) continue; const o = JSON.parse(ch.json);
+        if(o.lang && o.lang!==localStorage.getItem(STORAGE_KEY_LANG)){ try{ setLang(o.lang); }catch(e){ localStorage.setItem(STORAGE_KEY_LANG, o.lang); } }
+        if(o.profile && currentUser && (o.profile.name||o.profile.email)){ currentUser.name = o.profile.name||currentUser.name; currentUser.email = o.profile.email||currentUser.email; saveUser(); }
+      }
+    }
+  } finally { cloud.applying = false; }
+  try{ updateUserUI(); }catch(e){} try{ renderDashboard(); }catch(e){} try{ renderCertView(); renderCertBanner(); renderCertPickers(); }catch(e){} try{ renderIncRows(); }catch(e){}
+}
+function cloudUnionIncidents(aJson, bJson){
+  const a = (JSON.parse(aJson).items||[]), b = (JSON.parse(bJson).items||[]); const seen = new Set(), out = [];
+  for(const it of a.concat(b)){ const k = JSON.stringify(it); if(!seen.has(k)){ seen.add(k); out.push(it); } }
+  return JSON.stringify({id:'library', items:out});
+}
+
+/* ---------- the sync engine (pure decision step is testable on its own) ---------- */
+/* plan = cloudDecide(local, remote, state, deviceId, now)
+   local:{docId:{json,t,union?}}  remote:{docId:{json,updatedAt,deviceId,deleted}}  state:{docId:{h,u}} */
+function cloudDecide(local, remote, state, deviceId, now){
+  const ops = [];
+  const ids = new Set([].concat(Object.keys(local), Object.keys(remote), Object.keys(state)));
+  for(const d of ids){
+    const l = local[d], r = remote[d], s = state[d];
+    const lh = l ? cloudHash(l.json) : '-';
+    const localChanged = s ? lh !== s.h : !!l;
+    const remoteChanged = r ? (!s || r.updatedAt !== s.u) : false;
+    const rLive = r && !r.deleted;
+    if(!l && !r){ if(s) ops.push({d, op:'forget'}); continue; }
+    if(!r){ if(l) ops.push({d, op:'up', json:l.json}); else ops.push({d, op:'forget'}); continue; }  // never in cloud yet
+    if(l && rLive && r.json === l.json){ ops.push({d, op:'same'}); continue; }
+    if(!localChanged && !remoteChanged){ ops.push({d, op:'none'}); continue; }
+    if(localChanged && !remoteChanged){
+      if(l) ops.push({d, op: r.deleted ? 'resurrect' : 'up', json:l.json});
+      else if(rLive) ops.push({d, op:'tomb'});                       // deleted on this phone → tombstone (cloud keeps last content)
+      else ops.push({d, op:'none'});
+      continue;
+    }
+    if(!localChanged && remoteChanged){
+      if(rLive) ops.push({d, op:'down'});
+      else if(l) ops.push({d, op:'gone', json:l.json});              // deleted on another device → local copy to Recovery
+      else ops.push({d, op:'none'});
+      continue;
+    }
+    // both sides changed (or first sign-in with different content)
+    if(!l && rLive){ ops.push({d, op:'down', note:'edit beats delete'}); continue; }          // never silently delete
+    if(l && !rLive){ ops.push({d, op:'resurrect', json:l.json}); continue; }
+    if(l.union){ ops.push({d, op:'merge', json:cloudUnionIncidents(l.json, r.json)}); continue; }
+    const lt = l.t || now, rt = r.updatedAt || 0;
+    const localWins = lt > rt || (lt === rt && String(deviceId) > String(r.deviceId||''));
+    ops.push(localWins ? {d, op:'conflict-up', json:l.json, loser:r.json} : {d, op:'conflict-down', loser:l.json});
+  }
+  return ops;
+}
+
+async function cloudLoadSdk(){
+  if(cloud.sdk) return cloud.sdk;
+  const [a, au, fs] = await Promise.all([import(FIREBASE_SDK+'firebase-app.js'), import(FIREBASE_SDK+'firebase-auth.js'), import(FIREBASE_SDK+'firebase-firestore.js')]);
+  let stg = null; if(cloud.flags.storage){ try{ stg = await import(FIREBASE_SDK+'firebase-storage.js'); }catch(e){} }
+  cloud.sdk = {a, au, fs, stg}; return cloud.sdk;
+}
+async function cloudInit(){
+  cloud.cfg = cloudResolveConfig();
+  cloudRenderUI();
+  if(!cloud.cfg || cloud.ready) return;
+  cloud.ready = true;
+  try{
+    const {a, au, fs, stg} = await cloudTimeout(cloudLoadSdk(), 20000, 'Loading sign-in');
+    cloud.app = a.initializeApp(cloud.cfg, 'jmr-liftplan');
+    cloud.auth = au.getAuth(cloud.app);
+    cloud.db = fs.getFirestore(cloud.app);
+    if(stg && cloud.flags.storage) cloud.st = stg.getStorage(cloud.app);
+    if(cloud.emu){
+      if(cloud.emu.auth) au.connectAuthEmulator(cloud.auth, cloud.emu.auth, {disableWarnings:true});
+      if(cloud.emu.firestore) fs.connectFirestoreEmulator(cloud.db, cloud.emu.firestore[0], cloud.emu.firestore[1]);
+      if(cloud.st && cloud.emu.storage) stg.connectStorageEmulator(cloud.st, cloud.emu.storage[0], cloud.emu.storage[1]);
+    }
+    au.getRedirectResult(cloud.auth).catch(e=>{ cloud.lastError = cloudErrText(e); cloudRenderUI(); });
+    au.onAuthStateChanged(cloud.auth, u=>{ cloud.user = u || null; cloudRenderUI(); if(u) cloudSyncNow(false); });
+  }catch(e){ cloud.ready = false; cloud.lastError = navigator.onLine===false ? 'Offline — sign-in is available when you are back online. The app works fully offline.' : cloudErrText(e); cloudRenderUI(); }
+}
+function cloudErrText(e){ const c = e && e.code || ''; if(c==='auth/popup-closed-by-user' || c==='auth/cancelled-popup-request') return 'Sign-in cancelled.';
+  if(c==='auth/unauthorized-domain') return 'This web address is not yet allowed for Google sign-in (Firebase → Authentication → Authorized domains).';
+  if(c==='permission-denied') return 'Cloud refused the request (security rules).'; if(c==='unavailable' || navigator.onLine===false) return 'Offline — will sync when back online.';
+  return (e && e.message ? String(e.message) : 'Cloud error').replace(/^Firebase:\s*/,'').slice(0,200); }
+function cloudInTwa(){ return /^android-app:\/\//.test(document.referrer||'') || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+
+async function cloudSignIn(){
+  if(!cloudEnabled()) return;
+  if(navigator.onLine===false){ showToast('You are offline. Sign-in needs a connection — the app keeps working offline.','warn'); return; }
+  if(!cloud.auth) await cloudInit();
+  if(!cloud.auth) { showToast(cloud.lastError||'Sign-in unavailable','bad'); return; }
+  const {au} = cloud.sdk; const prov = new au.GoogleAuthProvider(); prov.setCustomParameters({prompt:'select_account'});
+  cloud.lastError = ''; cloudRenderUI();
+  try{
+    if(cloud.emu && window.__JMR_FIREBASE_TEST__ && window.__JMR_FIREBASE_TEST__.idToken){   // emulator-only test sign-in
+      await au.signInWithCredential(cloud.auth, au.GoogleAuthProvider.credential(window.__JMR_FIREBASE_TEST__.idToken)); return; }
+    if(cloudInTwa()) { await au.signInWithRedirect(cloud.auth, prov); return; }
+    await au.signInWithPopup(cloud.auth, prov);
+  }catch(e){
+    if(['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/web-storage-unsupported'].includes(e.code)){
+      try{ await au.signInWithRedirect(cloud.auth, prov); return; }catch(e2){ e = e2; } }
+    cloud.lastError = cloudErrText(e); cloudRenderUI(); showToast(cloud.lastError, 'bad');
+  }
+}
+async function cloudSignOut(){
+  if(!cloud.auth || !cloud.user) return;
+  if(!(await customConfirm('Sign out of Google on this phone? Your lift plans, RAMS, risk assessments and register stay on this phone and in your cloud copy. Sync stops until you sign in again.','Sign out of Google'))) return;
+  try{ await cloud.sdk.au.signOut(cloud.auth); showToast('Signed out — data kept on this phone','ok'); }catch(e){ showToast(cloudErrText(e),'bad'); }
+}
+
+/* auto-sync after local saves (debounced; never while applying cloud changes) */
+function cloudSchedule(){
+  if(!cloudEnabled() || cloud.applying || !cloud.user) return;
+  if(cloud.timer) clearTimeout(cloud.timer);
+  cloud.timer = setTimeout(()=>{ cloud.timer = null; cloudSyncNow(false); }, 4000);
+}
+
+async function cloudFetchCol(uid, col){
+  const {fs} = cloud.sdk; const snap = await fs.getDocs(fs.collection(cloud.db, 'users', uid, col)); const out = {};
+  snap.forEach(ds=>{ const v = ds.data(); out[ds.id] = {json:v.json||'', updatedAt:v.updatedAt||0, deviceId:v.deviceId||'', deleted:!!v.deleted}; });
+  return out;
+}
+async function cloudCommit(writes){
+  const {fs} = cloud.sdk; let batch = fs.writeBatch(cloud.db), n = 0, bytes = 0;
+  for(const w of writes){
+    const sz = (w.data.json||'').length + 300;
+    if(n >= 400 || bytes + sz > 4000000){ await cloudTimeout(batch.commit(), 60000, 'Upload'); batch = fs.writeBatch(cloud.db); n = 0; bytes = 0; }
+    batch.set(w.ref, w.data); n++; bytes += sz;
+  }
+  if(n) await cloudTimeout(batch.commit(), 60000, 'Upload');
+}
+
+async function cloudSyncNow(manual){
+  if(!cloudEnabled() || !cloud.user){ if(manual) cloudSignIn(); return null; }
+  if(navigator.onLine===false){ cloud.lastError = 'Offline — will sync when back online.'; cloudRenderUI(); if(manual) showToast(cloud.lastError,'warn'); return null; }
+  if(cloud.busy){ cloud.pending = true; return null; }
+  cloud.busy = true; cloud.lastError = ''; cloudRenderUI();
+  const uid = cloud.user.uid, {fs} = cloud.sdk;
+  const S = cloudState(), deviceId = S.deviceId;
+  const others = Object.keys(S.users).filter(u=>u!==uid && S.users[u] && S.users[u].lastSync);
+  const U = S.users[uid] || {lastSync:0, docs:{}};
+  const first = !U.lastSync;
+  if(first && others.length && manual!=='confirmed'){
+    const ok = await customConfirm('This phone was last synced with a different Google account. Merge the data on this phone into '+(cloud.user.email||'this account')+'? Nothing is deleted.','Different account');
+    if(!ok){ cloud.busy = false; cloudRenderUI(); return null; }
+  }
+  const sum = {first, at:Date.now(), email:cloud.user.email||'', cols:{}, recovered:0, skipped:[], filesRemoteOnly:0, filesLocal:0, storage:!!(cloud.flags.storage && cloud.st), error:''};
+  try{
+    const local = cloudLocalItems(); local.files = await cloudLocalFiles();
+    const remote = {}; for(const c of CLOUD_COLS) remote[c] = await cloudTimeout(cloudFetchCol(uid, c), 30000, 'Sync');
+    const now = Date.now(), writes = [], changes = {}, newDocs = Object.assign({}, U.docs||{});
+    for(const col of CLOUD_COLS){
+      const st = {}; for(const k in newDocs){ if(k.startsWith(col+'/')) st[k.slice(col.length+1)] = newDocs[k]; }
+      const ops = cloudDecide(local[col], remote[col], st, deviceId, now);
+      const c = sum.cols[col] = {up:0, down:0, conflicts:0, deletedElsewhere:0, deletedHere:0, revived:0};
+      changes[col] = [];
+      for(const o of ops){
+        const key = col+'/'+o.d, r = remote[col][o.d];
+        const put = (json, deleted)=>{
+          if(json.length > CLOUD_MAX_JSON){ sum.skipped.push(cloudLabel(col, (()=>{try{return JSON.parse(json);}catch(e){return null;}})())); return false; }
+          const u = Math.max(now, (r ? r.updatedAt : 0) + 1);
+          writes.push({ref:fs.doc(cloud.db,'users',uid,col,o.d), data:{json, updatedAt:u, deviceId, deleted:!!deleted, v:1, at:fs.serverTimestamp()}});
+          newDocs[key] = {h: deleted ? '-' : cloudHash(json), u}; return true; };
+        if(col==='files'){   // files: only details sync on Spark; never delete file bytes on this phone
+          if(o.op==='up' || o.op==='resurrect' || o.op==='conflict-up' || o.op==='merge'){ if(put(o.json||local.files[o.d].json, false)) c.up++; }
+          else if(o.op==='tomb'){ if(put(r.json, true)) c.deletedHere++; }
+          else if(r){ newDocs[key] = {h: local.files[o.d] ? cloudHash(local.files[o.d].json) : '-', u:r.updatedAt}; }
+          else if(o.op==='forget') delete newDocs[key];
+          continue;
+        }
+        switch(o.op){
+          case 'same': case 'none': newDocs[key] = {h: local[col][o.d] ? cloudHash(local[col][o.d].json) : '-', u:r.updatedAt}; break;
+          case 'forget': delete newDocs[key]; break;
+          case 'up': if(put(o.json, false)) c.up++; break;
+          case 'resurrect': if(put(o.json, false)){ c.up++; c.revived++; } break;
+          case 'merge': if(put(o.json, false)){ c.up++; changes[col].push({docId:o.d, json:o.json}); } break;
+          case 'tomb': if(put(r.json, true)) c.deletedHere++; break;
+          case 'down': changes[col].push({docId:o.d, json:r.json}); newDocs[key] = {h:cloudHash(r.json), u:r.updatedAt}; c.down++; if(o.note) c.revived++; break;
+          case 'gone': recAdd(col, o.json, 'Deleted on another device'); sum.recovered++; changes[col].push({docId:o.d, json:null}); newDocs[key] = {h:'-', u:r.updatedAt}; c.deletedElsewhere++; break;
+          case 'conflict-up': recAdd(col, o.loser, 'Older cloud copy (conflict)'); sum.recovered++; if(put(o.json, false)){ c.up++; c.conflicts++; } break;
+          case 'conflict-down': recAdd(col, o.loser, 'Older copy from this phone (conflict)'); sum.recovered++; changes[col].push({docId:o.d, json:r.json}); newDocs[key] = {h:cloudHash(r.json), u:r.updatedAt}; c.down++; c.conflicts++; break;
+        }
+      }
+    }
+    await cloudCommit(writes);
+    if(cloud.flags.storage && cloud.st) await cloudStorageSync(uid, local.files, remote.files, sum);
+    cloudApplyLocal(changes);
+    // re-hash what is on the phone now, so applied downloads are not uploaded back
+    const after = cloudLocalItems();
+    for(const col of ['plans','certs','incidents','settings']) for(const ch of changes[col]){ const k = col+'/'+ch.docId; if(ch.json!=null && after[col][ch.docId] && newDocs[k]) newDocs[k].h = cloudHash(after[col][ch.docId].json); }
+    sum.filesLocal = Object.keys(local.files).length;
+    sum.filesRemoteOnly = Object.keys(remote.files).filter(d=>!remote.files[d].deleted && !local.files[d]).length;
+    const S2 = cloudState(); S2.users[uid] = {lastSync:Date.now(), email:cloud.user.email||'', docs:newDocs}; cloudSaveState(S2);
+  }catch(e){ sum.error = cloudErrText(e); cloud.lastError = sum.error; }
+  cloud.busy = false; cloud.lastSummary = sum; cloudRenderUI();
+  const changed = Object.values(sum.cols).some(c=>c.down||c.conflicts||c.deletedElsewhere||c.revived);
+  if(manual || first || changed || sum.error && manual) cloudShowSummary(sum);
+  if(cloud.pending){ cloud.pending = false; cloudSchedule(); }
+  return sum;
+}
+
+/* Storage (Blaze only, behind CLOUD_FLAGS.storage): upload file bytes once, download ones missing here */
+async function cloudStorageSync(uid, localFiles, remoteFiles, sum){
+  const {stg} = cloud.sdk; sum.storageUp = 0; sum.storageDown = 0;
+  for(const d in localFiles){ const r = localFiles[d].rec; const blob = r.blob || (r.data ? await (await fetch(r.data)).blob() : null); if(!blob) continue;
+    const ref = stg.ref(cloud.st, 'users/'+uid+'/files/'+d);
+    try{ await stg.getMetadata(ref); }catch(e){ if(e.code==='storage/object-not-found'){ await stg.uploadBytes(ref, blob, {contentType: blob.type || (r.type==='pdf'?'application/pdf':'image/jpeg')}); sum.storageUp++; } } }
+  for(const d in remoteFiles){ const rf = remoteFiles[d]; if(rf.deleted || localFiles[d]) continue;
+    try{ const m = JSON.parse(rf.json); const blob = await stg.getBlob(stg.ref(cloud.st, 'users/'+uid+'/files/'+d));
+      const rec = {id:m.id, planId:m.planId, name:m.name, addedAt:m.addedAt, type:m.type}; if(m.certItem) rec.certItem = m.certItem;
+      if(m.type==='pdf' || blob.type==='application/pdf') rec.blob = blob; else rec.data = await certBlobToDataUrl(blob);
+      await attTx('readwrite', s=>s.put(rec)); sum.storageDown++; }catch(e){} }
+}
+
+/* ---------- Backup now / Restore from cloud (create-only snapshots, chunked) ---------- */
+async function cloudSnapshot(){
+  let inc = []; try{ inc = JSON.parse(localStorage.getItem(STORAGE_KEY_INCIDENTS)||'[]'); }catch(e){}
+  const files = await cloudLocalFiles();
+  return {app:'JMR LiftPlan Pro', kind:'full-backup', version:3, exportedAt:new Date().toISOString(), deviceId:cloudDeviceId(),
+    plans:loadAllPlans(), certs:certLoad(), incidents:inc, settings:{lang:localStorage.getItem(STORAGE_KEY_LANG)||'', profile: currentUser?{name:currentUser.name||'',email:currentUser.email||''}:null},
+    fileDetails:Object.values(files).map(f=>JSON.parse(f.json)), note:'Photo and certificate file bytes are not in this backup (Spark plan). They stay on the phone they were added on.'};
+}
+async function cloudBackupNow(){
+  if(!cloud.user){ cloudSignIn(); return; }
+  if(navigator.onLine===false){ showToast('Offline — backup needs a connection.','warn'); return; }
+  const {fs} = cloud.sdk, uid = cloud.user.uid;
+  const btn = document.getElementById('cloudBackupBtn'); if(btn) btn.disabled = true;
+  try{
+    const snap = await cloudSnapshot(); const s = JSON.stringify(snap); const CH = 800000; const n = Math.max(1, Math.ceil(s.length/CH));
+    if(n > 200) throw new Error('Backup too large for cloud ('+Math.round(s.length/1e6)+' MB). Use the JSON download instead.');
+    const bid = 'b_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const writes = [];
+    for(let i=0;i<n;i++) writes.push({ref:fs.doc(cloud.db,'users',uid,'backups',bid,'chunks',String(i)), data:{i, data:s.slice(i*CH,(i+1)*CH)}});
+    writes.push({ref:fs.doc(cloud.db,'users',uid,'backups',bid), data:{createdAt:Date.now(), deviceId:snap.deviceId, chunks:n, bytes:s.length,
+      label:snap.plans.length+' plans · '+snap.certs.length+' register items', v:1, at:fs.serverTimestamp()}});
+    await cloudCommit(writes);
+    showToast('Cloud backup saved: '+snap.plans.length+' plans, '+snap.certs.length+' register items','ok');
+    cloudListBackups();
+  }catch(e){ showToast(cloudErrText(e),'bad'); }
+  if(btn) btn.disabled = false;
+}
+async function cloudListBackups(){
+  const box = document.getElementById('cloudBackupList'); if(!box || !cloud.user) return [];
+  box.innerHTML = '<div class="cloud-hint">Loading backups…</div>';
+  try{
+    const {fs} = cloud.sdk; const q = fs.query(fs.collection(cloud.db,'users',cloud.user.uid,'backups'), fs.orderBy('createdAt','desc'), fs.limit(10));
+    const snap = await cloudTimeout(fs.getDocs(q), 30000, 'Loading backups'); const rows = [];
+    snap.forEach(d=>rows.push(Object.assign({id:d.id}, d.data())));
+    box.innerHTML = rows.length ? rows.map(b=>'<div class="cloud-bk"><div><b>'+cloudEsc(cloudFmt(b.createdAt))+'</b><div class="cloud-hint">'+cloudEsc(b.label||'')+' · '+Math.max(1,Math.round((b.bytes||0)/1024))+' KB'+(b.deviceId===cloudDeviceId()?' · this phone':'')+'</div></div><button class="btn secondary small" onclick="cloudRestore(\''+cloudEsc(b.id)+'\')">Restore</button></div>').join('')
+      : '<div class="cloud-hint">No cloud backups yet. Tap “Backup now”.</div>';
+    return rows;
+  }catch(e){ box.innerHTML = '<div class="cloud-hint">'+cloudEsc(cloudErrText(e))+'</div>'; return []; }
+}
+async function cloudRestore(bid){
+  if(!cloud.user) return;
+  const {fs} = cloud.sdk, uid = cloud.user.uid;
+  try{
+    const head = await fs.getDoc(fs.doc(cloud.db,'users',uid,'backups',bid)); if(!head.exists()) throw new Error('Backup not found');
+    const h = head.data();
+    const ok = await customConfirm('Restore the cloud backup from '+cloudFmt(h.createdAt)+' ('+(h.label||'')+')?\n\nItems in the backup replace the same items on this phone. Items that are not in the backup are kept. A copy of everything on this phone is saved first (download + Recovery), so nothing is lost.','Restore from cloud');
+    if(!ok) return null;
+    const snap = await fs.getDocs(fs.collection(cloud.db,'users',uid,'backups',bid,'chunks')); const parts = [];
+    snap.forEach(d=>{ const v = d.data(); parts[v.i] = v.data; });
+    if(parts.length !== h.chunks || parts.some(p=>typeof p!=='string')) throw new Error('Backup is incomplete — nothing was changed.');
+    const data = JSON.parse(parts.join(''));
+    const before = await cloudSnapshot();
+    cloudDownloadJson(before, 'jmr-liftplan-before-restore-'+new Date().toISOString().slice(0,10)+'.json');
+    try{ localStorage.setItem(CLOUD_PRERESTORE_KEY, JSON.stringify(before)); }catch(e){}
+    const res = cloudMergeSnapshot(data, 'Replaced by cloud restore');
+    showToast('Restored: '+res.plans+' plans, '+res.certs+' register items','ok');
+    cloudSyncNow(false);
+    return res;
+  }catch(e){ showToast(cloudErrText(e),'bad'); return null; }
+}
+function cloudMergeSnapshot(data, reason){
+  const res = {plans:0, certs:0, kept:0};
+  const ch = {plans:[], certs:[], incidents:[], settings:[]};
+  const curP = {}; for(const p of loadAllPlans()) curP[cloudDocId(p.id)] = JSON.stringify(p);
+  for(const p of (data.plans||[])){ if(!p||!p.id) continue; const d = cloudDocId(p.id), j = JSON.stringify(p); if(curP[d] && curP[d]!==j){ recAdd('plans', curP[d], reason); res.kept++; } ch.plans.push({docId:d, json:j}); res.plans++; }
+  const curC = {}; for(const c of certLoad()) curC[cloudDocId(c.id)] = JSON.stringify(c);
+  for(const c of (data.certs||[])){ if(!c||!c.id) continue; const d = cloudDocId(c.id), j = JSON.stringify(c); if(curC[d] && curC[d]!==j){ recAdd('certs', curC[d], reason); res.kept++; } ch.certs.push({docId:d, json:j}); res.certs++; }
+  if(Array.isArray(data.incidents) && data.incidents.length){ let cur = []; try{ cur = JSON.parse(localStorage.getItem(STORAGE_KEY_INCIDENTS)||'[]'); }catch(e){}
+    ch.incidents.push({docId:'library', json:cloudUnionIncidents(JSON.stringify({items:cur}), JSON.stringify({items:data.incidents}))}); }
+  if(data.settings) ch.settings.push({docId:'app', json:JSON.stringify(Object.assign({id:'app'}, data.settings))});
+  cloudApplyLocal(ch);
+  return res;
+}
+async function cloudDownloadFullJson(){ const s = await cloudSnapshot(); cloudDownloadJson(s, 'jmr-liftplan-full-backup-'+new Date().toISOString().slice(0,10)+'.json'); showToast('Full JSON backup downloaded','ok'); }
+
+/* ---------- Recovery UI ---------- */
+function cloudRenderRecovery(){
+  const box = document.getElementById('cloudRecovery'); if(!box) return; const list = recLoad();
+  document.getElementById('cloudRecoveryWrap').style.display = list.length ? 'block' : 'none';
+  box.innerHTML = list.slice().reverse().map(r=>'<div class="cloud-bk"><div><b>'+cloudEsc(r.label)+'</b><div class="cloud-hint">'+cloudEsc(r.reason)+' · '+cloudEsc(cloudFmt(r.at))+'</div></div><div style="display:flex;gap:6px;"><button class="btn secondary small" onclick="recRestore(\''+r.rid+'\')">Restore</button><button class="btn secondary small" onclick="recDownload(\''+r.rid+'\')">⬇</button><button class="btn secondary small" onclick="recDismiss(\''+r.rid+'\')">✕</button></div></div>').join('');
+}
+async function recRestore(rid){
+  const list = recLoad(), r = list.find(x=>x.rid===rid); if(!r) return;
+  if(!(await customConfirm('Put "'+r.label+'" back? If a newer version of the same item is on this phone, that version is kept in Recovery.','Restore copy'))) return;
+  const o = JSON.parse(r.json); const data = {}; if(r.col==='plans') data.plans = [o]; else if(r.col==='certs') data.certs = [o]; else if(r.col==='incidents') data.incidents = o.items||[]; else if(r.col==='settings') data.settings = o;
+  recSave(list.filter(x=>x.rid!==rid)); cloudMergeSnapshot(data, 'Replaced when restoring from Recovery'); cloudRenderRecovery(); cloudSchedule(); showToast('Restored','ok');
+}
+function recDownload(rid){ const r = recLoad().find(x=>x.rid===rid); if(r) cloudDownloadJson({app:'JMR LiftPlan Pro', kind:'recovered-'+r.col, reason:r.reason, item:JSON.parse(r.json)}, 'jmr-liftplan-recovered-'+(r.id||r.rid)+'.json'); }
+async function recDismiss(rid){ if(!(await customConfirm('Remove this kept copy from Recovery on this phone?','Remove copy'))) return; recSave(recLoad().filter(x=>x.rid!==rid)); cloudRenderRecovery(); }
+
+/* ---------- UI ---------- */
+function cloudSummaryHtml(s){
+  const names = {plans:'Lift plans (incl. RAMS, risk assessment, sign-off & revisions)', certs:'Certificate Register', incidents:'Incident library', settings:'Settings', files:'Photo / certificate file details'};
+  let h = '<p style="margin:0 0 10px;">'+(s.first ? '<b>First sign-in — the data on this phone was merged into your cloud.</b> Nothing on this phone was deleted.' : 'Sync finished '+cloudEsc(cloudFmt(s.at))+'.')+'</p>';
+  if(s.error) h += '<div class="status-line bad">'+cloudEsc(s.error)+'</div>';
+  h += '<table class="cloud-sum"><tr><th></th><th>↑ up</th><th>↓ down</th><th>conflicts</th></tr>';
+  for(const k of CLOUD_COLS){ const c = s.cols[k]; if(!c) continue; h += '<tr><td>'+names[k]+'</td><td>'+c.up+'</td><td>'+c.down+'</td><td>'+c.conflicts+'</td></tr>'; }
+  h += '</table>';
+  const del = Object.values(s.cols).reduce((a,c)=>a+c.deletedElsewhere,0), dh = Object.values(s.cols).reduce((a,c)=>a+c.deletedHere,0), rv = Object.values(s.cols).reduce((a,c)=>a+c.revived,0), cf = Object.values(s.cols).reduce((a,c)=>a+c.conflicts,0);
+  const notes = [];
+  if(cf) notes.push(cf+' item(s) were changed on two devices — the newest edit was kept, the other copy is in <b>Recovery</b> below.');
+  if(del) notes.push(del+' item(s) were deleted on another device — removed here, but a copy is kept in <b>Recovery</b>.');
+  if(dh) notes.push(dh+' item(s) deleted on this phone were marked deleted in the cloud (the cloud keeps their last content).');
+  if(rv) notes.push(rv+' item(s) deleted elsewhere were kept because they had newer edits.');
+  if(s.skipped.length) notes.push('Too large to sync (kept on this phone only): '+cloudEsc(s.skipped.join(', ')));
+  notes.push(s.storage ? 'Photo and certificate files sync too (Firebase Storage on).' : 'Free cloud plan: only the <b>details</b> of photos and certificate files (name, size, date) sync — the files stay on the phone they were added on.'+(s.filesRemoteOnly ? ' '+s.filesRemoteOnly+' file(s) are only on another device.' : ''));
+  h += '<ul class="cloud-notes">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>';
+  return h;
+}
+function cloudShowSummary(s){ const m = document.getElementById('cloudSummaryModal'); if(!m || !s) return; document.getElementById('cloudSummaryBody').innerHTML = cloudSummaryHtml(s); document.getElementById('cloudSummaryTitle').textContent = s.first ? 'Cloud sync — first sign-in' : 'Cloud sync summary'; m.style.display = 'flex'; }
+function cloudCloseSummary(){ const m = document.getElementById('cloudSummaryModal'); if(m) m.style.display = 'none'; cloudRenderRecovery(); }
+function cloudRenderUI(){
+  const on = cloudEnabled();
+  const panel = document.getElementById('cloudPanel'), chip = document.getElementById('cloudChip');
+  const pLocal = document.getElementById('privacyLocal'), pCloud = document.getElementById('privacyCloud');
+  if(panel) panel.style.display = on ? 'block' : 'none';
+  if(chip) chip.style.display = on ? 'inline-flex' : 'none';
+  if(pLocal) pLocal.style.display = on ? 'none' : 'block'; if(pCloud) pCloud.style.display = on ? 'block' : 'none';
+  if(!on) return;
+  const u = cloud.user, S = cloudState(), U = u && S.users[u.uid];
+  if(chip){ chip.classList.toggle('in', !!u); chip.innerHTML = u ? '<span class="cloud-av">'+cloudEsc(((u.displayName||u.email||'?').trim()[0]||'?').toUpperCase())+'</span><span class="cloud-chip-t">'+(cloud.busy?'Syncing…':'Synced')+'</span>' : '☁ <span class="cloud-chip-t">Sign in</span>'; chip.title = u ? (u.email||'') : 'Optional: sign in with Google to back up and sync'; }
+  const out = document.getElementById('cloudSignedOut'), inn = document.getElementById('cloudSignedIn');
+  if(out) out.style.display = u ? 'none' : 'block'; if(inn) inn.style.display = u ? 'block' : 'none';
+  if(u){
+    document.getElementById('cloudEmail').textContent = u.email || '—';
+    document.getElementById('cloudName').textContent = u.displayName || '—';
+    document.getElementById('cloudLast').textContent = cloud.busy ? 'Syncing…' : cloudFmt(U && U.lastSync);
+    document.getElementById('cloudDevice').textContent = S.deviceId;
+  }
+  const fn = document.getElementById('cloudFilesNote'); if(fn) fn.innerHTML = cloud.flags.storage ? 'Photos and certificate files: synced (Firebase Storage).' : '<b>Free cloud plan (Spark):</b> lift plans, RAMS, risk assessments, sign-off, register items and settings sync in full. For photos and certificate files only the details (name, size, date) sync — the files themselves stay on the phone they were added on. Use “Download full JSON” or the register backup to move them.';
+  const err = document.getElementById('cloudErr'); if(err){ err.textContent = cloud.lastError||''; err.style.display = cloud.lastError ? 'block' : 'none'; }
+  cloudRenderRecovery();
+}
+function cloudChipClick(){ if(!cloud.user) { switchView('account'); setTimeout(()=>{ const p = document.getElementById('cloudPanel'); if(p) p.scrollIntoView({block:'start'}); }, 60); return; } switchView('account'); }
+window.addEventListener('online', ()=>{ if(cloudEnabled()){ if(!cloud.ready) cloudInit(); else cloudSchedule(); } });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && cloud.user) cloudSchedule(); });
 
 // Start
 loadUser();

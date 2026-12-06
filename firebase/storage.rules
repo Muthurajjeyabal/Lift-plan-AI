@@ -1,0 +1,18 @@
+rules_version = '2';
+// JMR LiftPlan Pro v3.0 — Storage rules. Only used when CLOUD_FLAGS.storage = true (needs the Blaze plan).
+// Owner-only photo / certificate files, max 15 MB, images or PDF only, never deletable by the app.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{uid}/files/{fileId} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+        && fileId.matches('^[A-Za-z0-9_.:-]{1,128}$')
+        && request.resource.size <= 15 * 1024 * 1024
+        && (request.resource.contentType.matches('image/.*') || request.resource.contentType == 'application/pdf');
+      allow update, delete: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
