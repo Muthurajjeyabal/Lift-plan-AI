@@ -477,7 +477,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPlan</span></div>
-          <div class="brand-sub">Pro • v3.0</div>
+          <div class="brand-sub">Pro • v3.0.1</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -1169,7 +1169,10 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
           </div>
           <div id="cloudBackupList" style="margin-top:10px;"></div>
         </div>
+        <div class="status-line info" id="cloudStatus" style="display:none;margin-top:10px;font-size:12px;"></div>
         <div class="status-line bad" id="cloudErr" style="display:none;margin-top:10px;font-size:12px;"></div>
+        <div class="btn-row" id="cloudErrBtns" style="display:none;margin-top:8px;"><button class="btn secondary small" onclick="cloudSignInRedirect()">Full-page sign-in</button><button class="btn secondary small" onclick="cloudSignIn()">Try again</button></div>
+        <div class="cloud-hint" id="cloudRoute" style="margin-top:8px;"></div>
         <div class="status-line info" id="cloudFilesNote" style="margin-top:12px;font-size:12px;"></div>
         <div class="btn-row" style="margin-top:10px;"><button class="btn secondary small" onclick="cloudDownloadFullJson()">⬇ Download full JSON (this phone)</button></div>
         <div id="cloudRecoveryWrap" style="display:none;margin-top:14px;">
@@ -5377,7 +5380,8 @@ const CLOUD_COLS = ['plans','certs','incidents','settings','files'];
 const CLOUD_MAX_JSON = 900000;           // must match firestore.rules
 const CLOUD_SYNC_KEY = 'jmr_lp_sync_v1', CLOUD_RECOVERY_KEY = 'jmr_lp_recovery_v1', CLOUD_PRERESTORE_KEY = 'jmr_lp_prerestore_v1';
 const cloud = { cfg:null, emu:null, flags:Object.assign({}, CLOUD_FLAGS), sdk:null, app:null, auth:null, db:null, st:null,
-  user:null, busy:false, pending:false, timer:null, applying:false, lastSummary:null, lastError:'', ready:false };
+  user:null, busy:false, pending:false, timer:null, applying:false, lastSummary:null, lastError:'', ready:false,
+  authMode:'default', signing:0, canRedirect:false, watchT:null, watchV:null, watchHardMs:120000, watchReturnMs:8000, initP:null };
 
 function cloudResolveConfig(){
   // Test/emulator override: honoured ONLY on localhost so it can never affect the live site.
@@ -5541,14 +5545,44 @@ async function cloudLoadSdk(){
   let stg = null; if(cloud.flags.storage){ try{ stg = await import(FIREBASE_SDK+'firebase-storage.js'); }catch(e){} }
   cloud.sdk = {a, au, fs, stg}; return cloud.sdk;
 }
+/* v3.0.1 — sign-in route. Google sign-in (popup AND redirect) hands its result back through an iframe/handler on the Firebase "authDomain".
+   When that domain is not the app's own domain, Chrome/Safari/Firefox store it in separate (partitioned) storage and the result is silently lost
+   (symptom: Google says signed in, the app still shows "Sign in", no user is created). The fix is to serve /__/auth/* from the app's own domain
+   (Cloudflare Worker proxy, see cloudflare/auth-proxy). The app detects the proxy at runtime: if https://<this-site>/__/auth/handler answers with
+   the header x-liftplan-auth-proxy, authDomain becomes this site; otherwise the Firebase default is used and a clear message is shown if the result never arrives. */
+async function cloudPickAuthDomain(cfg, loc, fetchFn){
+  const out = {cfg:Object.assign({}, cfg), mode:'default'};
+  try{
+    if(!loc || !cfg || /^(localhost|127\.0\.0\.1)$/.test(loc.hostname) || loc.protocol!=='https:') return out;
+    const ctl = (typeof AbortController!=='undefined') ? new AbortController() : null; const t = setTimeout(()=>{ try{ ctl && ctl.abort(); }catch(e){} }, 4000);
+    const r = await fetchFn(loc.origin+'/__/auth/handler', {cache:'no-store', signal: ctl ? ctl.signal : undefined}); clearTimeout(t);
+    if(r && r.ok && r.headers && r.headers.get('x-liftplan-auth-proxy')==='1'){ out.cfg.authDomain = loc.host; out.mode = 'own'; }
+  }catch(e){}
+  return out;
+}
+const CLOUD_REDIRECT_MARK = 'jmr_lp_signin_redirect';
+function cloudSigningMsg(){ return cloud.signing ? 'Waiting for Google… finish signing in in the Google window, then come back to this page.' : ''; }
+function cloudWatchStart(){ cloud.signing = Date.now(); cloud.canRedirect = false; clearTimeout(cloud.watchT); clearTimeout(cloud.watchV); cloud.watchT = setTimeout(()=>cloudWatchFire('timeout'), cloud.watchHardMs); }
+function cloudWatchStop(){ cloud.signing = 0; clearTimeout(cloud.watchT); clearTimeout(cloud.watchV); cloud.watchT = cloud.watchV = null; }
+function cloudNoResultMsg(){
+  return cloud.authMode==='own'
+    ? 'Google sign-in did not finish. Tap “Sign in with Google” to try again, or use “Full-page sign-in”.'
+    : 'Google sign-in finished, but this browser did not hand the result back to the app (it keeps the Firebase sign-in page in separate storage). Try “Full-page sign-in”. If that also fails, the LiftPlan sign-in proxy has to be switched on (owner step). Your data is safe on this phone.';
+}
+function cloudWatchFire(why){
+  if(!cloud.signing || cloud.user) return;
+  cloudWatchStop(); cloud.lastError = cloudNoResultMsg(); cloud.canRedirect = true; cloudRenderUI(); showToast('Sign-in did not complete — see the message under the button','bad');
+}
 async function cloudInit(){
   cloud.cfg = cloudResolveConfig();
   cloudRenderUI();
   if(!cloud.cfg || cloud.ready || !cloudAllowed()) return;
   cloud.ready = true;
   try{
+    const pick = cloud.emu ? {cfg:cloud.cfg, mode:'default'} : await cloudPickAuthDomain(cloud.cfg, location, (u,o)=>fetch(u,o));
+    const cfgUse = pick.cfg; cloud.authMode = pick.mode; cloud.authDomainUsed = cfgUse.authDomain;
     const {a, au, fs, stg} = await cloudTimeout(cloudLoadSdk(), 20000, 'Loading sign-in');
-    cloud.app = a.initializeApp(cloud.cfg, 'jmr-liftplan');
+    cloud.app = a.initializeApp(cfgUse, 'jmr-liftplan');
     cloud.auth = au.getAuth(cloud.app);
     cloud.db = fs.getFirestore(cloud.app);
     if(stg && cloud.flags.storage) cloud.st = stg.getStorage(cloud.app);
@@ -5557,8 +5591,11 @@ async function cloudInit(){
       if(cloud.emu.firestore) fs.connectFirestoreEmulator(cloud.db, cloud.emu.firestore[0], cloud.emu.firestore[1]);
       if(cloud.st && cloud.emu.storage) stg.connectStorageEmulator(cloud.st, cloud.emu.storage[0], cloud.emu.storage[1]);
     }
-    au.getRedirectResult(cloud.auth).catch(e=>{ cloud.lastError = cloudErrText(e); cloudRenderUI(); });
-    au.onAuthStateChanged(cloud.auth, u=>{ cloud.user = u || null; cloudRenderUI(); if(u) cloudSyncNow(false); });
+    au.getRedirectResult(cloud.auth).then(res=>{
+      let mark = null; try{ mark = localStorage.getItem(CLOUD_REDIRECT_MARK); localStorage.removeItem(CLOUD_REDIRECT_MARK); }catch(e){}
+      if(mark && !res && !cloud.auth.currentUser){ cloud.lastError = 'Back from Google, but the sign-in result did not reach the app. '+cloudNoResultMsg(); cloud.canRedirect = false; cloudRenderUI(); showToast('Sign-in did not complete — see the message under the button','bad'); }
+    }).catch(e=>{ try{ localStorage.removeItem(CLOUD_REDIRECT_MARK); }catch(x){} cloud.lastError = cloudErrText(e); cloudRenderUI(); showToast(cloud.lastError,'bad'); });
+    au.onAuthStateChanged(cloud.auth, u=>{ cloud.user = u || null; if(u){ cloudWatchStop(); cloud.lastError = ''; cloud.canRedirect = false; } cloudRenderUI(); if(u) cloudSyncNow(false); }, e=>{ cloud.lastError = cloudErrText(e); cloudRenderUI(); });
   }catch(e){ cloud.ready = false; cloud.lastError = navigator.onLine===false ? 'Offline — sign-in is available when you are back online. The app works fully offline.' : cloudErrText(e); cloudRenderUI(); }
 }
 function cloudErrText(e){ const c = e && e.code || ''; if(c==='auth/popup-closed-by-user' || c==='auth/cancelled-popup-request') return 'Sign-in cancelled.';
@@ -5571,20 +5608,35 @@ async function cloudSignIn(){
   if(!cloudEnabled()) return;
   if(!cloudAllowed()){ openUpgrade('cloud'); return; }
   if(navigator.onLine===false){ showToast('You are offline. Sign-in needs a connection — the app keeps working offline.','warn'); return; }
-  if(!cloud.auth) await cloudInit();
-  if(!cloud.auth) { showToast(cloud.lastError||'Sign-in unavailable','bad'); return; }
+  if(!cloud.auth){   // never await before the popup: browsers only allow it straight after the tap
+    if(!cloud.ready) cloudInit();
+    cloud.lastError = cloud.ready ? '' : (cloud.lastError || 'Sign-in could not start.'); cloudRenderUI();
+    showToast(cloud.ready ? 'Sign-in is still loading — tap again in a moment' : (cloud.lastError||'Sign-in unavailable'), cloud.ready?'warn':'bad'); return;
+  }
   const {au} = cloud.sdk; const prov = new au.GoogleAuthProvider(); prov.setCustomParameters({prompt:'select_account'});
-  cloud.lastError = ''; cloudRenderUI();
+  cloud.lastError = ''; cloud.canRedirect = false;
+  if(cloud.emu && window.__JMR_FIREBASE_TEST__ && window.__JMR_FIREBASE_TEST__.idToken){   // emulator-only test sign-in
+    try{ await au.signInWithCredential(cloud.auth, au.GoogleAuthProvider.credential(window.__JMR_FIREBASE_TEST__.idToken)); }catch(e){ cloud.lastError = cloudErrText(e); cloudRenderUI(); showToast(cloud.lastError,'bad'); }
+    return; }
+  if(cloud.emu && window.__JMR_FIREBASE_TEST__ && window.__JMR_FIREBASE_TEST__.watchMs){ cloud.watchReturnMs = window.__JMR_FIREBASE_TEST__.watchMs; cloud.watchHardMs = window.__JMR_FIREBASE_TEST__.watchHardMs || cloud.watchHardMs; }
+  if(cloudInTwa()){ return cloudSignInRedirect(); }
+  cloudWatchStart(); cloudRenderUI();
   try{
-    if(cloud.emu && window.__JMR_FIREBASE_TEST__ && window.__JMR_FIREBASE_TEST__.idToken){   // emulator-only test sign-in
-      await au.signInWithCredential(cloud.auth, au.GoogleAuthProvider.credential(window.__JMR_FIREBASE_TEST__.idToken)); return; }
-    if(cloudInTwa()) { await au.signInWithRedirect(cloud.auth, prov); return; }
     await au.signInWithPopup(cloud.auth, prov);
+    cloudWatchStop();
   }catch(e){
-    if(['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/web-storage-unsupported'].includes(e.code)){
-      try{ await au.signInWithRedirect(cloud.auth, prov); return; }catch(e2){ e = e2; } }
+    cloudWatchStop();
+    if(['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/web-storage-unsupported'].includes(e.code)){ return cloudSignInRedirect(); }
     cloud.lastError = cloudErrText(e); cloudRenderUI(); showToast(cloud.lastError, 'bad');
   }
+}
+/* full-page sign-in (used in the Android app, as popup fallback, and as the manual "Full-page sign-in" button) */
+async function cloudSignInRedirect(){
+  if(!cloud.auth){ showToast('Sign-in is still loading — tap again in a moment','warn'); return; }
+  const {au} = cloud.sdk; const prov = new au.GoogleAuthProvider(); prov.setCustomParameters({prompt:'select_account'});
+  cloud.lastError = ''; cloud.canRedirect = false; cloudWatchStop(); cloudRenderUI();
+  try{ localStorage.setItem(CLOUD_REDIRECT_MARK, String(Date.now())); await au.signInWithRedirect(cloud.auth, prov); }
+  catch(e){ try{ localStorage.removeItem(CLOUD_REDIRECT_MARK); }catch(x){} cloud.lastError = cloudErrText(e); cloudRenderUI(); showToast(cloud.lastError,'bad'); }
 }
 async function cloudSignOut(){
   if(!cloud.auth || !cloud.user) return;
@@ -5832,11 +5884,17 @@ function cloudRenderUI(){
   }
   const fn = document.getElementById('cloudFilesNote'); if(fn) fn.innerHTML = cloud.flags.storage ? 'Photos and certificate files: synced (Firebase Storage).' : '<b>Free cloud plan (Spark):</b> lift plans, RAMS, risk assessments, sign-off, register items and settings sync in full. For photos and certificate files only the details (name, size, date) sync — the files themselves stay on the phone they were added on. Use “Download full JSON” or the register backup to move them.';
   const err = document.getElementById('cloudErr'); if(err){ err.textContent = cloud.lastError||''; err.style.display = cloud.lastError ? 'block' : 'none'; }
+  const stt = document.getElementById('cloudStatus'); if(stt){ stt.textContent = cloudSigningMsg(); stt.style.display = cloud.signing ? 'block' : 'none'; }
+  const eb = document.getElementById('cloudErrBtns'); if(eb) eb.style.display = (cloud.lastError && !u) ? 'flex' : 'none';
+  const rt = document.getElementById('cloudRoute'); if(rt) rt.textContent = cloud.authDomainUsed ? 'Sign-in route: '+(cloud.authMode==='own' ? 'this site ('+cloud.authDomainUsed+')' : 'Firebase default ('+cloud.authDomainUsed+')') : '';
   cloudRenderRecovery();
 }
 function cloudChipClick(){ if(!cloud.user) { switchView('account'); setTimeout(()=>{ const p = document.getElementById('cloudPanel'); if(p) p.scrollIntoView({block:'start'}); }, 60); return; } switchView('account'); }
 window.addEventListener('online', ()=>{ if(cloudEnabled()){ if(!cloud.ready) cloudInit(); else cloudSchedule(); } });
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && cloud.user) cloudSchedule(); });
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && cloud.user) cloudSchedule();
+  if(!document.hidden && cloud.signing && !cloud.user){ clearTimeout(cloud.watchV); cloud.watchV = setTimeout(()=>cloudWatchFire('returned'), cloud.watchReturnMs); }   // back from the Google tab with no result
+});
 
 // Start
 loadUser();
