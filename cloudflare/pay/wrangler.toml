@@ -1,0 +1,18 @@
+# JMR LiftPro — website Pro payments (Razorpay). NOT DEPLOYED. See README.md before running `wrangler deploy`.
+name = "liftpro-pay"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# Same-site route (no CORS needed, webhook URL https://liftplan.jmrlifting.com/pay/webhook).
+# Left commented on purpose: uncomment in February, after the Razorpay keys and secrets exist.
+# routes = [
+#   { pattern = "liftplan.jmrlifting.com/pay/*", zone_name = "jmrlifting.com" }
+# ]
+
+[vars]
+FIREBASE_PROJECT_ID = "symbolic-cinema-436909-r4"
+ALLOWED_ORIGINS = "https://liftplan.jmrlifting.com"
+
+# Secrets — set with `npx wrangler secret put <NAME>`, never in this file:
+#   RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET, FIREBASE_SERVICE_ACCOUNT

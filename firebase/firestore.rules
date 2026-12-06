@@ -1,5 +1,5 @@
 rules_version = '2';
-// JMR LiftPlan Pro v3.0 — Firestore security rules (owner-only, deny by default).
+// JMR LiftPro v3.0.4 — Firestore security rules (owner-only, deny by default).
 // Data lives only under users/{uid}/... and only the signed-in owner of {uid} can touch it.
 // No document can ever be deleted by a client: deletions are tombstones (deleted:true).
 service cloud.firestore {
@@ -66,6 +66,14 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+
+    // v3.0.4 website Pro (Razorpay): users/{uid}/entitlement/pro is written ONLY by the pay Worker (service account,
+    // which bypasses these rules). The signed-in owner may read their own doc; no client may create, change, list or delete it.
+    match /users/{uid}/entitlement/{docId} {
+      allow get: if signedInOwner(uid) && docId == 'pro';
+      allow list, create, update, delete: if false;
+    }
+    // payEvents/{eventId} (webhook idempotency log) is server-only: covered by the deny-all rule below.
 
     // Everything else is denied.
     match /{document=**} {
