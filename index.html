@@ -2568,6 +2568,11 @@ function assumedDafUtilNote(plan){
   return (plan && plan.liftEnv==='Offshore' && !plan.dafIsVerified) ? ' (based on assumed DAF)' : '';
 }
 function htmlEsc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* Security hardening: escaping for HTML attribute values, for ids placed inside inline onclick/onchange JS strings,
+   and a whitelist for image sources restored from backups (only base64 data:image URLs are rendered). */
+function attrEsc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+function jsAttrEsc(s){ return attrEsc(String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\r/g,'\\r').replace(/\n/g,'\\n').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')); }
+function safeImgSrc(s){ s=String(s??''); return /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s) ? s : ''; }
 function statusMarkup(code){
   const c = code || '—';
   if(c==='FAIL'||c==='CRITICAL') return '<span class="res-fail">'+htmlEsc(c)+'</span>';
@@ -3305,11 +3310,11 @@ function renderRiskRows(){
     const wrongEnv = r.env && r.env!=='both' && r.env!==env;
     const row = document.createElement('div'); row.className='risk-row ra2';
     row.innerHTML = `
-      <div class="field ra-hazard"><label>Hazard${r.lib?' <span class="tier-soon">standard</span>':''}${wrongEnv?' <span class="tier-soon" style="color:var(--danger)">'+(env==='dynamic'?'static':'dynamic')+'-lift hazard</span>':''}</label><input value="${(r.hazard||'').replace(/"/g,'&quot;')}" oninput="updateRisk(${i},'hazard',this.value); validateRisk();"></div>
+      <div class="field ra-hazard"><label>Hazard${r.lib?' <span class="tier-soon">standard</span>':''}${wrongEnv?' <span class="tier-soon" style="color:var(--danger)">'+(env==='dynamic'?'static':'dynamic')+'-lift hazard</span>':''}</label><input value="${attrEsc(r.hazard||'')}" oninput="updateRisk(${i},'hazard',this.value); validateRisk();"></div>
       <div class="field"><label>Likelihood</label><select onchange="updateRisk(${i},'likelihood',this.value)">${riskOptions(LIKELIHOOD_OPTS,r.likelihood)}</select></div>
       <div class="field"><label>Severity</label><select onchange="updateRisk(${i},'severity',this.value)">${riskOptions(SEVERITY_OPTS,r.severity)}</select></div>
       <div class="field"><label>Initial risk</label><div class="risk-score ${band.cls}">${score} — ${band.label}</div></div>
-      <div class="field ra-control"><label>Controls</label><textarea rows="3" oninput="updateRisk(${i},'control',this.value)">${(r.control||'').replace(/</g,'&lt;')}</textarea></div>
+      <div class="field ra-control"><label>Controls</label><textarea rows="3" oninput="updateRisk(${i},'control',this.value)">${htmlEsc(r.control||'')}</textarea></div>
       <div class="field"><label>Residual L</label><select onchange="updateRisk(${i},'rL',this.value)">${riskOptions(LIKELIHOOD_OPTS,r.rL,r.likelihood)}</select></div>
       <div class="field"><label>Residual S</label><select onchange="updateRisk(${i},'rS',this.value)">${riskOptions(SEVERITY_OPTS,r.rS,r.severity)}</select></div>
       <div class="field"><label>Residual risk</label><div class="risk-score ${rBand.cls}" data-residual="${rBand.label}">${rScore} — ${rBand.label}${r.rAssessed?'':' <small>(not assessed)</small>'}</div></div>
@@ -3549,17 +3554,17 @@ async function attAddFiles(fileList){
 async function attRemove(id){ if(!(await customConfirm('Remove this attachment from the plan?','Remove attachment'))) return; await attTx('readwrite', s=>s.delete(id)); renderAttachments(); }
 async function attOpen(id){
   const db = await attDb(); const q = db.transaction(ATT_STORE).objectStore(ATT_STORE).get(id);
-  q.onsuccess = ()=>{ const r=q.result; if(!r) return; const url = r.type==='pdf' ? URL.createObjectURL(r.blob) : r.data; const w = window.open(); if(w){ if(r.type==='pdf') w.location = url; else w.document.write('<img src="'+url+'" style="max-width:100%">'); } };
+  q.onsuccess = ()=>{ const r=q.result; if(!r) return; const url = r.type==='pdf' ? URL.createObjectURL(r.blob) : r.data; const w = window.open(); if(w){ if(r.type==='pdf') w.location = url; else w.document.write('<img src="'+safeImgSrc(url)+'" style="max-width:100%">'); } };
 }
 async function renderAttachments(){
   const box = document.getElementById('attList'); if(!box) return;
   const files = await attList(plan.id);
   const lim = attLimit();
   const cnt = document.getElementById('attCount'); if(cnt) cnt.textContent = files.length + ' / ' + lim + (isPro()?'':' (Free)');
-  box.innerHTML = files.length ? files.map(f=>`<div class="att-item" data-type="${f.type}">
-      <button class="att-thumb" onclick="attOpen('${f.id}')" aria-label="Open ${htmlEsc(f.name)}">${f.thumb?`<img src="${f.thumb}" alt="">`:'<span>PDF</span>'}</button>
+  box.innerHTML = files.length ? files.map(f=>`<div class="att-item" data-type="${attrEsc(f.type)}">
+      <button class="att-thumb" onclick="attOpen('${jsAttrEsc(f.id)}')" aria-label="Open ${htmlEsc(f.name)}">${f.thumb?`<img src="${safeImgSrc(f.thumb)}" alt="">`:'<span>PDF</span>'}</button>
       <div class="att-name">${htmlEsc(f.name)}<small>${f.type==='pdf'?'PDF drawing'+(f.pages?' · '+f.pages+' p':''):'Photo'} · ${Math.max(1,Math.round(f.size/1024))} KB</small></div>
-      <button class="icon-btn" aria-label="Remove attachment" onclick="attRemove('${f.id}')">✕</button></div>`).join('')
+      <button class="icon-btn" aria-label="Remove attachment" onclick="attRemove('${jsAttrEsc(f.id)}')">✕</button></div>`).join('')
     : '<p style="color:var(--muted);font-size:13px;margin:0">No photos or drawings attached.</p>';
 }
 async function attReportHtml(){
@@ -3567,9 +3572,9 @@ async function attReportHtml(){
   if(!files.length) return '<p style="font-size:11px;color:#555">No photos or drawings attached to this plan.</p>';
   const imgs = files.filter(f=>f.type==='image'), pdfs = files.filter(f=>f.type==='pdf');
   let h = '';
-  if(imgs.length) h += '<div class="rp-att-grid">' + imgs.map(f=>`<figure><img src="${f.data}" alt=""><figcaption>${htmlEsc(f.name)}</figcaption></figure>`).join('') + '</div>';
+  if(imgs.length) h += '<div class="rp-att-grid">' + imgs.map(f=>`<figure><img src="${safeImgSrc(f.data)}" alt=""><figcaption>${htmlEsc(f.name)}</figcaption></figure>`).join('') + '</div>';
   if(pdfs.length) h += '<table class="rp-table"><thead><tr><th>Drawing (PDF)</th><th>Pages</th><th>Size</th></tr></thead><tbody>' + pdfs.map(f=>`<tr><td>${htmlEsc(f.name)}</td><td>${f.pages||'—'}</td><td>${Math.max(1,Math.round(f.size/1024))} KB</td></tr>`).join('') + '</tbody></table>'
-    + pdfs.filter(f=>f.firstPage).map(f=>`<figure class="rp-att-pdf"><img src="${f.firstPage}" alt=""><figcaption>${htmlEsc(f.name)} — page 1</figcaption></figure>`).join('');
+    + pdfs.filter(f=>f.firstPage).map(f=>`<figure class="rp-att-pdf"><img src="${safeImgSrc(f.firstPage)}" alt=""><figcaption>${htmlEsc(f.name)} — page 1</figcaption></figure>`).join('');
   return h;
 }
 async function fillReportAttachments(){ const el = document.getElementById('rpAttachments'); if(el) el.innerHTML = await attReportHtml(); }
@@ -3672,11 +3677,11 @@ function renderCertPickers(){
       const st = certStatus(i.expiry), on = (plan.certGear||[]).indexOf(i.id)>=0;
       const sw = on ? certSwlLineHtml(certSwlCheck(i,'Gear')) : '';
       const carry = on ? certCarrySelectHtml(i) : '';
-      return '<label class="cert-pick"><input type="checkbox" data-cert-id="'+htmlEsc(i.id)+'"'+(on?' checked':'')+' onchange="certToggleGear(\''+i.id+'\', this.checked)"><span class="cp-main"><b>'+htmlEsc(i.tag||'—')+'</b> '+htmlEsc(i.desc||certTypeLabel(i.type))+'<small>'+htmlEsc(certTypeLabel(i.type))+' · '+htmlEsc(certSwlText(i))+' · cert '+htmlEsc(i.certNo||'—')+' · '+htmlEsc(st.text)+'</small>'+carry+sw+'</span>'+certBadge(st)+'</label>';
+      return '<label class="cert-pick"><input type="checkbox" data-cert-id="'+attrEsc(i.id)+'"'+(on?' checked':'')+' onchange="certToggleGear(\''+jsAttrEsc(i.id)+'\', this.checked)"><span class="cp-main"><b>'+htmlEsc(i.tag||'—')+'</b> '+htmlEsc(i.desc||certTypeLabel(i.type))+'<small>'+htmlEsc(certTypeLabel(i.type))+' · '+htmlEsc(certSwlText(i))+' · cert '+htmlEsc(i.certNo||'—')+' · '+htmlEsc(st.text)+'</small>'+carry+sw+'</span>'+certBadge(st)+'</label>';
     }).join('') : '<p style="color:var(--muted);font-size:13px;margin:0">No rigging gear in the Certificate Register yet.</p>';
     const gone = (plan.certGear||[]).filter(id=>!gear.some(i=>i.id===id));
     if(gone.length) gl.innerHTML += gone.map(id=>{ const s=(plan.certSnap||{})[id]||{}; const it=Object.assign({id:id},s);
-      return '<label class="cert-pick"><input type="checkbox" checked onchange="certToggleGear(\''+id+'\', this.checked)"><span class="cp-main"><b>'+htmlEsc(s.tag||id)+'</b> (removed from register)<small>last known expiry '+htmlEsc(s.expiry||'—')+'</small>'+certCarrySelectHtml(it)+certSwlLineHtml(certSwlCheck(it,'Gear'))+'</span>'+certBadge(certStatus(s.expiry))+'</label>'; }).join('');
+      return '<label class="cert-pick"><input type="checkbox" checked onchange="certToggleGear(\''+jsAttrEsc(id)+'\', this.checked)"><span class="cp-main"><b>'+htmlEsc(s.tag||id)+'</b> (removed from register)<small>last known expiry '+htmlEsc(s.expiry||'—')+'</small>'+certCarrySelectHtml(it)+certSwlLineHtml(certSwlCheck(it,'Gear'))+'</span>'+certBadge(certStatus(s.expiry))+'</label>'; }).join('');
   }
   renderCertEqPanel();
 }
@@ -3724,11 +3729,11 @@ function renderCertView(){
     return x.st.rank - y.st.rank || ((x.st.days===null?1e9:x.st.days) - (y.st.days===null?1e9:y.st.days));
   });
   const list = document.getElementById('certList');
-  list.innerHTML = rows.length ? rows.map(({i,st})=>`<div class="cert-card cc-${st.cls}" data-cert-id="${htmlEsc(i.id)}">
+  list.innerHTML = rows.length ? rows.map(({i,st})=>`<div class="cert-card cc-${st.cls}" data-cert-id="${attrEsc(i.id)}">
       <div class="cert-top"><b class="cert-tag">${htmlEsc(i.tag||'—')}</b>${certBadge(st)}</div>
       <div class="cert-desc">${htmlEsc(i.desc||'—')} <small>· ${htmlEsc(certTypeLabel(i.type))}</small></div>
       <div class="cert-meta"><span>SWL/WLL <b>${htmlEsc(certSwlText(i))}</b></span><span>Cert <b>${htmlEsc(i.certNo||'—')}</b></span><span>Expiry <b>${htmlEsc(i.expiry||'—')}</b> <em>${htmlEsc(st.text)}</em></span>${i.exam?`<span>Examined <b>${htmlEsc(i.exam)}</b></span>`:''}<span>📎 ${(i.files||[]).length}</span></div>
-      <div class="cert-act"><button class="btn secondary small" onclick="openCertEditor('${i.id}')">Open / Edit</button></div></div>`).join('')
+      <div class="cert-act"><button class="btn secondary small" onclick="openCertEditor('${jsAttrEsc(i.id)}')">Open / Edit</button></div></div>`).join('')
     : '<div class="empty-state">'+(items.length ? 'No items match this filter.' : 'No items yet. Tap “+ Add item” to register a crane or rigging gear.')+'</div>';
   document.getElementById('certCount').textContent = rows.length + ' of ' + items.length + ' item' + (items.length===1?'':'s');
   const fs = document.getElementById('certFilterSel'); if(fs) fs.value = certUi.filter;
@@ -3829,7 +3834,7 @@ async function certFileOpen(id){
   const r = await certFileGet(id); if(!r) return;
   const url = await certFileUrl(r);
   const w = window.open();
-  if(w){ if(r.type==='pdf') w.location = url; else w.document.write('<title>'+htmlEsc(r.name)+'</title><img src="'+url+'" style="max-width:100%">'); }
+  if(w){ if(r.type==='pdf') w.location = url; else w.document.write('<title>'+htmlEsc(r.name)+'</title><img src="'+safeImgSrc(url)+'" style="max-width:100%">'); }
 }
 async function certFileDownload(id){
   const r = await certFileGet(id); if(!r) return;
@@ -3855,9 +3860,9 @@ async function renderCertFiles(){
   const rows = [];
   for(const f of files){
     let thumb = ''; try{ const r = await certFileGet(f.id); thumb = (r && r.thumb) || ''; }catch(e){}
-    rows.push(`<div class="att-item" data-cert-file="${htmlEsc(f.id)}"><button class="att-thumb" onclick="certFileOpen('${f.id}')" aria-label="View ${htmlEsc(f.name)}">${thumb?`<img src="${thumb}" alt="">`:'<span>PDF</span>'}</button>
-      <div class="att-name">${htmlEsc(f.name)}<small>${f.type==='pdf'?'PDF'+(f.pages?' · '+f.pages+' p':''):'Photo'} · ${certFileInfo(f)}</small><span class="cert-fbtns"><a href="#" onclick="certFileOpen('${f.id}');return false;">View</a> · <a href="#" onclick="certFileDownload('${f.id}');return false;">Download</a></span></div>
-      <button class="icon-btn" aria-label="Delete file" onclick="certFileRemove('${f.id}')">✕</button></div>`);
+    rows.push(`<div class="att-item" data-cert-file="${attrEsc(f.id)}"><button class="att-thumb" onclick="certFileOpen('${jsAttrEsc(f.id)}')" aria-label="View ${htmlEsc(f.name)}">${thumb?`<img src="${safeImgSrc(thumb)}" alt="">`:'<span>PDF</span>'}</button>
+      <div class="att-name">${htmlEsc(f.name)}<small>${f.type==='pdf'?'PDF'+(f.pages?' · '+f.pages+' p':''):'Photo'} · ${certFileInfo(f)}</small><span class="cert-fbtns"><a href="#" onclick="certFileOpen('${jsAttrEsc(f.id)}');return false;">View</a> · <a href="#" onclick="certFileDownload('${jsAttrEsc(f.id)}');return false;">Download</a></span></div>
+      <button class="icon-btn" aria-label="Delete file" onclick="certFileRemove('${jsAttrEsc(f.id)}')">✕</button></div>`);
   }
   box.innerHTML = rows.length ? rows.join('') : '<p style="color:var(--muted);font-size:12.5px;margin:0">No certificate file attached yet (JPG, PNG or PDF, up to 10 MB, max '+CERT_MAX_FILES+' files).</p>';
 }
@@ -3874,7 +3879,7 @@ function renderCertDashboard(){
   if(!panel) return;
   if(!a.all.length){ panel.style.display = 'none'; return; }
   panel.style.display = 'block';
-  document.getElementById('certDashList').innerHTML = a.all.slice(0,8).map(({i,st})=>`<div class="cert-dash-row" data-cert-id="${htmlEsc(i.id)}" onclick="openCertItem('${i.id}')">${certBadge(st)}<span><b>${htmlEsc(i.tag||'—')}</b> ${htmlEsc(i.desc||certTypeLabel(i.type))}<small>${htmlEsc(certTypeLabel(i.type))} · cert ${htmlEsc(i.certNo||'—')} · ${htmlEsc(i.expiry||'')} · ${htmlEsc(st.text)}</small></span></div>`).join('')
+  document.getElementById('certDashList').innerHTML = a.all.slice(0,8).map(({i,st})=>`<div class="cert-dash-row" data-cert-id="${attrEsc(i.id)}" onclick="openCertItem('${jsAttrEsc(i.id)}')">${certBadge(st)}<span><b>${htmlEsc(i.tag||'—')}</b> ${htmlEsc(i.desc||certTypeLabel(i.type))}<small>${htmlEsc(certTypeLabel(i.type))} · cert ${htmlEsc(i.certNo||'—')} · ${htmlEsc(i.expiry||'')} · ${htmlEsc(st.text)}</small></span></div>`).join('')
     + (a.all.length>8 ? '<div class="cert-dash-more" onclick="certOpenAttention()">+ '+(a.all.length-8)+' more — open the register</div>' : '');
 }
 function openCertItem(id){ switchView('certs'); openCertEditor(id); }
@@ -4129,7 +4134,7 @@ function certSwlLineHtml(c){
 function certCarrySelectHtml(item){
   if(!certCarryAmbiguous(item.type)) return '';
   const cur = certCarryOf(item);
-  return '<div class="cert-carry" onclick="event.preventDefault(); event.stopPropagation();"><label>This item carries <select data-cert-carry="'+htmlEsc(item.id)+'" onchange="certSetCarry(\''+item.id+'\', this.value)"><option value="leg"'+(cur==='leg'?' selected':'')+'>one sling leg (tension + angle)</option><option value="total"'+(cur==='total'?' selected':'')+'>total hook load</option></select></label></div>';
+  return '<div class="cert-carry" onclick="event.preventDefault(); event.stopPropagation();"><label>This item carries <select data-cert-carry="'+attrEsc(item.id)+'" onchange="certSetCarry(\''+jsAttrEsc(item.id)+'\', this.value)"><option value="leg"'+(cur==='leg'?' selected':'')+'>one sling leg (tension + angle)</option><option value="total"'+(cur==='total'?' selected':'')+'>total hook load</option></select></label></div>';
 }
 function certRefreshSwlUi(){
   if(typeof renderCertPickers!=='function') return;
@@ -4258,10 +4263,10 @@ function renderEqRows(){
           ${['Sling','Shackle','Master Link','Chain Block','Beam Clamp','Spreader Bar'].map(t=>`<option ${e.type===t?'selected':''}>${t}</option>`).join('')}
         </select>
       </div>
-      <div class="field"><label>Size</label><input value="${e.size||''}" placeholder="e.g. 2T x 4m" oninput="updateEq(${i},'size',this.value)"></div>
-      <div class="field"><label>WLL (t)</label><input type="number" min="0" step="0.01" value="${e.wll}" oninput="updateEq(${i},'wll',this.value); validateEquipment();"></div>
-      <div class="field"><label>Cert No.</label><input value="${e.certNo||''}" oninput="updateEq(${i},'certNo',this.value)"></div>
-      <div class="field"><label>Expiry</label><input type="date" value="${e.certExpiry||''}" oninput="updateEq(${i},'certExpiry',this.value)"></div>
+      <div class="field"><label>Size</label><input value="${attrEsc(e.size||'')}" placeholder="e.g. 2T x 4m" oninput="updateEq(${i},'size',this.value)"></div>
+      <div class="field"><label>WLL (t)</label><input type="number" min="0" step="0.01" value="${attrEsc(e.wll)}" oninput="updateEq(${i},'wll',this.value); validateEquipment();"></div>
+      <div class="field"><label>Cert No.</label><input value="${attrEsc(e.certNo||'')}" oninput="updateEq(${i},'certNo',this.value)"></div>
+      <div class="field"><label>Expiry</label><input type="date" value="${attrEsc(e.certExpiry||'')}" oninput="updateEq(${i},'certExpiry',this.value)"></div>
       <button class="icon-btn" onclick="removeEqRow(${i}); validateEquipment();">✕</button>
       <div class="field" style="grid-column:1/-1;"><span class="tag ${st.cls}">${st.label}</span></div>`;
     wrap.appendChild(row);
@@ -4289,8 +4294,8 @@ function renderIncRows(){
           ${['Near Miss','Dropped Object','Crane Overturn','Side Loading','Shock Loading'].map(t=>`<option ${inc.type===t?'selected':''}>${t}</option>`).join('')}
         </select>
       </div>
-      <div class="field"><label>Description</label><input value="${(inc.description||'').replace(/"/g,'&quot;')}" oninput="updateInc(${i},'description',this.value)"></div>
-      <div class="field"><label>Date</label><input type="date" value="${inc.date||''}" oninput="updateInc(${i},'date',this.value)"></div>
+      <div class="field"><label>Description</label><input value="${attrEsc(inc.description||'')}" oninput="updateInc(${i},'description',this.value)"></div>
+      <div class="field"><label>Date</label><input type="date" value="${attrEsc(inc.date||'')}" oninput="updateInc(${i},'date',this.value)"></div>
       <button class="icon-btn" onclick="removeIncRow(${i})">✕</button>`;
     wrap.appendChild(row);
   });
@@ -4472,7 +4477,7 @@ function runChecker(){
   if(anyReview && !plan.dafReviewAck){
     const rb = document.createElement('div'); rb.id='dafReviewBox'; rb.style.marginTop='12px';
     rb.innerHTML = `<div class="status-line warn">${onlyGround ? 'The outrigger reaction is an ESTIMATE (not the OEM / approved value). The plan is not failed, but an Appointed Person must review and acknowledge it before export.' : 'DAF is not verified. Dynamic Status does not automatically FAIL the plan, but an Appointed Person must acknowledge the review before export.'}</div>
-      <div class="field" style="margin-top:8px;"><label>Appointed Person / engineer name</label><input id="f_dafReviewAckBy" placeholder="Your name" value="${(plan.dafReviewAckBy||'').replace(/"/g,'&quot;')}" oninput="plan.dafReviewAckBy=this.value"></div>
+      <div class="field" style="margin-top:8px;"><label>Appointed Person / engineer name</label><input id="f_dafReviewAckBy" placeholder="Your name" value="${attrEsc(plan.dafReviewAckBy||'')}" oninput="plan.dafReviewAckBy=this.value"></div>
       <div class="field"><label>Acknowledgement note</label>
       <textarea id="f_dafReviewAckNote" rows="2" placeholder="${onlyGround ? 'I have reviewed the estimated outrigger reaction and will confirm it against the OEM calculation before the lift.' : 'I have reviewed the assumed DAF and dynamic utilisation and will confirm / have confirmed before the lift.'}" oninput="plan.dafReviewAckNote=this.value">${(plan.dafReviewAckNote||'').replace(/</g,'&lt;')}</textarea></div>
       <button class="btn secondary small" style="margin-top:8px;" onclick="ackDafReview()">Record AP acknowledgement</button>`;
@@ -4538,15 +4543,15 @@ function renderDashboard(){
   list.forEach(p=>{
     const tr = document.createElement('tr');
     const statusCls = {draft:'draft',checked:'checked',pending:'pending',approved:'approved',rejected:'rejected'}[p.status] || 'draft';
-    tr.innerHTML = `<td style="font-family:var(--mono)">${p.planNo||'—'}</td>
-      <td>${p.client||'—'}</td><td>${p.date||'—'}</td>
-      <td>${p.category||'—'}</td>
-      <td><span class="tag ${statusCls}">${(p.status||'draft').toUpperCase()}</span></td>
+    tr.innerHTML = `<td style="font-family:var(--mono)">${htmlEsc(p.planNo||'—')}</td>
+      <td>${htmlEsc(p.client||'—')}</td><td>${htmlEsc(p.date||'—')}</td>
+      <td>${htmlEsc(p.category||'—')}</td>
+      <td><span class="tag ${statusCls}">${htmlEsc((p.status||'draft').toUpperCase())}</span></td>
       <td style="font-family:var(--mono)">${(p.utilization||0).toFixed(0)}%</td>
       <td style="white-space:nowrap;">
-        <button class="icon-btn ok" onclick="openPlan('${p.id}')">Open</button>
-        <button class="icon-btn" onclick="duplicatePlan('${p.id}')" title="Duplicate">⧉</button>
-        <button class="icon-btn" onclick="deletePlan('${p.id}')" title="Delete">✕</button>
+        <button class="icon-btn ok" onclick="openPlan('${jsAttrEsc(p.id)}')">Open</button>
+        <button class="icon-btn" onclick="duplicatePlan('${jsAttrEsc(p.id)}')" title="Duplicate">⧉</button>
+        <button class="icon-btn" onclick="deletePlan('${jsAttrEsc(p.id)}')" title="Delete">✕</button>
       </td>`;
     tbody.appendChild(tr);
   });
