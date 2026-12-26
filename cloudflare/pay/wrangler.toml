@@ -1,14 +1,14 @@
-# JMR LiftPro — website Pro payments (Razorpay). NOT DEPLOYED. See README.md before running `wrangler deploy`.
+# JMR LiftPro — website Pro payments (Razorpay). Deployed on the route below. See README.md before running `wrangler deploy`.
 name = "liftpro-pay"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = false
 
 # Same-site route (no CORS needed, webhook URL https://liftplan.jmrlifting.com/pay/webhook).
-# Left commented on purpose: uncomment in February, after the Razorpay keys and secrets exist.
-# routes = [
-#   { pattern = "liftplan.jmrlifting.com/pay/*", zone_name = "jmrlifting.com" }
-# ]
+# Enabled: matches the deployed Worker route (v3.0.5).
+routes = [
+  { pattern = "liftplan.jmrlifting.com/pay/*", zone_name = "jmrlifting.com" }
+]
 
 [vars]
 FIREBASE_PROJECT_ID = "symbolic-cinema-436909-r4"

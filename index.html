@@ -507,7 +507,7 @@ table.so-rev textarea{width:100%;min-width:140px;background:var(--bg);color:var(
         </svg>
         <div>
           <div class="brand-mark">JMR <span>LiftPro</span></div>
-          <div class="brand-sub">Pro • v3.0.4</div>
+          <div class="brand-sub">Pro • v3.0.5</div>
         </div>
       </div>
       <div class="brand-company">JMR Lifting Solutions &amp; Engineering</div>
@@ -1420,7 +1420,7 @@ const LIFTPRO = {
   playBillingMethod: 'https://play.google.com/billing',
   verifyUrl: '',                                  // e.g. https://liftpro-verify.<account>.workers.dev/verify (not created yet)
   androidAppLive: false,                          // true once the app is public on Google Play
-  webBetaPro: true,                               // free "Pro beta" toggle while Play Billing is not live.
+  webBetaPro: false,                              // free "Pro beta" toggle while Play Billing is not live. (v3.0.5: off, website payments are on)
                                                   // NOTE: set webBetaPro to false in the same change that sets webPay.enabled = true
                                                   // (otherwise the website shows "Try Pro free" next to "Buy Pro").
   displayPrice: 'US$49 / year',
@@ -1429,8 +1429,8 @@ const LIFTPRO = {
   /* v3.0.4 website Pro (Razorpay). SHIPS OFF. Turn on only after Razorpay KYC, the pay Worker (cloudflare/pay) is deployed
      with its wrangler secrets and the webhook is set — see cloudflare/pay/README.md. Never shown inside the Play app. */
   webPay: {
-    enabled: false,                               // master switch
-    workerUrl: '',                                // e.g. 'https://liftplan.jmrlifting.com/pay' (same-site Worker route)
+    enabled: true,                                // master switch (v3.0.5: website payments ON)
+    workerUrl: 'https://liftplan.jmrlifting.com/pay',   // same-site Worker route
     displayPrice: '₹1,999 / year',
     checkoutJs: 'https://checkout.razorpay.com/v1/checkout.js'
   }
